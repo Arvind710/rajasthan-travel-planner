@@ -1,0 +1,1427 @@
+{
+  "$defs": {
+    "Activity": {
+      "properties": {
+        "rationale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rationale"
+        },
+        "links": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Link"
+          },
+          "title": "Links",
+          "type": "array"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Verification"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kb_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Kb Ids",
+          "type": "array"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "time_block": {
+          "title": "Time Block",
+          "type": "string"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
+        },
+        "ticket_price": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ticket Price"
+        },
+        "accessibility_notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accessibility Notes"
+        },
+        "meal_slots": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Meal Slots",
+          "type": "array"
+        },
+        "fatigue_score": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fatigue Score"
+        }
+      },
+      "required": [
+        "name",
+        "time_block"
+      ],
+      "title": "Activity",
+      "type": "object"
+    },
+    "BookingChecklistItem": {
+      "properties": {
+        "rationale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rationale"
+        },
+        "links": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Link"
+          },
+          "title": "Links",
+          "type": "array"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Verification"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kb_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Kb Ids",
+          "type": "array"
+        },
+        "task": {
+          "title": "Task",
+          "type": "string"
+        },
+        "deadline": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deadline"
+        }
+      },
+      "required": [
+        "task"
+      ],
+      "title": "BookingChecklistItem",
+      "type": "object"
+    },
+    "BudgetCategory": {
+      "properties": {
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "amount": {
+          "title": "Amount",
+          "type": "number"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "category",
+        "amount"
+      ],
+      "title": "BudgetCategory",
+      "type": "object"
+    },
+    "BudgetLedger": {
+      "properties": {
+        "rationale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rationale"
+        },
+        "links": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Link"
+          },
+          "title": "Links",
+          "type": "array"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Verification"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kb_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Kb Ids",
+          "type": "array"
+        },
+        "categories": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/BudgetCategory"
+          },
+          "title": "Categories",
+          "type": "array"
+        },
+        "total_estimated": {
+          "title": "Total Estimated",
+          "type": "number"
+        },
+        "cash_vs_card_guidance": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cash Vs Card Guidance"
+        },
+        "levers_to_cut_or_upgrade": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Levers To Cut Or Upgrade",
+          "type": "array"
+        }
+      },
+      "required": [
+        "total_estimated"
+      ],
+      "title": "BudgetLedger",
+      "type": "object"
+    },
+    "Contingencies": {
+      "properties": {
+        "rationale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rationale"
+        },
+        "links": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Link"
+          },
+          "title": "Links",
+          "type": "array"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Verification"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kb_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Kb Ids",
+          "type": "array"
+        },
+        "rain_day_alternates": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Rain Day Alternates",
+          "type": "array"
+        },
+        "delay_fallbacks": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Delay Fallbacks",
+          "type": "array"
+        },
+        "sick_day_slack": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sick Day Slack"
+        }
+      },
+      "title": "Contingencies",
+      "type": "object"
+    },
+    "Day": {
+      "properties": {
+        "rationale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rationale"
+        },
+        "links": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Link"
+          },
+          "title": "Links",
+          "type": "array"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Verification"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kb_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Kb Ids",
+          "type": "array"
+        },
+        "day_number": {
+          "title": "Day Number",
+          "type": "integer"
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Theme"
+        },
+        "activities": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Activity"
+          },
+          "title": "Activities",
+          "type": "array"
+        }
+      },
+      "required": [
+        "day_number"
+      ],
+      "title": "Day",
+      "type": "object"
+    },
+    "Link": {
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "url"
+      ],
+      "title": "Link",
+      "type": "object"
+    },
+    "LogisticsDossier": {
+      "properties": {
+        "rationale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rationale"
+        },
+        "links": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Link"
+          },
+          "title": "Links",
+          "type": "array"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Verification"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kb_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Kb Ids",
+          "type": "array"
+        },
+        "legs": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TransportLeg"
+          },
+          "title": "Legs",
+          "type": "array"
+        },
+        "booking_checklist": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/BookingChecklistItem"
+          },
+          "title": "Booking Checklist",
+          "type": "array"
+        },
+        "car_with_driver_guidance": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Car With Driver Guidance"
+        }
+      },
+      "title": "LogisticsDossier",
+      "type": "object"
+    },
+    "PracticalCompanion": {
+      "properties": {
+        "rationale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rationale"
+        },
+        "links": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Link"
+          },
+          "title": "Links",
+          "type": "array"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Verification"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kb_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Kb Ids",
+          "type": "array"
+        },
+        "packing_list": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Packing List",
+          "type": "array"
+        },
+        "weather_outlook": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Weather Outlook"
+        },
+        "sim_atms_tipping": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sim Atms Tipping"
+        },
+        "cultural_etiquette": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cultural Etiquette"
+        },
+        "scam_warnings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Scam Warnings",
+          "type": "array"
+        },
+        "safety_notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Safety Notes"
+        },
+        "emergency_contacts": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Emergency Contacts",
+          "type": "array"
+        },
+        "visa_steps": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visa Steps"
+        },
+        "key_phrases": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Key Phrases",
+          "type": "array"
+        }
+      },
+      "title": "PracticalCompanion",
+      "type": "object"
+    },
+    "ReasoningLayer": {
+      "properties": {
+        "rationale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rationale"
+        },
+        "links": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Link"
+          },
+          "title": "Links",
+          "type": "array"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Verification"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kb_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Kb Ids",
+          "type": "array"
+        },
+        "city_sequence_rationale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "City Sequence Rationale"
+        },
+        "rejected_options": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/RejectedOption"
+          },
+          "title": "Rejected Options",
+          "type": "array"
+        },
+        "date_timing_rationale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Date Timing Rationale"
+        },
+        "budget_pace_tradeoffs": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Budget Pace Tradeoffs"
+        }
+      },
+      "title": "ReasoningLayer",
+      "type": "object"
+    },
+    "RejectedOption": {
+      "properties": {
+        "option_name": {
+          "title": "Option Name",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "option_name",
+        "reason"
+      ],
+      "title": "RejectedOption",
+      "type": "object"
+    },
+    "StayRecommendation": {
+      "properties": {
+        "rationale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rationale"
+        },
+        "links": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Link"
+          },
+          "title": "Links",
+          "type": "array"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Verification"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kb_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Kb Ids",
+          "type": "array"
+        },
+        "city": {
+          "title": "City",
+          "type": "string"
+        },
+        "primary_stay": {
+          "title": "Primary Stay",
+          "type": "string"
+        },
+        "nightly_rate": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nightly Rate"
+        },
+        "cancellation_terms": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cancellation Terms"
+        },
+        "room_type_advice": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Room Type Advice"
+        },
+        "runner_up": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Runner Up"
+        },
+        "cheaper_alternative": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cheaper Alternative"
+        },
+        "splurge_alternative": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Splurge Alternative"
+        },
+        "neighbourhood_note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Neighbourhood Note"
+        },
+        "check_in_logistics": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Check In Logistics"
+        }
+      },
+      "required": [
+        "city",
+        "primary_stay"
+      ],
+      "title": "StayRecommendation",
+      "type": "object"
+    },
+    "TransportLeg": {
+      "properties": {
+        "rationale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rationale"
+        },
+        "links": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Link"
+          },
+          "title": "Links",
+          "type": "array"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Verification"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kb_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Kb Ids",
+          "type": "array"
+        },
+        "mode": {
+          "title": "Mode",
+          "type": "string"
+        },
+        "operator": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Operator"
+        },
+        "travel_class": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Travel Class"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
+        },
+        "cost": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost"
+        },
+        "booking_window_warning": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Booking Window Warning"
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "title": "TransportLeg",
+      "type": "object"
+    },
+    "TripAtAGlance": {
+      "properties": {
+        "rationale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rationale"
+        },
+        "links": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Link"
+          },
+          "title": "Links",
+          "type": "array"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Verification"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kb_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Kb Ids",
+          "type": "array"
+        },
+        "route_map_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Route Map Url"
+        },
+        "city_sequence": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "City Sequence",
+          "type": "array"
+        },
+        "nights_per_city": {
+          "default": [],
+          "items": {
+            "type": "integer"
+          },
+          "title": "Nights Per City",
+          "type": "array"
+        },
+        "trip_theme": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Trip Theme"
+        },
+        "total_budget_estimate": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Budget Estimate"
+        },
+        "best_single_decision": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Best Single Decision"
+        }
+      },
+      "title": "TripAtAGlance",
+      "type": "object"
+    },
+    "Verification": {
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/VerificationStatus"
+        },
+        "checked_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Checked At"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "Verification",
+      "type": "object"
+    },
+    "VerificationStatus": {
+      "enum": [
+        "verified",
+        "stale",
+        "unverified",
+        "dead"
+      ],
+      "title": "VerificationStatus",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "plan_version": {
+      "default": 1,
+      "title": "Plan Version",
+      "type": "integer"
+    },
+    "at_a_glance": {
+      "$ref": "#/$defs/TripAtAGlance",
+      "default": {
+        "rationale": null,
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [],
+        "route_map_url": null,
+        "city_sequence": [],
+        "nights_per_city": [],
+        "trip_theme": null,
+        "total_budget_estimate": null,
+        "best_single_decision": null
+      }
+    },
+    "reasoning": {
+      "$ref": "#/$defs/ReasoningLayer",
+      "default": {
+        "rationale": null,
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [],
+        "city_sequence_rationale": null,
+        "rejected_options": [],
+        "date_timing_rationale": null,
+        "budget_pace_tradeoffs": null
+      }
+    },
+    "days": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Day"
+      },
+      "title": "Days",
+      "type": "array"
+    },
+    "stays": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/StayRecommendation"
+      },
+      "title": "Stays",
+      "type": "array"
+    },
+    "logistics": {
+      "$ref": "#/$defs/LogisticsDossier",
+      "default": {
+        "rationale": null,
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [],
+        "legs": [],
+        "booking_checklist": [],
+        "car_with_driver_guidance": null
+      }
+    },
+    "ledger": {
+      "$ref": "#/$defs/BudgetLedger",
+      "default": {
+        "rationale": null,
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [],
+        "categories": [],
+        "total_estimated": 0.0,
+        "cash_vs_card_guidance": null,
+        "levers_to_cut_or_upgrade": []
+      }
+    },
+    "practical": {
+      "$ref": "#/$defs/PracticalCompanion",
+      "default": {
+        "rationale": null,
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [],
+        "packing_list": [],
+        "weather_outlook": null,
+        "sim_atms_tipping": null,
+        "cultural_etiquette": null,
+        "scam_warnings": [],
+        "safety_notes": null,
+        "emergency_contacts": [],
+        "visa_steps": null,
+        "key_phrases": []
+      }
+    },
+    "contingencies": {
+      "$ref": "#/$defs/Contingencies",
+      "default": {
+        "rationale": null,
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [],
+        "rain_day_alternates": [],
+        "delay_fallbacks": [],
+        "sick_day_slack": null
+      }
+    }
+  },
+  "title": "PlanDocument",
+  "type": "object"
+}
