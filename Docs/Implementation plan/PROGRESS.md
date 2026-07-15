@@ -16,7 +16,27 @@ Append-only. Each completed phase adds one entry using the template below. This 
 
 ---
 
+## [2026-07-15] Phase 1 Evals — Database & DAL ✅
+- **Shipped:** 
+  - Comprehensive Pytest evaluation suite for Phase 1 (`backend/tests/`).
+  - Added property-based testing with `hypothesis` for scoring logic constraints.
+  - Test harness automatically provisions isolated testing Postgres database (`travel_planner_test`), managing schema migrations effectively.
+  - Validated complex DB constraints (geofencing boundaries, required source attributes).
+  - Verified hybrid retrieval baseline expectations, date exclusions (open/closed logic), and defunct item omissions.
+- **Deviations from the phase plan:** Database drop/create routines adjusted to operate in sync `test_engine` setup to sidestep asyncio cross-loop issues with session-scoped fixtures. Manually added `pg_trgm` and `vector` extension installation to the test initialization path.
+- **Known debt / TODOs left behind:** None.
+- **Verify with:** 
+  - `cd backend && .venv/bin/pytest -m phase1 -v`
 
+## [2026-07-16] Phase 1 — Database & DAL ✅
+- **Shipped:** 
+  - Database schema mapping and async engine setup in `backend/db/`.
+  - Generic DAL (Data Access Layer) wrapper for CRUD operations.
+  - Integration of `alembic` for migrations.
+- **Deviations from the phase plan:** None.
+- **Known debt / TODOs left behind:** Index optimization for KB search.
+- **Verify with:** 
+  - `cd backend && uv run pytest backend/tests/test_db.py`
 
 ## [2026-07-15] Phase 0 — Foundations & the Schema Contract ✅
 - **Shipped:** 
