@@ -1,0 +1,41 @@
+queries:
+  - { id: q01, text: "bike loop from Udaipur", expected_entities_min: 3 }
+  - { id: q02, text: "most haunted fort near Jaipur", expected_entities_min: 3 }
+  - { id: q03, text: "authentic Kalbeliya not a dinner show", expected_entities_min: 3 }
+  - { id: q04, text: "best sunset spot in Jaisalmer", expected_entities_min: 3 }
+  - { id: q05, text: "heritage stay under ₹8k Jodhpur", expected_entities_min: 3 }
+  - { id: q06, text: "Jain food safe restaurants Udaipur", expected_entities_min: 3 }
+  - { id: q07, text: "where was Octopussy filmed", expected_entities_min: 3 }
+  - { id: q08, text: "Ranthambore zone advice October", expected_entities_min: 3 }
+  - { id: q09, text: "royal high tea Jaipur", expected_entities_min: 3 }
+  - { id: q10, text: "stepwells near Jaipur", expected_entities_min: 3 }
+  - { id: q11, text: "solo female safe area to stay Jodhpur", expected_entities_min: 3 }
+  - { id: q12, text: "Pushkar fair dates crowd warning", expected_entities_min: 3 }
+  - { id: q13, text: "best rooftop restaurant with lake view Udaipur", expected_entities_min: 3 }
+  - { id: q14, text: "desert safari camel ride Jaisalmer", expected_entities_min: 3 }
+  - { id: q15, text: "Mehrangarh fort zip lining Jodhpur", expected_entities_min: 3 }
+  - { id: q16, text: "Bhangarh fort timings", expected_entities_min: 3 }
+  - { id: q17, text: "Bundi stepwells Baoris", expected_entities_min: 3 }
+  - { id: q18, text: "Kumbhalgarh fort wall walk", expected_entities_min: 3 }
+  - { id: q19, text: "blue city walking tour Jodhpur", expected_entities_min: 3 }
+  - { id: q20, text: "pyaaz kachori best place Jaipur", expected_entities_min: 3 }
+  - { id: q21, text: "Chokhi Dhani alternatives", expected_entities_min: 3 }
+  - { id: q22, text: "best boutique hotel in Jaipur", expected_entities_min: 3 }
+  - { id: q23, text: "Umaid Bhawan palace museum", expected_entities_min: 3 }
+  - { id: q24, text: "Sam sand dunes camping", expected_entities_min: 3 }
+  - { id: q25, text: "Brahma temple Pushkar", expected_entities_min: 3 }
+  - { id: q26, text: "Ajmer Sharif Dargah", expected_entities_min: 3 }
+  - { id: q27, text: "Keoladeo bird sanctuary Bharatpur", expected_entities_min: 3 }
+  - { id: q28, text: "Sariska tiger reserve safari", expected_entities_min: 3 }
+  - { id: q29, text: "Chittorgarh fort sound and light show", expected_entities_min: 3 }
+  - { id: q30, text: "Mount Abu Nakki lake boating", expected_entities_min: 3 }
+  - { id: q31, text: "Dilwara temples Jain architecture", expected_entities_min: 3 }
+  - { id: q32, text: "Ranakpur Jain temple pillars", expected_entities_min: 3 }
+  - { id: q33, text: "Hawa Mahal best photo spot", expected_entities_min: 3 }
+  - { id: q34, text: "Amer fort elephant ride ethics", expected_entities_min: 3 }
+  - { id: q35, text: "Albert Hall museum night view", expected_entities_min: 3 }
+  - { id: q36, text: "Nahargarh fort sunset", expected_entities_min: 3 }
+  - { id: q37, text: "Jal Mahal boat ride", expected_entities_min: 3 }
+  - { id: q38, text: "Patwon ki Haveli Jaisalmer", expected_entities_min: 3 }
+  - { id: q39, text: "Gadsisar lake sunset point", expected_entities_min: 3 }
+  - { id: q40, text: "Kuldhara abandoned village", expected_entities_min: 3 }

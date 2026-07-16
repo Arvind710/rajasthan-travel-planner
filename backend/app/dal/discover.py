@@ -1,0 +1,105 @@
+import re
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.dal.retrieve import similar
+from app.dal.taste import Dials, rank
+from app.db.models import City
+from app.models.kb import EntityEnvelope
+
+# EC-E-12: known non-Latin-script names for seed cities, since there's no
+# transliteration library dependency in this project -- a slug/trigram
+# fallback alone can't bridge scripts (Devanagari vs Latin share no trigrams).
+# Extend as new cities are seeded.
+_CITY_SCRIPT_ALIASES: dict[str, str] = {
+    "जयपुर": "jaipur",
+    "जोधपुर": "jodhpur",
+    "उदयपुर": "udaipur",
+    "जैसलमेर": "jaisalmer",
+    "पुष्कर": "pushkar",
+    "बूंदी": "bundi",
+    "माउंट आबू": "mount-abu",
+}
+
+
+def _slugify(text: str) -> str:
+    text = text.strip().lower()
+    text = re.sub(r"[^a-z0-9]+", "-", text).strip("-")
+    return text
+
+
+async def resolve_city(session: AsyncSession, name: str) -> City | None:
+    """EC-E-12: resolves a free-text city name -- exact, misspelled
+    ("Jaisalmir"), or a known non-Latin script variant ("जैसलमेर") -- to its
+    canonical City row. Never raises on a miss; returns None so callers can
+    fall back to an honest "not found" rather than crashing or silently
+    matching nothing.
+    """
+    stripped = name.strip()
+
+    alias_slug = _CITY_SCRIPT_ALIASES.get(stripped)
+    if alias_slug is not None:
+        result = await session.execute(select(City).where(City.slug == alias_slug))
+        city = result.scalars().first()
+        if city is not None:
+            return city
+
+    slug = _slugify(stripped)
+    result = await session.execute(select(City).where(City.slug == slug))
+    city = result.scalars().first()
+    if city is not None:
+        return city
+
+    # Trigram fallback for same-script misspellings (e.g. "Jaisalmir").
+    result = await session.execute(
+        select(City)
+        .where(func.similarity(City.name, stripped) > 0.3)
+        .order_by(func.similarity(City.name, stripped).desc())
+        .limit(1)
+    )
+    return result.scalars().first()
+
+
+async def query(session: AsyncSession, text_query: str, city: str | None = None, domains: list[str] | None = None, taste_vector: dict[str, float] | None = None, dials: Dials | None = None) -> list[EntityEnvelope]:
+    """
+    Cross-domain taste search: fan out to per-domain searches, merge by normalized score.
+    """
+    if domains is None:
+        domains = ["attractions", "stays", "experiences", "viewpoints"]
+
+    if taste_vector is None:
+        taste_vector = {}
+
+    all_candidates = []
+
+    # 1. Fan out to domains
+    for domain in domains:
+        # Get similar records in each domain
+        candidates = await similar(session, text_query, domain, k=10)
+
+        # Filter by city if provided
+        if city:
+            candidates = [c for c in candidates if c['entity'].city_id == city]
+
+        all_candidates.extend(candidates)
+
+    # 2. Merge and rank
+    ranked = rank(all_candidates, None, taste_vector, dials) # similarity already done in retrieve
+
+    # 3. Format output
+    out = []
+    for r in ranked:
+        e = r.entity
+        out.append(
+            EntityEnvelope(
+                id=e.id,
+                name=e.name,
+                city_id=e.city_id,
+                description=e.description,
+                source_url=e.source_url,
+                confidence=e.confidence
+            )
+        )
+
+    return out

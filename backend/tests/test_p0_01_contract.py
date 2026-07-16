@@ -1,8 +1,10 @@
 import os
 import re
+
 import pytest
 
 from app.models.traveller import TravellerProfile
+
 
 def get_all_fields(model_cls):
     fields = set()
@@ -87,6 +89,6 @@ def test_p0_01_contract_completeness():
             normalized_vars.add(norm)
 
     model_fields = get_all_fields(TravellerProfile)
-    
+
     missing = normalized_vars - model_fields
     assert not missing, f"Missing fields in TravellerProfile: {missing}"

@@ -1,8 +1,9 @@
 import pytest
 from pydantic import ValidationError
 
-from app.models.plan import PlanDocument, NodeMeta
+from app.models.plan import NodeMeta, PlanDocument
 from app.models.traveller import Provenance, Slot, TravellerProfile
+
 
 @pytest.mark.phase0
 def test_p0_02_serialization():
@@ -10,7 +11,7 @@ def test_p0_02_serialization():
     profile = TravellerProfile()
     profile.fundamentals.travel_dates = Slot(value="2023-11-01", status=Provenance.explicit)
     profile.taste.iconic_offbeat_dial = Slot(value=5, status=Provenance.inferred, confidence=0.9)
-    
+
     data = profile.model_dump()
     profile2 = TravellerProfile.model_validate(data)
     assert profile.model_dump() == profile2.model_dump()
@@ -32,7 +33,7 @@ def test_p0_03_slot_semantics():
     # inferred requires confidence
     with pytest.raises(ValidationError, match="confidence must be provided when status is inferred"):
         Slot(value="test", status=Provenance.inferred)
-    
+
     # explicit requires value
     with pytest.raises(ValidationError, match="value must be provided when status is explicit"):
         Slot(status=Provenance.explicit)
@@ -57,11 +58,11 @@ def get_subclasses(cls):
 
 @pytest.mark.phase0
 def test_p0_07_node_meta_groundwork():
-    # Introspect all recommendation-bearing models in PlanDocument 
+    # Introspect all recommendation-bearing models in PlanDocument
     # to ensure they embed NodeMeta (kb_ids, links, verification)
-    
+
     node_meta_subclasses = get_subclasses(NodeMeta)
-    
+
     # Just verify that NodeMeta has the required fields
     fields = NodeMeta.model_fields
     assert 'kb_ids' in fields
@@ -69,8 +70,17 @@ def test_p0_07_node_meta_groundwork():
     assert 'verification' in fields
 
     # Verify key recommendation models actually subclass NodeMeta
-    from app.models.plan import Activity, StayRecommendation, TransportLeg, Day, TripAtAGlance, LogisticsDossier, BudgetLedger, PracticalCompanion
-    
+    from app.models.plan import (
+        Activity,
+        BudgetLedger,
+        Day,
+        LogisticsDossier,
+        PracticalCompanion,
+        StayRecommendation,
+        TransportLeg,
+        TripAtAGlance,
+    )
+
     assert Activity in node_meta_subclasses
     assert StayRecommendation in node_meta_subclasses
     assert TransportLeg in node_meta_subclasses

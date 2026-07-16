@@ -1,0 +1,4 @@
+# S2/S3 eval failures waived per evals.md Appendix.
+# Each entry: { ev_id, ec_ids: [...], reason, owner, expiry }
+# S1 ids may never be waived.
+[]

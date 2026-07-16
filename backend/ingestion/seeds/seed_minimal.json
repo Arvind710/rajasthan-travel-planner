@@ -1,0 +1,676 @@
+{
+  "cities": [
+    {
+      "id": "jaipur",
+      "name": "Jaipur",
+      "slug": "jaipur",
+      "description": "The Pink City, known for its royal palaces, vibrant bazaars, and majestic forts.",
+      "source_url": "https://en.wikipedia.org/wiki/Jaipur",
+      "fetched_at": "2026-07-15T00:00:00Z"
+    },
+    {
+      "id": "udaipur",
+      "name": "Udaipur",
+      "slug": "udaipur",
+      "description": "The City of Lakes, characterized by romance, island palaces, and Aravali hills.",
+      "source_url": "https://en.wikipedia.org/wiki/Udaipur",
+      "fetched_at": "2026-07-15T00:00:00Z"
+    },
+    {
+      "id": "pushkar",
+      "name": "Pushkar",
+      "slug": "pushkar",
+      "description": "A holy town wrapping around a sacred lake, known for its Brahma temple and camel fair.",
+      "source_url": "https://en.wikipedia.org/wiki/Pushkar",
+      "fetched_at": "2026-07-15T00:00:00Z"
+    },
+    {
+      "id": "jodhpur",
+      "name": "Jodhpur",
+      "slug": "jodhpur",
+      "description": "The Blue City, dominated by the massive Mehrangarh Fort.",
+      "source_url": "https://en.wikipedia.org/wiki/Jodhpur",
+      "fetched_at": "2026-07-15T00:00:00Z"
+    },
+    {
+      "id": "jaisalmer",
+      "name": "Jaisalmer",
+      "slug": "jaisalmer",
+      "description": "The Golden City, known for its yellow sandstone architecture and the Thar Desert.",
+      "source_url": "https://en.wikipedia.org/wiki/Jaisalmer",
+      "fetched_at": "2026-07-15T00:00:00Z"
+    },
+    {
+      "id": "bundi",
+      "name": "Bundi",
+      "slug": "bundi",
+      "description": "A captivating town with narrow lanes of Brahmin-blue houses.",
+      "source_url": "https://en.wikipedia.org/wiki/Bundi",
+      "fetched_at": "2026-07-15T00:00:00Z"
+    },
+    {
+      "id": "ranthambore",
+      "name": "Ranthambore",
+      "slug": "ranthambore",
+      "description": "Famous for its national park and tiger reserve.",
+      "source_url": "https://en.wikipedia.org/wiki/Ranthambore_National_Park",
+      "fetched_at": "2026-07-15T00:00:00Z"
+    },
+    {
+      "id": "mandawa",
+      "name": "Mandawa",
+      "slug": "mandawa",
+      "description": "A town in the Shekhawati region, famous for its beautifully painted havelis.",
+      "source_url": "https://en.wikipedia.org/wiki/Mandawa",
+      "fetched_at": "2026-07-15T00:00:00Z"
+    }
+  ],
+  "attractions": [
+    {
+      "id": "amber-fort",
+      "name": "Amber Fort",
+      "slug": "amber-fort",
+      "city_id": "jaipur",
+      "description": "A majestic sandstone and marble fort complex perched on a hill, blending Hindu and Mughal architecture.",
+      "source_url": "https://tourism.rajasthan.gov.in/amber-fort",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "kind": "fort",
+      "kind_data": {"closed_days": []},
+      "search_text": "Amber Fort Jaipur majestic sandstone and marble fort complex perched on a hill"
+    },
+    {
+      "id": "city-palace-jaipur",
+      "name": "City Palace, Jaipur",
+      "slug": "city-palace-jaipur",
+      "city_id": "jaipur",
+      "description": "The heart of the old city, this royal residence features courtyards, gardens, and the spectacular Peacock Gate.",
+      "source_url": "https://royaljaipur.in/",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "kind": "palace",
+      "kind_data": {"closed_days": []},
+      "search_text": "City Palace Jaipur royal residence courtyards gardens peacock gate"
+    },
+    {
+      "id": "city-palace-udaipur",
+      "name": "City Palace, Udaipur",
+      "slug": "city-palace-udaipur",
+      "city_id": "udaipur",
+      "description": "A massive white palace complex towering over Lake Pichola, showcasing Mewar grandeur.",
+      "source_url": "https://citypalacemuseum.org/",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "kind": "palace",
+      "kind_data": {"closed_days": []},
+      "search_text": "City Palace Udaipur massive white palace complex towering over Lake Pichola"
+    },
+    {
+      "id": "jantar-mantar-jaipur",
+      "name": "Jantar Mantar",
+      "slug": "jantar-mantar-jaipur",
+      "city_id": "jaipur",
+      "description": "An astronomical observation site featuring the world's largest stone sundial, a UNESCO World Heritage site.",
+      "source_url": "https://tourism.rajasthan.gov.in/jantar-mantar",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "kind": "museum",
+      "kind_data": {"closed_days": []},
+      "search_text": "Jantar Mantar Jaipur astronomical observation site stone sundial"
+    },
+    {
+      "id": "hawa-mahal",
+      "name": "Hawa Mahal",
+      "slug": "hawa-mahal",
+      "city_id": "jaipur",
+      "description": "The Palace of Winds, famous for its intricate pink honeycomb facade designed for royal ladies to observe street life.",
+      "source_url": "https://tourism.rajasthan.gov.in/hawa-mahal",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "kind": "palace",
+      "kind_data": {"closed_days": []},
+      "search_text": "Hawa Mahal Palace of Winds intricate pink honeycomb facade"
+    },
+    {
+      "id": "panna-meena-ka-kund",
+      "name": "Panna Meena ka Kund",
+      "slug": "panna-meena-ka-kund",
+      "city_id": "jaipur",
+      "description": "A 16th-century stepwell near Amber Fort, renowned for its symmetrical staircases and photographic geometry.",
+      "source_url": "https://en.wikipedia.org/wiki/Panna_Meena_ka_Kund",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "kind": "stepwell",
+      "kind_data": {"closed_days": []},
+      "search_text": "Panna Meena ka Kund stepwell symmetrical staircases photographic geometry"
+    },
+    {
+      "id": "monsoon-palace",
+      "name": "Monsoon Palace (Sajjangarh)",
+      "slug": "monsoon-palace",
+      "city_id": "udaipur",
+      "description": "Perched high on a hill above Udaipur, originally built to watch monsoon clouds, now offering spectacular sunset views.",
+      "source_url": "https://tourism.rajasthan.gov.in/sajjangarh-monsoon-palace",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "kind": "palace",
+      "kind_data": {"closed_days": []},
+      "search_text": "Monsoon Palace Sajjangarh Udaipur watch monsoon clouds spectacular sunset views"
+    },
+    {
+      "id": "bagore-ki-haveli",
+      "name": "Bagore ki Haveli",
+      "slug": "bagore-ki-haveli",
+      "city_id": "udaipur",
+      "description": "An 18th-century haveli right on the waterfront at Gangaur Ghat, now a museum housing Mewar artifacts and hosting cultural shows.",
+      "source_url": "https://tourism.rajasthan.gov.in/bagore-ki-haveli",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "kind": "haveli",
+      "kind_data": {"closed_days": []},
+      "search_text": "Bagore ki Haveli Udaipur waterfront Gangaur Ghat museum cultural shows"
+    },
+    {
+      "id": "nahargarh-fort",
+      "name": "Nahargarh Fort",
+      "slug": "nahargarh-fort",
+      "city_id": "jaipur",
+      "description": "Stands on the edge of the Aravalli Hills overlooking Jaipur. Popular for sunset views of the city.",
+      "source_url": "https://tourism.rajasthan.gov.in/nahargarh-fort",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "kind": "fort",
+      "kind_data": {"closed_days": []},
+      "search_text": "Nahargarh Fort Jaipur Aravalli Hills sunset views"
+    },
+    {
+      "id": "jaigarh-fort",
+      "name": "Jaigarh Fort",
+      "slug": "jaigarh-fort",
+      "city_id": "jaipur",
+      "description": "A rugged defensive fort above Amber, famous for housing the world's largest wheeled cannon.",
+      "source_url": "https://tourism.rajasthan.gov.in/jaigarh-fort",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "kind": "fort",
+      "kind_data": {"closed_days": []},
+      "search_text": "Jaigarh Fort Jaipur rugged defensive fort world largest wheeled cannon"
+    },
+    {
+      "id": "jagdish-temple",
+      "name": "Jagdish Temple",
+      "slug": "jagdish-temple",
+      "city_id": "udaipur",
+      "description": "A large and intricately carved Hindu temple located just outside the royal palace in Udaipur.",
+      "source_url": "https://en.wikipedia.org/wiki/Jagdish_Temple,_Udaipur",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "kind": "temple",
+      "kind_data": {"closed_days": []},
+      "search_text": "Jagdish Temple Udaipur intricately carved Hindu temple"
+    },
+    {
+      "id": "saheliyon-ki-bari",
+      "name": "Saheliyon ki Bari",
+      "slug": "saheliyon-ki-bari",
+      "city_id": "udaipur",
+      "description": "The Courtyard of the Maidens, famous for its lush green lawns, marble art and fountains.",
+      "source_url": "https://tourism.rajasthan.gov.in/saheliyon-ki-bari",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "kind": "other",
+      "kind_data": {"closed_days": []},
+      "search_text": "Saheliyon ki Bari Udaipur Courtyard of the Maidens lush green lawns fountains"
+    }
+  ],
+  "stays": [
+    {
+      "id": "taj-lake-palace",
+      "name": "Taj Lake Palace",
+      "slug": "taj-lake-palace",
+      "city_id": "udaipur",
+      "description": "An iconic luxury palace hotel floating in the middle of Lake Pichola.",
+      "source_url": "https://www.tajhotels.com/en-in/taj/taj-lake-palace-udaipur/",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "tier": "ultra",
+      "price_band": "splurge",
+      "search_text": "Taj Lake Palace Udaipur iconic luxury floating middle Lake Pichola"
+    },
+    {
+      "id": "rambagh-palace",
+      "name": "Rambagh Palace",
+      "slug": "rambagh-palace",
+      "city_id": "jaipur",
+      "description": "The former residence of the Maharaja of Jaipur, now a luxury Taj property.",
+      "source_url": "https://www.tajhotels.com/en-in/taj/rambagh-palace-jaipur/",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "tier": "palace",
+      "price_band": "splurge",
+      "search_text": "Rambagh Palace Jaipur former residence Maharaja luxury Taj property"
+    },
+    {
+      "id": "zostel-jaipur",
+      "name": "Zostel Jaipur",
+      "slug": "zostel-jaipur",
+      "city_id": "jaipur",
+      "description": "A vibrant backpacker hostel in the heart of Jaipur.",
+      "source_url": "https://www.zostel.com/zostel/jaipur/",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "tier": "hostel",
+      "price_band": "budget",
+      "search_text": "Zostel Jaipur vibrant backpacker hostel heart"
+    },
+    {
+      "id": "zostel-udaipur",
+      "name": "Zostel Udaipur",
+      "slug": "zostel-udaipur",
+      "city_id": "udaipur",
+      "description": "A lakeside hostel offering amazing views of Lake Pichola from its rooftop.",
+      "source_url": "https://www.zostel.com/zostel/udaipur/",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "tier": "hostel",
+      "price_band": "budget",
+      "search_text": "Zostel Udaipur lakeside hostel amazing views Lake Pichola rooftop"
+    },
+    {
+      "id": "raas-jodhpur",
+      "name": "RAAS Jodhpur",
+      "slug": "raas-jodhpur",
+      "city_id": "jodhpur",
+      "description": "A chic boutique haveli with spectacular views of Mehrangarh Fort.",
+      "source_url": "https://www.raashotels.com/raas-jodhpur/",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "tier": "boutique haveli",
+      "price_band": "premium",
+      "search_text": "RAAS Jodhpur chic boutique haveli spectacular views Mehrangarh Fort"
+    },
+    {
+      "id": "jagmandir-island-palace",
+      "name": "Jagmandir Island Palace",
+      "slug": "jagmandir-island-palace",
+      "city_id": "udaipur",
+      "description": "A historic 17th-century palace located on the southern island of Lake Pichola.",
+      "source_url": "https://hrhhotels.com/hotels/jagmandir_island_palace/",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "tier": "heritage",
+      "price_band": "premium",
+      "search_text": "Jagmandir Island Palace Udaipur historic 17th-century palace southern island Lake Pichola"
+    },
+    {
+      "id": "samode-haveli",
+      "name": "Samode Haveli",
+      "slug": "samode-haveli",
+      "city_id": "jaipur",
+      "description": "A traditional Indian mansion set in a verdant garden with apartments arranged around a series of intimate courtyards.",
+      "source_url": "https://www.samode.com/samodehaveli/",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "tier": "heritage",
+      "price_band": "premium",
+      "search_text": "Samode Haveli Jaipur traditional Indian mansion verdant garden courtyards"
+    },
+    {
+      "id": "amlakh-boutique",
+      "name": "Amet Haveli",
+      "slug": "amet-haveli",
+      "city_id": "udaipur",
+      "description": "Traditional heritage hotel located right on the banks of Lake Pichola.",
+      "source_url": "https://www.amethaveliudaipur.com/",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "tier": "heritage",
+      "price_band": "mid_range",
+      "search_text": "Amet Haveli Udaipur traditional heritage hotel banks Lake Pichola"
+    }
+  ],
+  "restaurants": [
+    {
+      "id": "lmb-jaipur",
+      "name": "Laxmi Misthan Bhandar (LMB)",
+      "slug": "lmb-jaipur",
+      "city_id": "jaipur",
+      "description": "A legendary eatery in Johari Bazaar famous for its pure vegetarian Rajasthani thali and ghevar.",
+      "source_url": "https://www.zomato.com/jaipur/laxmi-misthan-bhandar-lmb-johari-bazaar",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "cuisine": "Rajasthani Vegetarian",
+      "price_band": "budget",
+      "search_text": "Laxmi Misthan Bhandar LMB Jaipur legendary eatery Johari Bazaar pure vegetarian Rajasthani thali ghevar"
+    },
+    {
+      "id": "ambrai-udaipur",
+      "name": "Ambrai Restaurant",
+      "slug": "ambrai-udaipur",
+      "city_id": "udaipur",
+      "description": "Iconic lakeside dining with unparalleled views of the City Palace and Lake Palace.",
+      "source_url": "https://www.amethaveliudaipur.com/ambrai.html",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "cuisine": "Multi-cuisine",
+      "price_band": "premium",
+      "search_text": "Ambrai Restaurant Udaipur iconic lakeside dining unparalleled views City Palace Lake Palace"
+    },
+    {
+      "id": "rawat-kachori",
+      "name": "Rawat Misthan Bhandar",
+      "slug": "rawat-kachori",
+      "city_id": "jaipur",
+      "description": "An institution for the famous Pyaz ki Kachori and Mawa Kachori.",
+      "source_url": "https://www.zomato.com/jaipur/rawat-mishthan-bhandar-sindhi-camp",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "cuisine": "Street Food",
+      "price_band": "budget",
+      "search_text": "Rawat Misthan Bhandar Jaipur institution Pyaz ki Kachori Mawa Kachori"
+    },
+    {
+      "id": "jheel-ginger",
+      "name": "Jheel's Ginger Coffee Bar",
+      "slug": "jheel-ginger",
+      "city_id": "udaipur",
+      "description": "Cozy cafe with breakfast options and a great view right by Lake Pichola.",
+      "source_url": "https://www.zomato.com/udaipur/jheels-ginger-coffee-bar-bakery-chandpole",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "cuisine": "Cafe",
+      "price_band": "mid_range",
+      "search_text": "Jheel Ginger Coffee Bar Udaipur cozy cafe breakfast options great view Lake Pichola"
+    },
+    {
+      "id": "1135-ad",
+      "name": "1135 AD",
+      "slug": "1135-ad",
+      "city_id": "jaipur",
+      "description": "Opulent dining inside the Amber Fort, offering royal Rajasthani delicacies.",
+      "source_url": "https://www.zomato.com/jaipur/1135-ad-amer",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "cuisine": "Royal Rajasthani",
+      "price_band": "splurge",
+      "search_text": "1135 AD Jaipur opulent dining inside Amber Fort royal Rajasthani delicacies"
+    },
+    {
+      "id": "millets-of-mewar",
+      "name": "Millets of Mewar",
+      "slug": "millets-of-mewar",
+      "city_id": "udaipur",
+      "description": "A health-conscious restaurant focusing on traditional millets and organic vegan options.",
+      "source_url": "https://www.zomato.com/udaipur/millets-of-mewar-chandpole",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "cuisine": "Healthy/Vegan",
+      "price_band": "mid_range",
+      "search_text": "Millets of Mewar Udaipur health-conscious traditional millets organic vegan options"
+    },
+    {
+      "id": "tapri-central",
+      "name": "Tapri Central",
+      "slug": "tapri-central",
+      "city_id": "jaipur",
+      "description": "A highly popular rooftop tea house overlooking Central Park.",
+      "source_url": "https://www.zomato.com/jaipur/tapri-central-c-scheme",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "cuisine": "Cafe",
+      "price_band": "mid_range",
+      "search_text": "Tapri Central Jaipur popular rooftop tea house overlooking Central Park"
+    },
+    {
+      "id": "udai-art-cafe",
+      "name": "Udai Art Cafe",
+      "slug": "udai-art-cafe",
+      "city_id": "udaipur",
+      "description": "Greek-run cafe famous for authentic crepes and fantastic coffee near the Jagdish Temple.",
+      "source_url": "https://www.zomato.com/udaipur/udai-art-cafe-chandpole",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "cuisine": "Greek/Cafe",
+      "price_band": "mid_range",
+      "search_text": "Udai Art Cafe Udaipur Greek-run authentic crepes fantastic coffee Jagdish Temple"
+    }
+  ],
+  "experiences": [
+    {
+      "id": "bagru-block-printing",
+      "name": "Bagru Block Printing Workshop",
+      "slug": "bagru-block-printing",
+      "city_id": "jaipur",
+      "description": "A hands-on immersive workshop learning the traditional natural dye block printing techniques in Bagru village.",
+      "source_url": "https://www.studiobagru.com/",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "search_text": "Bagru Block Printing Workshop Jaipur hands-on immersive traditional natural dye village"
+    },
+    {
+      "id": "dharohar-dance-show",
+      "name": "Dharohar Folk Dance Show",
+      "slug": "dharohar-dance-show",
+      "city_id": "udaipur",
+      "description": "Authentic evening cultural performance featuring various Rajasthani folk dances held in the courtyard of Bagore-ki-Haveli.",
+      "source_url": "https://tourism.rajasthan.gov.in/bagore-ki-haveli",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "search_text": "Dharohar Folk Dance Show Udaipur authentic evening cultural performance Rajasthani folk dances Bagore ki Haveli"
+    },
+    {
+      "id": "hot-air-balloon-jaipur",
+      "name": "Hot Air Balloon Ride over Jaipur",
+      "slug": "hot-air-balloon-jaipur",
+      "city_id": "jaipur",
+      "description": "Sunrise hot air balloon flight over the Aravalli ranges and rural villages near Amber.",
+      "source_url": "https://www.skywaltz.com/",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "search_text": "Hot Air Balloon Ride Jaipur sunrise flight Aravalli ranges rural villages Amber"
+    },
+    {
+      "id": "pichola-boat-ride",
+      "name": "Lake Pichola Sunset Boat Ride",
+      "slug": "pichola-boat-ride",
+      "city_id": "udaipur",
+      "description": "A magical evening boat ride on Lake Pichola, offering unparalleled views of the City Palace and Jagmandir.",
+      "source_url": "https://citypalacemuseum.org/",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "search_text": "Lake Pichola Sunset Boat Ride Udaipur magical evening unparalleled views City Palace Jagmandir"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "ambrai-ghat",
+      "name": "Ambrai Ghat",
+      "slug": "ambrai-ghat",
+      "city_id": "udaipur",
+      "description": "A popular public ghat offering the classic postcard view of the City Palace.",
+      "source_url": "https://en.wikipedia.org/wiki/Lake_Pichola",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "search_text": "Ambrai Ghat Udaipur popular public classic postcard view City Palace"
+    },
+    {
+      "id": "nahargarh-sunset",
+      "name": "Nahargarh Sunset Point",
+      "slug": "nahargarh-sunset",
+      "city_id": "jaipur",
+      "description": "The terrace of Nahargarh Fort, offering a sweeping view of Jaipur city lighting up at dusk.",
+      "source_url": "https://tourism.rajasthan.gov.in/nahargarh-fort",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "search_text": "Nahargarh Sunset Point Jaipur terrace fort sweeping view city lighting dusk"
+    },
+    {
+      "id": "karni-mata-ropeway",
+      "name": "Karni Mata Ropeway Viewpoint",
+      "slug": "karni-mata-ropeway",
+      "city_id": "udaipur",
+      "description": "A cable car ride to Machla Magra hill, providing panoramic views of Udaipur and its lakes.",
+      "source_url": "https://udaipurropeway.com/",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "search_text": "Karni Mata Ropeway Viewpoint Udaipur cable car ride Machla Magra hill panoramic views"
+    }
+  ],
+  "stories": [
+    {
+      "id": "padmini-legend",
+      "name": "The Legend of Rani Padmini",
+      "slug": "padmini-legend",
+      "description": "The tragic yet brave tale of Queen Padmini and the 1303 siege of Chittorgarh.",
+      "source_url": "https://en.wikipedia.org/wiki/Rani_Padmini",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "kind": "legend",
+      "search_text": "Legend of Rani Padmini tragic brave tale Queen siege Chittorgarh"
+    },
+    {
+      "id": "panna-dhai",
+      "name": "The Sacrifice of Panna Dhai",
+      "slug": "panna-dhai",
+      "description": "The story of the loyal nursemaid who sacrificed her own son to save the infant heir of Mewar.",
+      "source_url": "https://en.wikipedia.org/wiki/Panna_Dai",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "kind": "history",
+      "search_text": "Sacrifice of Panna Dhai loyal nursemaid sacrificed own son save infant heir Mewar"
+    },
+    {
+      "id": "jai-singh-astronomy",
+      "name": "Sawai Jai Singh's Astronomy",
+      "slug": "jai-singh-astronomy",
+      "description": "How a 18th-century Rajput king built massive observatories to map the heavens.",
+      "source_url": "https://en.wikipedia.org/wiki/Jai_Singh_II",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "kind": "history",
+      "search_text": "Sawai Jai Singh Astronomy 18th-century Rajput king built massive observatories map heavens"
+    },
+    {
+      "id": "octopussy-filming",
+      "name": "James Bond in Udaipur",
+      "slug": "octopussy-filming",
+      "description": "The filming of Octopussy in 1983 that put Udaipur on the global tourist map.",
+      "source_url": "https://en.wikipedia.org/wiki/Octopussy",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "kind": "film",
+      "search_text": "James Bond in Udaipur filming of Octopussy 1983 global tourist map"
+    }
+  ],
+  "events": [
+    {
+      "id": "jaipur-lit-fest",
+      "name": "Jaipur Literature Festival (JLF)",
+      "slug": "jaipur-lit-fest",
+      "city_id": "jaipur",
+      "description": "The greatest literary show on Earth, bringing together minds from across the globe in late January.",
+      "source_url": "https://jaipurliteraturefestival.org/",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "is_fixed_date": false,
+      "search_text": "Jaipur Literature Festival JLF greatest literary show Earth late January"
+    },
+    {
+      "id": "teej-festival",
+      "name": "Teej Festival",
+      "slug": "teej-festival",
+      "city_id": "jaipur",
+      "description": "A vibrant monsoon festival celebrating the union of Lord Shiva and Parvati, featuring magnificent processions.",
+      "source_url": "https://tourism.rajasthan.gov.in/teej-festival",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "is_fixed_date": false,
+      "search_text": "Teej Festival Jaipur vibrant monsoon celebrating union Lord Shiva Parvati magnificent processions"
+    },
+    {
+      "id": "gangaur-festival",
+      "name": "Gangaur",
+      "slug": "gangaur-festival",
+      "city_id": "udaipur",
+      "description": "A spring festival honoring the goddess Gauri, marked by colourful processions down to Lake Pichola.",
+      "source_url": "https://tourism.rajasthan.gov.in/gangaur-festival",
+      "fetched_at": "2026-07-15T00:00:00Z",
+      "is_fixed_date": false,
+      "search_text": "Gangaur Udaipur spring festival honoring goddess Gauri colourful processions Lake Pichola"
+    }
+  ],
+  "road_matrix": [
+    {
+      "origin_city_id": "jaipur",
+      "destination_city_id": "udaipur",
+      "road_hours": 7.5,
+      "road_quality": "good",
+      "scenic_rating": 3.0
+    },
+    {
+      "origin_city_id": "udaipur",
+      "destination_city_id": "jaipur",
+      "road_hours": 7.5,
+      "road_quality": "good",
+      "scenic_rating": 3.0
+    },
+    {
+      "origin_city_id": "jaipur",
+      "destination_city_id": "pushkar",
+      "road_hours": 2.5,
+      "road_quality": "good",
+      "scenic_rating": 2.5
+    },
+    {
+      "origin_city_id": "udaipur",
+      "destination_city_id": "jodhpur",
+      "road_hours": 5.5,
+      "road_quality": "fair",
+      "scenic_rating": 4.5
+    },
+    {
+      "origin_city_id": "jodhpur",
+      "destination_city_id": "udaipur",
+      "road_hours": 5.5,
+      "road_quality": "fair",
+      "scenic_rating": 4.5
+    }
+  ],
+  "mode_rules": [
+    {
+      "id": 1,
+      "leg_pattern": "any",
+      "months": [5, 6],
+      "profile_predicates": {},
+      "recommended_mode": null,
+      "veto_modes": ["bike"],
+      "reasoning_text": "Biking is a safety issue in 45°C+ heat."
+    },
+    {
+      "id": 2,
+      "leg_pattern": "udaipur_kumbhalgarh",
+      "months": [10, 11, 12, 1, 2, 3],
+      "profile_predicates": {"kids": false},
+      "recommended_mode": "bike",
+      "veto_modes": [],
+      "reasoning_text": "The Aravalli curves make a bike ride the experience itself."
+    },
+    {
+      "id": 3,
+      "leg_pattern": "jodhpur_jaisalmer",
+      "months": [],
+      "profile_predicates": {},
+      "recommended_mode": "car_with_driver",
+      "veto_modes": [],
+      "reasoning_text": "Detours via Osian beat point-to-point transit."
+    },
+    {
+      "id": 4,
+      "leg_pattern": "jaipur_delhi",
+      "months": [],
+      "profile_predicates": {},
+      "recommended_mode": "train",
+      "veto_modes": [],
+      "reasoning_text": "NH48 traffic makes rail faster and calmer."
+    },
+    {
+      "id": 5,
+      "leg_pattern": "udaipur_jaisalmer",
+      "months": [],
+      "profile_predicates": {},
+      "recommended_mode": "break_journey",
+      "veto_modes": [],
+      "reasoning_text": "~10h drive violates drive tolerance."
+    },
+    {
+      "id": 6,
+      "leg_pattern": "any",
+      "months": [],
+      "profile_predicates": {"budget": "luxury"},
+      "recommended_mode": "palace_on_wheels",
+      "veto_modes": [],
+      "reasoning_text": "Train replaces hotels + transport entirely."
+    }
+  ],
+  "climate_monthly": [
+    {"city_id": "jaipur", "month": 1, "temp_min": 8.0, "temp_max": 22.0, "rain_mm": 5.0},
+    {"city_id": "jaipur", "month": 5, "temp_min": 25.0, "temp_max": 40.0, "rain_mm": 10.0},
+    {"city_id": "udaipur", "month": 1, "temp_min": 7.0, "temp_max": 24.0, "rain_mm": 2.0},
+    {"city_id": "udaipur", "month": 5, "temp_min": 24.0, "temp_max": 39.0, "rain_mm": 5.0}
+  ],
+  "taste_tags": [
+    {"entity_table": "attractions", "entity_id": "panna-meena-ka-kund", "tag": "photogenic", "weight": 9.0},
+    {"entity_table": "stays", "entity_id": "taj-lake-palace", "tag": "romantic", "weight": 10.0},
+    {"entity_table": "stays", "entity_id": "taj-lake-palace", "tag": "luxury", "weight": 10.0},
+    {"entity_table": "attractions", "entity_id": "amber-fort", "tag": "iconic", "weight": 10.0},
+    {"entity_table": "attractions", "entity_id": "amber-fort", "tag": "crowded", "weight": 8.0},
+    {"entity_table": "restaurants", "entity_id": "lmb-jaipur", "tag": "authentic", "weight": 9.0}
+  ],
+  "tag_vocab": [
+    {"tag": "photogenic", "description": "Great for photography"},
+    {"tag": "romantic", "description": "Romantic atmosphere"},
+    {"tag": "luxury", "description": "High end luxury"},
+    {"tag": "iconic", "description": "Must-visit iconic spot"},
+    {"tag": "crowded", "description": "Gets crowded"},
+    {"tag": "authentic", "description": "Authentic local experience"}
+  ]
+}

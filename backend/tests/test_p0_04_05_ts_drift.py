@@ -1,8 +1,8 @@
 import os
 import subprocess
+
 import pytest
-import tempfile
-import shutil
+
 
 @pytest.mark.phase0
 def test_p0_04_drift(tmp_path):
@@ -35,7 +35,7 @@ def test_p0_04_drift(tmp_path):
     try:
         with open(plan_ts_path, 'a', encoding='utf-8') as f:
             f.write("\n// CORRUPTION\n")
-        
+
         result_corrupted = subprocess.run(["git", "diff", "--exit-code", "frontend/lib/types/plan.ts"], cwd=project_root)
         assert result_corrupted.returncode != 0, "Diff exit code should be non-zero after corruption."
     finally:

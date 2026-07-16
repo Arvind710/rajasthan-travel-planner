@@ -1,0 +1,269 @@
+{
+  "$defs": {
+    "AgentStatusEvent": {
+      "properties": {
+        "type": {
+          "const": "agent_status",
+          "default": "agent_status",
+          "title": "Type",
+          "type": "string"
+        },
+        "agent": {
+          "title": "Agent",
+          "type": "string"
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "City"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "agent",
+        "message"
+      ],
+      "title": "AgentStatusEvent",
+      "type": "object"
+    },
+    "DoneEvent": {
+      "properties": {
+        "type": {
+          "const": "done",
+          "default": "done",
+          "title": "Type",
+          "type": "string"
+        },
+        "plan_version": {
+          "title": "Plan Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "plan_version"
+      ],
+      "title": "DoneEvent",
+      "type": "object"
+    },
+    "ErrorEvent": {
+      "properties": {
+        "type": {
+          "const": "error",
+          "default": "error",
+          "title": "Type",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "recoverable": {
+          "title": "Recoverable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "recoverable"
+      ],
+      "title": "ErrorEvent",
+      "type": "object"
+    },
+    "NoticeEvent": {
+      "description": "A non-error, non-terminal heads-up to the client -- e.g. a daily budget\nceiling paused generation and it will resume on its own once quota resets.",
+      "properties": {
+        "type": {
+          "const": "notice",
+          "default": "notice",
+          "title": "Type",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "resume_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resume At"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "NoticeEvent",
+      "type": "object"
+    },
+    "PlanDeltaEvent": {
+      "properties": {
+        "type": {
+          "const": "plan_delta",
+          "default": "plan_delta",
+          "title": "Type",
+          "type": "string"
+        },
+        "json_patch": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Json Patch",
+          "type": "array"
+        }
+      },
+      "required": [
+        "json_patch"
+      ],
+      "title": "PlanDeltaEvent",
+      "type": "object"
+    },
+    "QuestionEvent": {
+      "properties": {
+        "type": {
+          "const": "question",
+          "default": "question",
+          "title": "Type",
+          "type": "string"
+        },
+        "round": {
+          "title": "Round",
+          "type": "integer"
+        },
+        "questions": {
+          "items": {
+            "$ref": "#/$defs/QuestionItem"
+          },
+          "title": "Questions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "round",
+        "questions"
+      ],
+      "title": "QuestionEvent",
+      "type": "object"
+    },
+    "QuestionItem": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "quick_options": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Quick Options",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "title": "QuestionItem",
+      "type": "object"
+    },
+    "SectionReadyEvent": {
+      "properties": {
+        "type": {
+          "const": "section_ready",
+          "default": "section_ready",
+          "title": "Type",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "content": {
+          "title": "Content"
+        }
+      },
+      "required": [
+        "path",
+        "content"
+      ],
+      "title": "SectionReadyEvent",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "event": {
+      "discriminator": {
+        "mapping": {
+          "agent_status": "#/$defs/AgentStatusEvent",
+          "done": "#/$defs/DoneEvent",
+          "error": "#/$defs/ErrorEvent",
+          "notice": "#/$defs/NoticeEvent",
+          "plan_delta": "#/$defs/PlanDeltaEvent",
+          "question": "#/$defs/QuestionEvent",
+          "section_ready": "#/$defs/SectionReadyEvent"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/AgentStatusEvent"
+        },
+        {
+          "$ref": "#/$defs/QuestionEvent"
+        },
+        {
+          "$ref": "#/$defs/SectionReadyEvent"
+        },
+        {
+          "$ref": "#/$defs/PlanDeltaEvent"
+        },
+        {
+          "$ref": "#/$defs/DoneEvent"
+        },
+        {
+          "$ref": "#/$defs/ErrorEvent"
+        },
+        {
+          "$ref": "#/$defs/NoticeEvent"
+        }
+      ],
+      "title": "Event"
+    }
+  },
+  "required": [
+    "event"
+  ],
+  "title": "_EventEnvelope",
+  "type": "object"
+}

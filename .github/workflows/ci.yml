@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v2
+        with:
+          version: "latest"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        working-directory: ./backend
+        run: uv pip install --system -e ".[dev]"
+      - name: Run Ruff
+        working-directory: ./backend
+        run: uv run ruff check .
+      - name: Run Mypy
+        working-directory: ./backend
+        run: uv run mypy app
+      - name: Run Pytest
+        working-directory: ./backend
+        run: uv run pytest
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9
+      - name: Install dependencies
+        working-directory: ./frontend
+        run: pnpm install
+      - name: Generate Types
+        working-directory: ./frontend
+        run: pnpm run gen:types
+      - name: Type Check
+        working-directory: ./frontend
+        run: pnpm exec tsc --noEmit
+      - name: Build Next.js app
+        working-directory: ./frontend
+        run: pnpm run build
+
+  schema-drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v2
+        with:
+          version: "latest"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9
+      - name: Install backend dependencies
+        working-directory: ./backend
+        run: uv pip install --system -e ".[dev]"
+      - name: Install frontend dependencies
+        working-directory: ./frontend
+        run: pnpm install
+      - name: Export schemas
+        working-directory: ./backend
+        run: uv run scripts/export_schemas.py
+      - name: Generate Types
+        working-directory: ./frontend
+        run: pnpm run gen:types
+      - name: Check for drift
+        run: git diff --exit-code

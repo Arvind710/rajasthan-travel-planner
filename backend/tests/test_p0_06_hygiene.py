@@ -1,6 +1,8 @@
 import os
 import subprocess
+
 import pytest
+
 
 @pytest.mark.phase0
 def test_p0_06_secrets_hygiene():
@@ -11,11 +13,11 @@ def test_p0_06_secrets_hygiene():
     # We use git grep to only check tracked files and avoid node_modules/.git etc.
     # We ignore the test file itself to prevent false positives!
     cmd = [
-        "git", "grep", "-E", "(sk-[a-zA-Z0-9]{32,}|gsk_[a-zA-Z0-9]{24,})", 
+        "git", "grep", "-E", "(sk-[a-zA-Z0-9]{32,}|gsk_[a-zA-Z0-9]{24,})",
         "--", ":!backend/tests/test_p0_06_hygiene.py"
     ]
     result = subprocess.run(cmd, cwd=project_root, capture_output=True, text=True)
-    
+
     # git grep returns 0 if it finds something, 1 if it finds nothing
     assert result.returncode == 1, f"Found potential secrets in repo:\n{result.stdout}"
     assert not result.stdout.strip(), "Should be zero occurrences of key patterns"
@@ -32,10 +34,10 @@ def test_p0_06_secrets_hygiene():
     # 3. .env.example lists all master-plan vars
     env_example_path = os.path.join(project_root, '.env.example')
     assert os.path.exists(env_example_path), ".env.example missing"
-    
+
     with open(env_example_path, 'r', encoding='utf-8') as f:
         env_content = f.read()
-    
+
     # Just asserting it's not empty and contains some basic structure
     assert len(env_content.strip()) > 0, ".env.example is empty"
     # Basic check to see if it looks like an env file

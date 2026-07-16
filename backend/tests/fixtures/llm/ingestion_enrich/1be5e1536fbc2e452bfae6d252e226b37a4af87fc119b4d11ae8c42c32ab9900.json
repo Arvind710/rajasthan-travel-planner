@@ -1,0 +1,8 @@
+{
+  "completion_tokens": 26,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 112,
+  "response": {
+    "text": "Perched on a hill, a historic fort beckons with ancient rooms and a fascinating museum."
+  }
+}

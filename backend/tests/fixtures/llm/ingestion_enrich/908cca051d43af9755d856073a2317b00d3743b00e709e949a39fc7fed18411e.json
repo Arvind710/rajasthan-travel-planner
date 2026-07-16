@@ -1,0 +1,12 @@
+{
+  "completion_tokens": 17,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 156,
+  "response": {
+    "tags": [
+      "iconic",
+      "history",
+      "photogenic"
+    ]
+  }
+}

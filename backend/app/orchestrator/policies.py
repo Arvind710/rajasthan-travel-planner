@@ -1,0 +1,90 @@
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class FailurePolicy:
+    """Per-state failure handling, encoded as data (not scattered try/except)."""
+
+    wall_clock_budget_s: float = 20.0
+    max_retries: int = 3
+    backoff_base_s: float = 1.0
+    on_provider_down: str = "fail"  # "fail" | "degrade" | "pause"
+    on_timeout: str = "fail"  # "fail" | "degrade"
+    degrade_to: str | None = None
+    degrade_note: str | None = None
+
+
+DEFAULT_POLICY = FailurePolicy()
+
+# Per architecture.md §4.2: Groq 429 -> budgeter queue + "still thinking" status
+# (handled by TokenBudgeter.acquire blocking, surfaced via agent_status on retry);
+# provider down -> 3x backoff then degrade; state wall-clock overrun -> degrade or FAILED.
+#
+# EC-F-02's pre/post-PROFILE_FREEZE split: states before the freeze boundary
+# either degrade gracefully (CLARIFY) or "pause" -- stay in place, trip saved,
+# friendly notice, resumable once the provider recovers (INTAKE). States after
+# the freeze boundary degrade forward to COMPOSE so the trip still finishes
+# deterministically (with whatever sections did complete), the plan is
+# produced in "degraded" mode, and CRITIC_LOOP/VERIFY skips are labelled
+# unreviewed/unverified respectively.
+STATE_POLICIES: dict[str, FailurePolicy] = {
+    "INTAKE": FailurePolicy(
+        wall_clock_budget_s=15.0,
+        max_retries=3,
+        on_provider_down="pause",
+        on_timeout="pause",
+        degrade_note="we couldn't reach the planning service -- please try again soon; your message is saved",
+    ),
+    "CLARIFY": FailurePolicy(
+        wall_clock_budget_s=15.0,
+        max_retries=3,
+        on_provider_down="degrade",
+        on_timeout="degrade",
+        degrade_to="PROFILE_FREEZE",
+        degrade_note="clarification skipped; proceeding with what we know",
+    ),
+    "ROUTE_SEARCH": FailurePolicy(
+        wall_clock_budget_s=20.0,
+        max_retries=3,
+        on_provider_down="degrade",
+        on_timeout="degrade",
+        degrade_to="COMPOSE",
+        degrade_note="degraded",
+    ),
+    "SECTION_BUILD": FailurePolicy(
+        wall_clock_budget_s=20.0,
+        max_retries=3,
+        on_provider_down="degrade",
+        on_timeout="degrade",
+        degrade_to="COMPOSE",
+        degrade_note="degraded",
+    ),
+    "BUDGET_RECONCILE": FailurePolicy(
+        wall_clock_budget_s=20.0,
+        max_retries=3,
+        on_provider_down="degrade",
+        on_timeout="degrade",
+        degrade_to="COMPOSE",
+        degrade_note="degraded",
+    ),
+    "CRITIC_LOOP": FailurePolicy(
+        wall_clock_budget_s=30.0,
+        max_retries=3,
+        on_provider_down="degrade",
+        on_timeout="degrade",
+        degrade_to="VERIFY",
+        degrade_note="unreviewed",
+    ),
+    "VERIFY": FailurePolicy(
+        wall_clock_budget_s=15.0,
+        max_retries=1,
+        on_provider_down="degrade",
+        on_timeout="degrade",
+        degrade_to="COMPOSE",
+        degrade_note="unverified",
+    ),
+}
+
+
+def policy_for(state: str) -> FailurePolicy:
+    return STATE_POLICIES.get(state, DEFAULT_POLICY)

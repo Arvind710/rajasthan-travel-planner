@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv/
+venv/
+ENV/
+
+# Node
+node_modules/
+.next/
+out/
+build/
+
+# Data
+**/data/raw/
+backend/data/planner.db
+backend/data/planner.db-*
+
+# OS
+.DS_Store
+
+# Tooling
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
