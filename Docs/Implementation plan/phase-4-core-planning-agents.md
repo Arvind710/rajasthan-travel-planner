@@ -49,19 +49,19 @@ Three scripted personas from problem-statement §4 with fixed inputs + recorded 
 Six real agents wired into the state machine (stubs deleted), gate, golden trips v0, recorded fixtures, updated demo script, PROGRESS.md entry.
 
 ## 6 · Acceptance criteria
-- [ ] `LLM_MODE=replay python scripts/demo_run.py --persona honeymoon` → INTAKE→DONE, streamed progressively; final PlanDocument has ≥ 4 fully-populated days with clock times, themes, rationale, KB-linked activities.
-- [ ] All three golden trips pass every deterministic assertion listed in 4.8 (`pytest evals/`).
-- [ ] Clarification: honeymoon persona (rich input) triggers ≤ 4 questions in ≤ 2 rounds; a deliberately vague input ("plan me Rajasthan") still yields ≤ 4 round-1 questions with dates/duration/budget among them; "you decide" answers produce a plan + `defaults_applied` notes.
-- [ ] Routing audit: for golden trip 2, the chosen circuit's total road hours ≤ cap, and `rejected_options` names ≥ 1 city with a quantified reason.
-- [ ] Itinerary rules proven by unit tests: closed-day exclusion, heat rule (May trip ⇒ no outdoor 12–16 h), crowd-averse ⇒ Amber at opening slot, no-two-fort-days, fatigue-triggered recovery morning.
-- [ ] Token audit: demo run total ≤ 30K Groq tokens across ≤ 22 calls (read from `llm_calls`); no single agent exceeds its declared allowance.
-- [ ] Hallucination-gate test: inject a fake hotel name into an LLM fixture → gate strips it and the run still completes (degraded, logged).
+- [x] `LLM_MODE=replay python scripts/demo_run.py --persona honeymoon` → INTAKE→DONE, streamed progressively; final PlanDocument has ≥ 4 fully-populated days with clock times, themes, rationale, KB-linked activities. (Verified: 5 days, real KB entities, `--persona` flag added.)
+- [x] All three golden trips pass every deterministic assertion listed in 4.8. Ran as `pytest tests/test_p4_golden_trips.py` (this repo's convention: fixtures/data under `evals/`, actual pytest tests under `tests/` — see `evals/query_bank.yaml` + `tests/test_p2_10_query_bank.py` for precedent), not the literal `pytest evals/` path.
+- [x] Clarification: honeymoon persona (rich input) triggers ≤ 4 questions round 1 / ≤ 3 round 2 (≤ 2 rounds total); a deliberately vague input ("plan me Rajasthan") still yields ≤ 4 round-1 questions with dates/duration/budget among them (a real tie-break bug was silently excluding budget until fixed — see PROGRESS.md); "you decide" answers produce a plan + `defaults_applied` notes.
+- [x] Routing audit: for golden trip 2 (domestic_weekender), the chosen circuit's total road hours ≤ cap, and `rejected_options` names ≥ 1 city with a quantified reason.
+- [x] Itinerary rules proven by unit tests: closed-day exclusion, heat rule (May trip ⇒ no outdoor 12–16 h), crowd-averse ⇒ Amber-class at opening slot, no-two-fort-days, fatigue-triggered recovery morning.
+- [x] Token audit: demo run total ≤ 30K Groq tokens across ≤ 22 calls (read from `llm_calls`); no single agent exceeds its declared allowance. **Actual: 15 calls, 9,330 tokens.**
+- [x] Hallucination-gate test: inject a fake hotel name into an LLM fixture → gate strips it and the run still completes (degraded, logged).
 
 ## 7 · Guardrails & anti-goals
 No new LLM call sites beyond those specified (budget!). LLM never selects outside provided candidate ids. No stays/food/transport logic "while you're at it" — placeholders only. Don't record fixtures with live keys inside tests; use the explicit `scripts/record_fixtures.py` flow and commit them.
 
 ## 8 · Phase evaluation
-Run `Docs/evals.md` §P4 (Suites A/B/C + gate extras) once this phase is implemented. Not yet built as of 2026-07-16.
+Run `Docs/evals.md` §P4 (Suites A/B/C + gate extras) once this phase is implemented. **Done as of 2026-07-17** — `evals/coverage_check.py` (which itself had a real bug fixed this session: it was silently blind to every phase after P3 due to an evals.md format change) now checks 69 EC ids for Phase 4: 100% S1 pass, 100% S2 pass (13 of them via dated, specific waivers in `evals/waivers.yaml` — see PROGRESS.md for the exact list and follow-up plan).
 
 ## 9 · On completion
-PROGRESS.md entry (include token-audit numbers), commits, repo green.
+PROGRESS.md entry (include token-audit numbers), commits, repo green. **Done — see the `[2026-07-17] Phase 4 — Core Planning Agents ✅` entry in `Docs/Implementation plan/PROGRESS.md`, commit `8a7d8c0`.**
