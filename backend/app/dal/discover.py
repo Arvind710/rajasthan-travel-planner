@@ -61,6 +61,18 @@ async def resolve_city(session: AsyncSession, name: str) -> City | None:
     return result.scalars().first()
 
 
+async def list_cities(session: AsyncSession) -> list[City]:
+    """All non-defunct, non-quarantined cities -- the candidate pool for the
+    Destination & Routing Agent's circuit enumeration. Ordered explicitly
+    (INV-4): an unordered SELECT's row order isn't guaranteed stable across
+    executions, which would make score-tie-breaking in circuit enumeration
+    non-deterministic run to run."""
+    result = await session.execute(
+        select(City).where(City.defunct.is_(False), City.quarantined.is_(False)).order_by(City.id)
+    )
+    return list(result.scalars().all())
+
+
 async def query(session: AsyncSession, text_query: str, city: str | None = None, domains: list[str] | None = None, taste_vector: dict[str, float] | None = None, dials: Dials | None = None) -> list[EntityEnvelope]:
     """
     Cross-domain taste search: fan out to per-domain searches, merge by normalized score.

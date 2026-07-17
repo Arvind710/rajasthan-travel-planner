@@ -11,7 +11,13 @@ from app.llm.types import (
     LLMProviderError,
     LLMSchemaError,
 )
-from app.orchestrator.blackboard import TERMINAL_STATES, Blackboard, ConversationTurn
+from app.orchestrator.blackboard import (
+    CLARIFY_MAX_ROUNDS,
+    CRITIC_MAX_ROUNDS,
+    TERMINAL_STATES,
+    Blackboard,
+    ConversationTurn,
+)
 from app.orchestrator.bus import EventBus, get_default_bus
 from app.orchestrator.events import AgentStatusEvent, DoneEvent, ErrorEvent, NoticeEvent
 from app.orchestrator.persistence import (
@@ -27,9 +33,6 @@ from app.orchestrator.states import (
     StateHandler,
     StateResult,
 )
-
-CLARIFY_MAX_ROUNDS = 2
-CRITIC_MAX_ROUNDS = 2
 
 # EC-F-08/EC-I-10: serializes submit_message() per trip so a revision that
 # arrives while a run is already in flight for that trip queues behind it
@@ -206,7 +209,7 @@ def _make_context(
     async def checkpoint(bb: Blackboard) -> None:
         await save_checkpoint(session_factory, bb)
 
-    return EngineContext(bus=bus, gateway=gateway, checkpoint=checkpoint)
+    return EngineContext(bus=bus, gateway=gateway, checkpoint=checkpoint, session_factory=session_factory)
 
 
 def _default_session_factory() -> SessionFactory:

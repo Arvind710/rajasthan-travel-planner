@@ -1,9 +1,0 @@
-{
-  "completion_tokens": 18,
-  "model": "llama-3.3-70b-versatile",
-  "prompt_tokens": 124,
-  "response": {
-    "note": "Compose step executed successfully",
-    "ok": true
-  }
-}

@@ -77,6 +77,26 @@ async def db_session(test_engine, async_session_maker) -> AsyncGenerator[AsyncSe
         await session.rollback()
 
 @pytest_asyncio.fixture
+async def golden_kb(db_session: AsyncSession):
+    """Phase 4 §4.8: the shared synthetic golden-trip KB (5 cities, ~25
+    attractions, deliberately covering closed-days/heat/crowd/mobility/
+    golden-hour/fort-diversity cases) -- see evals/golden_trips/kb_fixture.py
+    for the exact rows and why each exists."""
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from evals.golden_trips.kb_fixture import seed_golden_kb
+
+    await seed_golden_kb(db_session)
+    # Real agents (Phase 4) query the KB through fresh sessions opened via
+    # EngineContext.session_factory -- those only see committed data, unlike
+    # a plain flush() within this fixture's own session/transaction.
+    await db_session.commit()
+    return db_session
+
+
+@pytest_asyncio.fixture
 async def kb_snapshot(db_session: AsyncSession):
     from app.db.models import Attraction, City, Stay
 

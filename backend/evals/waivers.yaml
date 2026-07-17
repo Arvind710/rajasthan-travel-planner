@@ -1,4 +1,116 @@
 # S2/S3 eval failures waived per evals.md Appendix.
 # Each entry: { ev_id, ec_ids: [...], reason, owner, expiry }
 # S1 ids may never be waived.
-[]
+#
+# Phase 4 (2026-07-17): these 13 S2 ids are genuine gaps -- real production
+# code/mechanism not yet built, not just an untested existing feature --
+# deliberately deferred to a follow-up "Phase 4 Evals" session, matching the
+# Phase 0-Evals/2-Evals/3-Evals precedent in PROGRESS.md (core-phase entry
+# now, exhaustive edge-case-catalog hardening as its own dedicated pass).
+# All 5 Phase 4 S1 ids (EC-A-10, EC-A-11, EC-C-02, EC-J-01, EC-C-13) are
+# closed with real code + tests in this pass -- only S2 items are waived here.
+
+- ev_id: EV-P4-A03
+  ec_ids: [EC-A-04]
+  reason: >
+    Past-date / "Feb 30" / >18-month-out date validation needs a dedicated
+    date-sanity pass in the intent pre-pass or CLARIFY re-ask logic; not built.
+  owner: phase-4-evals-followup
+  expiry: 2026-08-31
+
+- ev_id: EV-P4-A04
+  ec_ids: [EC-A-05]
+  reason: >
+    Hinglish/mixed-script extraction relies entirely on the live Groq model's
+    multilingual handling (no deterministic code path to test offline);
+    needs a real recorded fixture for a Hinglish input, not yet captured.
+  owner: phase-4-evals-followup
+  expiry: 2026-08-31
+
+- ev_id: EV-P4-A05
+  ec_ids: [EC-A-09]
+  reason: >
+    Trip-length extremes (0/1/45 days): 1-day (no intercity legs) is
+    incidentally exercised by the domestic_weekender-style short trip, but
+    0-day re-ask and 45-day region-split-with-honesty-flag have no dedicated
+    code path or test.
+  owner: phase-4-evals-followup
+  expiry: 2026-08-31
+
+- ev_id: EV-P4-A07
+  ec_ids: [EC-A-12]
+  reason: >
+    Out-of-scope geography (Agra/Taj Mahal exit-point acknowledgment) needs
+    new routing-layer logic to recognize and honestly flag a named
+    out-of-coverage destination; not built.
+  owner: phase-4-evals-followup
+  expiry: 2026-08-31
+
+- ev_id: EV-P4-B01
+  ec_ids: [EC-B-01]
+  reason: >
+    "User replies to a question with a question" needs a CLARIFY-answer
+    intent classifier (is this an answer or a meta-question?) that doesn't
+    exist yet -- ClarifyHandler currently always treats a reply as an answer.
+  owner: phase-4-evals-followup
+  expiry: 2026-08-31
+
+- ev_id: EV-P4-B04
+  ec_ids: [EC-B-05]
+  reason: >
+    The re-extraction mechanism this needs is built (ClarifyHandler._process_answer
+    re-runs intent.extract_profile over the free-text answer), but the specific
+    assertion -- remaining now-answered questions withdrawn via an SSE update --
+    isn't tested; the current design withdraws the whole round rather than a
+    per-question diff.
+  owner: phase-4-evals-followup
+  expiry: 2026-08-31
+
+- ev_id: EV-P4-B06
+  ec_ids: [EC-B-07]
+  reason: >
+    `PUT /profile` panel-merge arriving mid-CLARIFY needs the panel endpoint
+    wired into the CLARIFY wait-state's question re-scoring; the API route
+    itself is Phase 6 (frontend) scope and doesn't exist yet.
+  owner: phase-4-evals-followup
+  expiry: 2026-08-31
+
+- ev_id: EV-P4-C06
+  ec_ids: [EC-C-06, EC-C-07]
+  reason: >
+    Open-jaw asymmetric-endpoint handling is implemented (routing.py's
+    open_jaw_allowed skips the return leg) but untested directly; the 4am
+    red-eye arrival buffer rule (no strenuous activity before late morning)
+    has no dedicated itinerary rule yet.
+  owner: phase-4-evals-followup
+  expiry: 2026-08-31
+
+- ev_id: EV-P4-C09
+  ec_ids: [EC-C-10]
+  reason: >
+    Circuit enumeration is bounded by the DFS pruning + MAX_CITIES_PER_CIRCUIT=6
+    (not a blind permutation blow-up), but no test proves the concrete
+    "<=5s wall-clock on a 25-destination KB" complexity guard at that scale --
+    the golden KB is only 5 cities.
+  owner: phase-4-evals-followup
+  expiry: 2026-08-31
+
+- ev_id: EV-P4-C10
+  ec_ids: [EC-C-11]
+  reason: >
+    Golden-hour-vs-opening-hours conflict resolution (falling back to an
+    always-open viewpoint) needs the itinerary packer to read from the
+    viewpoints table, which Phase 4's itinerary scope deliberately limited to
+    attractions only.
+  owner: phase-4-evals-followup
+  expiry: 2026-08-31
+
+- ev_id: EV-P4-C13
+  ec_ids: [EC-J-09, EC-J-10]
+  reason: >
+    Offbeat-dial-vs-trip-length honesty framing (EC-J-09) and Bhangarh's
+    legal sunset-closure special case with a story-capsule swap (EC-J-10)
+    both need itinerary-layer special-casing beyond the generic rule
+    pipeline; not built.
+  owner: phase-4-evals-followup
+  expiry: 2026-08-31

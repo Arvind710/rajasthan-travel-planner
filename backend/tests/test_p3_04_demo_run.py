@@ -74,9 +74,15 @@ def test_p3_04_demo_run_llm_calls_are_logged(async_session_maker):
 
     rows = asyncio.run(_fetch())
 
-    assert len(rows) >= 13, f"expected >= 13 llm_calls rows (one per state, 5 for SECTION_BUILD), got {len(rows)}"
+    assert len(rows) >= 10, f"expected >= 10 llm_calls rows, got {len(rows)}"
+    # Phase 4: intake/clarify/route_search/itinerary/compose now call real
+    # prompts (extract/phrase/justify/narrate/section); stays/transport/food/
+    # experiences/budget_reconcile/critic/verify are still Phase 3 stubs.
+    real_prompt_ids = {"extract", "phrase", "justify", "narrate", "section"}
+    seen_prompt_ids = {prompt_id for _a, prompt_id, *_ in rows}
+    assert seen_prompt_ids & real_prompt_ids, f"expected at least one real Phase 4 prompt_id, got {seen_prompt_ids}"
     for _agent_name, prompt_id, prompt_version, prompt_tokens, completion_tokens, fixture_hit in rows:
-        assert prompt_id == "stub"
+        assert prompt_id in real_prompt_ids | {"stub"}
         assert prompt_version == 1
         assert prompt_tokens is not None and prompt_tokens > 0
         assert completion_tokens is not None and completion_tokens > 0

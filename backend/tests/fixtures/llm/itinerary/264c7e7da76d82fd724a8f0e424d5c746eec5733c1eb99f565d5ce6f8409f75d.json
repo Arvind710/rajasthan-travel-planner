@@ -1,0 +1,37 @@
+{
+  "completion_tokens": 458,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 553,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "Gadisar Lake": "Gadisar Lake is timed for sunrise light.",
+          "Patwon ki Haveli": "Patwon ki Haveli is fits naturally into today's flow."
+        },
+        "day_number": 4,
+        "rationale": "Day 4 in Jaisalmer is built around Gadisar Lake, Patwon ki Haveli. After yesterday's full day, today is intentionally lighter to keep the trip's pace sustainable. Gadisar Lake at 07:32 is timed for sunrise light. Patwon ki Haveli at 14:00 is fits naturally into today's flow.",
+        "theme": "A gentler recovery morning"
+      },
+      {
+        "activity_rationales": {
+          "Clock Tower Market": "Clock Tower Market is fits naturally into today's flow.",
+          "Jaswant Thada": "Jaswant Thada is fits naturally into today's flow.",
+          "Mehrangarh Fort": "Mehrangarh Fort is timed for sunrise light; one of today's main stops."
+        },
+        "day_number": 5,
+        "rationale": "Day 5 in Jodhpur is built around Mehrangarh Fort, Jaswant Thada, Clock Tower Market. Mehrangarh Fort at 07:23 is timed for sunrise light; one of today's main stops. Jaswant Thada at 14:00 is fits naturally into today's flow. Clock Tower Market at 17:30 is fits naturally into today's flow.",
+        "theme": "Mehrangarh Fort and Clock Tower Market"
+      },
+      {
+        "activity_rationales": {
+          "Brahma Temple": "Brahma Temple is fits naturally into today's flow.",
+          "Pushkar Lake Ghats": "Pushkar Lake Ghats is fits naturally into today's flow."
+        },
+        "day_number": 6,
+        "rationale": "Day 6 in Pushkar is built around Brahma Temple, Pushkar Lake Ghats. Brahma Temple at 08:00 is fits naturally into today's flow. Pushkar Lake Ghats at 14:00 is fits naturally into today's flow.",
+        "theme": "Brahma Temple and Pushkar Lake Ghats"
+      }
+    ]
+  }
+}

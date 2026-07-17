@@ -36,6 +36,10 @@ async def test_p3_05_resume_continues_from_checkpoint_without_rerunning_states(a
 
     bb = await engine.start_trip(trip_id, FIRST_MESSAGE, bus=bus, gateway=gw, session_factory=async_session_maker)
     bb = await engine.submit_message(trip_id, CLARIFY_ANSWER, bus=bus, gateway=gw, session_factory=async_session_maker)
+    # Phase 4: a legitimate 2nd CLARIFY round (capped by the engine either
+    # way) is closed out with "you decide" so the scenario reaches DONE.
+    while bb.state == "CLARIFY":
+        bb = await engine.submit_message(trip_id, "You decide", bus=bus, gateway=gw, session_factory=async_session_maker)
     assert bb.state == "DONE"
     full_run_history = list(bb.state_history)
 
@@ -45,7 +49,10 @@ async def test_p3_05_resume_continues_from_checkpoint_without_rerunning_states(a
     killed.state = "SECTION_BUILD"
     killed.state_history = full_run_history[: full_run_history.index("SECTION_BUILD")]
     killed.section_build_progress = list(SECTION_BUILD_DOMAINS[:2])
-    killed.candidates = {d: [f"pre-crash-{d}"] for d in SECTION_BUILD_DOMAINS[:2]}
+    # Phase 4: "itinerary" now holds real narrated Day dicts (or an empty
+    # list, for this empty-KB scenario where routing found zero candidate
+    # cities), not a generic stub-note string like the other domains.
+    killed.candidates = {"itinerary": [], "stays": ["pre-crash-stays"]}
     killed.draft_plan = None
     killed.ledger = None
     killed.critic_findings = []
@@ -57,7 +64,7 @@ async def test_p3_05_resume_continues_from_checkpoint_without_rerunning_states(a
 
     assert resumed.state == "DONE"
     # The two pre-crash domains were NOT rebuilt (their placeholder content survives)...
-    assert resumed.candidates["itinerary"] == ["pre-crash-itinerary"]
+    assert resumed.candidates["itinerary"] == []
     assert resumed.candidates["stays"] == ["pre-crash-stays"]
     # ...while the remaining three domains were completed on resume.
     for domain in SECTION_BUILD_DOMAINS[2:]:

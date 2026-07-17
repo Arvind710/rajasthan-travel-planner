@@ -1,0 +1,10 @@
+{
+  "completion_tokens": 63,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 50,
+  "response": {
+    "best_single_decision": "Anchoring the trip on Bundi",
+    "reasoning_intro": "Here's the thinking behind this route -- 1 city shaped by what you told us.",
+    "trip_theme": "A 5-day journey through Bundi, paced around 5 nights in Bundi."
+  }
+}

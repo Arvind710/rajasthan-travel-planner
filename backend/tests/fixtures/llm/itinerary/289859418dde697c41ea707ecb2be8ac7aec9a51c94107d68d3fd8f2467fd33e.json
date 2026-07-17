@@ -1,0 +1,39 @@
+{
+  "completion_tokens": 661,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 607,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "Garh Palace Bundi": "Garh Palace Bundi is one of today's main stops.",
+          "KAJLI TEEJ": "KAJLI TEEJ is one of today's main stops.",
+          "State Museum, Bundi :  An Introduction": "State Museum, Bundi :  An Introduction is one of today's main stops."
+        },
+        "day_number": 1,
+        "rationale": "Day 1 in Bundi is built around Garh Palace Bundi, State Museum, Bundi :  An Introduction, KAJLI TEEJ. Garh Palace Bundi at 08:00 is one of today's main stops. State Museum, Bundi :  An Introduction at 14:00 is one of today's main stops. KAJLI TEEJ at 17:30 is one of today's main stops.",
+        "theme": "Garh Palace Bundi and KAJLI TEEJ"
+      },
+      {
+        "activity_rationales": {
+          "84 PILLARED CENOTAPH": "84 PILLARED CENOTAPH is one of today's main stops.",
+          "BUNDI FESTIVAL": "BUNDI FESTIVAL is one of today's main stops.",
+          "KAJLI TEEJ": "KAJLI TEEJ is one of today's main stops."
+        },
+        "day_number": 2,
+        "rationale": "Day 2 in Bundi is built around BUNDI FESTIVAL, 84 PILLARED CENOTAPH, KAJLI TEEJ. BUNDI FESTIVAL at 08:00 is one of today's main stops. 84 PILLARED CENOTAPH at 14:00 is one of today's main stops. KAJLI TEEJ at 17:30 is one of today's main stops.",
+        "theme": "BUNDI FESTIVAL and KAJLI TEEJ"
+      },
+      {
+        "activity_rationales": {
+          "Badal Mahal": "Badal Mahal is one of today's main stops.",
+          "Garh (Bundi) Palace and Chitrashala - Ummed Mahal": "Garh (Bundi) Palace and Chitrashala - Ummed Mahal is one of today's main stops.",
+          "Rani Ki Ji Baori (Queen's Step Well)": "Rani Ki Ji Baori (Queen's Step Well) is one of today's main stops."
+        },
+        "day_number": 3,
+        "rationale": "Day 3 in Bundi is built around Badal Mahal, Garh (Bundi) Palace and Chitrashala - Ummed Mahal, Rani Ki Ji Baori (Queen's Step Well). Badal Mahal at 08:00 is one of today's main stops. Garh (Bundi) Palace and Chitrashala - Ummed Mahal at 14:00 is one of today's main stops. Rani Ki Ji Baori (Queen's Step Well) at 17:30 is one of today's main stops.",
+        "theme": "Badal Mahal and Rani Ki Ji Baori (Queen's Step Well)"
+      }
+    ]
+  }
+}

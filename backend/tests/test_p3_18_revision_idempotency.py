@@ -60,12 +60,24 @@ async def test_p3_18_duplicate_idempotency_key_executes_exactly_once(async_sessi
     first = await engine.submit_message(
         trip_id, CLARIFY_ANSWER, idempotency_key=key, bus=bus, gateway=gw, session_factory=async_session_maker
     )
+    # Phase 4: the real Clarification Agent may legitimately ask a 2nd round
+    # (capped at 2 by the engine either way) -- drain it with fresh-keyed
+    # "you decide" answers before exercising the *original* key's dedup, so
+    # the idempotency guarantee under test is checked at a fully-settled DONE
+    # state rather than assuming one round always suffices.
+    while first.state == "CLARIFY":
+        first = await engine.submit_message(
+            trip_id, "You decide", bus=bus, gateway=gw, session_factory=async_session_maker
+        )
     assert first.state == "DONE"
     spend_after_first = dict(first.token_spend)
     conversation_len_after_first = len(first.conversation)
 
-    # Same key, different (irrelevant) message text -- must be a pure no-op:
-    # no re-run, no new token spend, no new conversation turn.
+    # Same key as the original CLARIFY_ANSWER submission, different
+    # (irrelevant) message text -- must be a pure no-op even now that the
+    # trip has moved well past CLARIFY: no re-run, no new token spend, no new
+    # conversation turn (submit_message checks processed_message_keys before
+    # looking at current state at all -- see app/orchestrator/engine.py).
     second = await engine.submit_message(
         trip_id, "this text should never be processed", idempotency_key=key,
         bus=bus, gateway=gw, session_factory=async_session_maker,
@@ -99,10 +111,27 @@ async def test_p3_18_two_concurrent_duplicate_submissions_serialize_and_dedup(as
     )
 
     for r in results:
-        assert r.state == "DONE"
         assert key in r.processed_message_keys
+    # Both concurrent calls landed on the identical resulting state -- proof
+    # neither raced/duplicated the underlying run (the dedup guarantee this
+    # test targets); which state that is depends on how many CLARIFY rounds
+    # the real Clarification Agent asks for this profile (Phase 4, capped at
+    # 2 by the engine either way).
+    assert results[0].state == results[1].state
+    # Exactly one conversation turn was appended for the answer, not two --
+    # checked here, before any further (non-duplicate) rounds are drained.
+    user_turns = [t for t in results[0].conversation if t.role == "user"]
+    assert len(user_turns) == 2  # the original message + the one deduped answer
 
     final = await load_checkpoint(async_session_maker, trip_id)
+    # Drain any remaining CLARIFY round (fresh key each time -- a real
+    # "you decide" reply, not a duplicate of the deduped one above) so the
+    # rest of this test's SECTION_BUILD/candidates assertions can run against
+    # a fully-settled DONE trip.
+    while final.state == "CLARIFY":
+        final = await engine.submit_message(
+            trip_id, "You decide", bus=bus, gateway=gw, session_factory=async_session_maker
+        )
     assert final.state == "DONE"
     # No double-execution: SECTION_BUILD ran to completion exactly once, every
     # domain present exactly once (not duplicated candidates from a second
@@ -110,10 +139,14 @@ async def test_p3_18_two_concurrent_duplicate_submissions_serialize_and_dedup(as
     assert final.state_history.count("SECTION_BUILD") == 1
     for domain in SECTION_BUILD_DOMAINS:
         assert domain in final.candidates
-        assert len(final.candidates[domain]) == 1
-    # Exactly one conversation turn was appended for the answer, not two.
-    user_turns = [t for t in final.conversation if t.role == "user"]
-    assert len(user_turns) == 2  # the original message + the one deduped answer
+        if domain == "itinerary":
+            # Phase 4: real narrated days, not a generic stub note -- this
+            # empty-KB scenario legitimately yields zero days (no candidate
+            # cities), so the no-duplication guarantee this test targets is
+            # "never more than one domain's worth", not "always exactly 1".
+            assert len(final.candidates[domain]) <= 1
+        else:
+            assert len(final.candidates[domain]) == 1
 
 
 @pytest.mark.phase3

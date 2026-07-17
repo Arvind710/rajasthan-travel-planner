@@ -95,7 +95,14 @@ async def test_p3_20_sigkill_worker_mid_section_build_then_resume_completes(asyn
     assert resumed.state_history.count("SECTION_BUILD") == 1  # no duplicate re-entry
     for domain in SECTION_BUILD_DOMAINS:
         assert domain in resumed.candidates
-        assert len(resumed.candidates[domain]) == 1  # not rebuilt/duplicated
+        if domain == "itinerary":
+            # Phase 4: real narrated days, not a generic stub note -- this
+            # subprocess runs against the empty travel_planner_test DB (no
+            # candidate cities), so zero days is the correct, non-duplicated
+            # result, not just "== 1" like the still-stub domains.
+            assert len(resumed.candidates[domain]) <= 1
+        else:
+            assert len(resumed.candidates[domain]) == 1  # not rebuilt/duplicated
     # The domains that were already done before the kill weren't redone --
     # their pre-kill placeholder content is exactly what survives.
     for domain in done_before_kill:

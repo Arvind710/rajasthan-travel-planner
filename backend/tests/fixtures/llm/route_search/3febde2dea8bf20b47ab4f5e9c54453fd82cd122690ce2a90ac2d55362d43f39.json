@@ -1,0 +1,10 @@
+{
+  "completion_tokens": 152,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 182,
+  "response": {
+    "chosen_candidate_id": "route-jaipur-jaisalmer-jodhpur-pushkar-udaipur",
+    "rejected": [],
+    "why": "This circuit -- Jaipur then Jaisalmer then Jodhpur then Pushkar then Udaipur -- came out on top with a taste-fit score of 0.75 against 26.5 total hours on the road (backtrack penalty 3.50, fatigue penalty 7.95). The nights break down as 2 nights in Jaipur, 2 nights in Jaisalmer, 1 night in Jodhpur, 1 night in Pushkar, 3 nights in Udaipur, giving each city enough time to breathe without wasting days on the highway."
+  }
+}

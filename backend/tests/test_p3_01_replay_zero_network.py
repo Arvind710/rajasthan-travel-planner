@@ -59,6 +59,11 @@ async def test_p3_01_replay_run_makes_zero_external_network_calls(async_session_
         bb = await engine.start_trip(trip_id, FIRST_MESSAGE, bus=bus, gateway=gw, session_factory=async_session_maker)
         assert bb.state == "CLARIFY"
         bb = await engine.submit_message(trip_id, CLARIFY_ANSWER, bus=bus, gateway=gw, session_factory=async_session_maker)
+        # Phase 4: the real Clarification Agent may legitimately ask a 2nd
+        # round (§4.2, capped at 2 by the engine regardless) -- close it out
+        # with "you decide" so the scenario still reaches DONE deterministically.
+        while bb.state == "CLARIFY":
+            bb = await engine.submit_message(trip_id, "You decide", bus=bus, gateway=gw, session_factory=async_session_maker)
 
     assert bb.state == "DONE"
     assert bb.draft_plan is not None

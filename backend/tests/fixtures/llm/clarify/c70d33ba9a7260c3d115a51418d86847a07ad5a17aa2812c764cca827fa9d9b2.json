@@ -1,0 +1,43 @@
+{
+  "completion_tokens": 160,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 255,
+  "response": {
+    "questions": [
+      {
+        "quick_options": [
+          "Flexible",
+          "I have exact dates"
+        ],
+        "slot_path": "fundamentals.travel_dates",
+        "text": "When are you thinking of travelling?"
+      },
+      {
+        "quick_options": [
+          "Under Rs 50k",
+          "Rs 50k-1L",
+          "Rs 1L+"
+        ],
+        "slot_path": "budget.total_budget",
+        "text": "What's your total budget for the trip?"
+      },
+      {
+        "quick_options": [
+          "None",
+          "Limited stairs/walking"
+        ],
+        "slot_path": "party.mobility",
+        "text": "Any mobility needs we should plan around?"
+      },
+      {
+        "quick_options": [
+          "Just the two of us",
+          "With family",
+          "Solo"
+        ],
+        "slot_path": "party.group_composition",
+        "text": "Who's coming along?"
+      }
+    ]
+  }
+}

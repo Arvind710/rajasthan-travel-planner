@@ -43,6 +43,12 @@ def _expand_ec_ids(cell: str) -> set[str]:
             ids.add(f"EC-{category}-{n}")
     return ids
 EV_ROW_RE = re.compile(r"^\|\s*(EV-P(\d+)-\d+)\s*\|\s*(.*?)\s*\|")
+# P4 onward switched from evals.md's P0-P3 table format to a narrative bullet
+# list ("- EV-P4-A01 (EC-A-01): ..."), which EV_ROW_RE never matches -- this
+# silently blinded the coverage gate for every phase after P3 (it reported
+# green only because it found zero rows to check, not because it found zero
+# gaps). Matches the parenthetical EC/INV citation right after the id.
+EV_BULLET_RE = re.compile(r"^-\s+(EV-P(\d+)-\S+?)\s*\(([^)]+)\)")
 PHASE_HEADER_RE = re.compile(r"^## P(\d+)\s*·")
 EC_TABLE_ROW_RE = re.compile(r"^\|\s*(EC-[A-Z]+-\d+)\s*\|.*\|\s*([SU]\d)\s*\|\s*$")
 PROGRESS_PHASE_RE = re.compile(r"^## \[[^\]]+\]\s+Phase\s+(\d+(?:/\d+)?)\b.*✅")
@@ -79,6 +85,13 @@ def parse_evals_md() -> list[EvRow]:
             ev_id, _phase_str, covers_cell = row_match.groups()
             covers = _expand_ec_ids(covers_cell) | set(INV_RE.findall(covers_cell))
             rows.append(EvRow(ev_id=ev_id, phase=current_phase, covers=covers))
+            continue
+        bullet_match = EV_BULLET_RE.match(line.lstrip())
+        if bullet_match and current_phase is not None:
+            ev_id, _phase_str, covers_cell = bullet_match.groups()
+            covers = _expand_ec_ids(covers_cell) | set(INV_RE.findall(covers_cell))
+            if covers:
+                rows.append(EvRow(ev_id=ev_id, phase=current_phase, covers=covers))
     return rows
 
 

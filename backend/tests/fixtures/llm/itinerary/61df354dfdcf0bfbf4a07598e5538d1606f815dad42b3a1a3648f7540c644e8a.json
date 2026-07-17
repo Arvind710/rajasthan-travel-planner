@@ -1,0 +1,29 @@
+{
+  "completion_tokens": 350,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 386,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "BUNDI FORT": "BUNDI FORT is one of today's main stops.",
+          "Hathi Pole": "Hathi Pole is one of today's main stops.",
+          "THIKARDA": "THIKARDA is one of today's main stops."
+        },
+        "day_number": 4,
+        "rationale": "Day 4 in Bundi is built around THIKARDA, Hathi Pole, BUNDI FORT. THIKARDA at 08:00 is one of today's main stops. Hathi Pole at 14:00 is one of today's main stops. BUNDI FORT at 17:30 is one of today's main stops.",
+        "theme": "THIKARDA and BUNDI FORT"
+      },
+      {
+        "activity_rationales": {
+          "Lake Jait Sagar": "Lake Jait Sagar is one of today's main stops.",
+          "Nagar Saga Kund": "Nagar Saga Kund is one of today's main stops.",
+          "Ramgarh Vishdhari Sanctuary": "Ramgarh Vishdhari Sanctuary is one of today's main stops."
+        },
+        "day_number": 5,
+        "rationale": "Day 5 in Bundi is built around Nagar Saga Kund, Ramgarh Vishdhari Sanctuary, Lake Jait Sagar. Nagar Saga Kund at 08:00 is one of today's main stops. Ramgarh Vishdhari Sanctuary at 14:00 is one of today's main stops. Lake Jait Sagar at 17:30 is one of today's main stops.",
+        "theme": "Nagar Saga Kund and Lake Jait Sagar"
+      }
+    ]
+  }
+}

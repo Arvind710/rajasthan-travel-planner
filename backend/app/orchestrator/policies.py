@@ -83,6 +83,18 @@ STATE_POLICIES: dict[str, FailurePolicy] = {
         degrade_to="COMPOSE",
         degrade_note="unverified",
     ),
+    # Phase 4: COMPOSE now does real work (one LLM polish call over the full
+    # route/day-theme payload, then the hallucination gate's DB scan across
+    # every entity referenced in the plan). For a token-heavy trip (many
+    # itinerary/narrate calls earlier in the same run), the token budgeter's
+    # 60s TPM sliding window (architecture.md §4.4: 11K TPM soft cap) can
+    # itself make acquire() block for close to a full minute before this
+    # call is even sent -- budgeted generously so that pacing (expected,
+    # not a bug) doesn't read as a timeout failure.
+    "COMPOSE": FailurePolicy(
+        wall_clock_budget_s=75.0,
+        max_retries=3,
+    ),
 }
 
 

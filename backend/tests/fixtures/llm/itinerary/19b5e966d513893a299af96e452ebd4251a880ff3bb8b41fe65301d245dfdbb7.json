@@ -1,0 +1,37 @@
+{
+  "completion_tokens": 452,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 507,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "City Palace Udaipur": "City Palace Udaipur is one of today's main stops.",
+          "Lake Pichola Boat Ride": "Lake Pichola Boat Ride is timed for sunrise light.",
+          "Monsoon Palace": "Monsoon Palace is timed for sunset light."
+        },
+        "day_number": 7,
+        "rationale": "Day 7 in Udaipur is built around Lake Pichola Boat Ride, City Palace Udaipur, Monsoon Palace. Lake Pichola Boat Ride at 07:18 is timed for sunrise light. City Palace Udaipur at 14:00 is one of today's main stops. Monsoon Palace at 17:00 is timed for sunset light.",
+        "theme": "Lake Pichola Boat Ride and Monsoon Palace"
+      },
+      {
+        "activity_rationales": {
+          "Bagore ki Haveli": "Bagore ki Haveli is fits naturally into today's flow.",
+          "Jagdish Temple": "Jagdish Temple is fits naturally into today's flow.",
+          "Saheliyon ki Bari": "Saheliyon ki Bari is fits naturally into today's flow."
+        },
+        "day_number": 8,
+        "rationale": "Day 8 in Udaipur is built around Jagdish Temple, Bagore ki Haveli, Saheliyon ki Bari. Jagdish Temple at 08:00 is fits naturally into today's flow. Bagore ki Haveli at 14:00 is fits naturally into today's flow. Saheliyon ki Bari at 17:30 is fits naturally into today's flow.",
+        "theme": "Jagdish Temple and Saheliyon ki Bari"
+      },
+      {
+        "activity_rationales": {
+          "Fateh Sagar Lake Viewpoint": "Fateh Sagar Lake Viewpoint is fits naturally into today's flow."
+        },
+        "day_number": 9,
+        "rationale": "Day 9 in Udaipur is built around Fateh Sagar Lake Viewpoint. Fateh Sagar Lake Viewpoint at 08:00 is fits naturally into today's flow.",
+        "theme": "Fateh Sagar Lake Viewpoint"
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "completion_tokens": 48,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 38,
+  "response": {
+    "best_single_decision": "Keeping your options open until the route is finalized.",
+    "reasoning_intro": "Here's the thinking behind this plan so far.",
+    "trip_theme": "A personalized Rajasthan journey, details still coming together."
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "completion_tokens": 109,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 232,
+  "response": {
+    "questions": [
+      {
+        "quick_options": [
+          "No restrictions",
+          "Vegetarian",
+          "Jain",
+          "Vegan"
+        ],
+        "slot_path": "party.dietary",
+        "text": "Any dietary needs?"
+      },
+      {
+        "quick_options": [
+          "relaxed",
+          "balanced",
+          "packed"
+        ],
+        "slot_path": "taste.pace",
+        "text": "Can you tell us about pace?"
+      },
+      {
+        "quick_options": [],
+        "slot_path": "taste.interest_weights",
+        "text": "Can you tell us about interest weights?"
+      }
+    ]
+  }
+}
