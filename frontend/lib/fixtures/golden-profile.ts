@@ -1,0 +1,63 @@
+import type { TravellerProfile } from "@/lib/types/traveller";
+
+/** A fully-populated TravellerProfile fixture — matches the couple behind GOLDEN_TRIP. */
+export const GOLDEN_PROFILE: TravellerProfile = {
+  fundamentals: {
+    travel_dates: { value: "2026-11-05 to 2026-11-08", status: "explicit", confidence: null },
+    date_flexibility: { value: 2, status: "inferred", confidence: 0.6 },
+    trip_duration: { value: 3, status: "explicit", confidence: null },
+    origin: { value: "Delhi", status: "explicit", confidence: null },
+    entry_exit_prefs: { value: "Fly into Jaipur, fly out of Jodhpur", status: "explicit", confidence: null },
+    onward_travel: { value: null, status: "unknown", confidence: null },
+  },
+  party: {
+    group_composition: { value: "Couple", status: "explicit", confidence: null },
+    mobility: { value: "No mobility constraints", status: "inferred", confidence: 0.7 },
+    health: { value: null, status: "unknown", confidence: null },
+    dietary: { value: ["non_veg"], status: "explicit", confidence: null },
+    street_food_adventurousness: { value: 7, status: "inferred", confidence: 0.5 },
+    languages: { value: ["English", "Hindi"], status: "explicit", confidence: null },
+    nationality: { value: "Indian", status: "explicit", confidence: null },
+    solo_female_mode: { value: false, status: "explicit", confidence: null },
+    special_occasion: { value: "5th anniversary", status: "explicit", confidence: null },
+    prior_experience: { value: "First time in Rajasthan", status: "explicit", confidence: null },
+  },
+  budget: {
+    total_budget: { value: "₹60,000", status: "explicit", confidence: null },
+    budget_style: { value: "mid_range", status: "explicit", confidence: null },
+    splurge_priorities: { value: ["one lake-view night", "a sunset boat ride"], status: "explicit", confidence: null },
+    comfort_bands: { value: null, status: "unknown", confidence: null },
+    payment_prefs: { value: "Mostly cards, some cash", status: "inferred", confidence: 0.5 },
+  },
+  taste: {
+    interest_weights: { value: { forts: 0.8, food: 0.7, crafts: 0.5, nature: 0.2 }, status: "inferred", confidence: 0.6 },
+    iconic_offbeat_dial: { value: 4, status: "explicit", confidence: null },
+    pace: { value: "balanced", status: "explicit", confidence: null },
+    crowd_tolerance: { value: 3, status: "inferred", confidence: 0.5 },
+    luxury_authenticity_dial: { value: 6, status: "explicit", confidence: null },
+    guided_independent: { value: 7, status: "inferred", confidence: 0.5 },
+    morning_night: { value: "morning person", status: "inferred", confidence: 0.4 },
+    shopping_interests: { value: "Textiles and jewellery", status: "explicit", confidence: null },
+    photography_intent: { value: "Casual phone photography", status: "inferred", confidence: 0.4 },
+    ethical_prefs: { value: ["no elephant rides"], status: "explicit", confidence: null },
+    nightlife_style: { value: null, status: "unknown", confidence: null },
+    wellness: { value: null, status: "unknown", confidence: null },
+  },
+  accommodation: {
+    property_character: { value: ["haveli", "boutique"], status: "explicit", confidence: null },
+    star_band: { value: null, status: "unknown", confidence: null },
+    must_have_amenities: { value: null, status: "unknown", confidence: null },
+    location_pref: { value: "Walkable old-city core", status: "inferred", confidence: 0.5 },
+    one_splurge_night: { value: true, status: "explicit", confidence: null },
+    desert_camp_pref: { value: null, status: "unknown", confidence: null },
+  },
+  transport: {
+    intercity_mode: { value: ["private_car"], status: "explicit", confidence: null },
+    max_drive_hours_per_day: { value: 7, status: "inferred", confidence: 0.5 },
+    road_trip_appetite: { value: null, status: "unknown", confidence: null },
+    intracity_pref: { value: "Walking where possible", status: "inferred", confidence: 0.5 },
+    arrival_departure_buffers: { value: null, status: "unknown", confidence: null },
+  },
+  contextual: {},
+  schema_version: "1",
+};

@@ -59,19 +59,19 @@ WCAG 2.1 AA: tokens contrast-checked (automate with a script or documented manua
 Tokens + theme, fonts, ~20 themed components, data layer + fixture mode, dev gallery, a11y/perf baseline, PROGRESS.md entry.
 
 ## 6 · Acceptance criteria
-- [ ] `pnpm build` + `tsc --noEmit` green; generated types untouched by hand (drift job still green).
-- [ ] `/dev/gallery` renders every listed component in ≥ 3 states, on 390 px and 1280 px viewports, from fixture data with zero backend running.
-- [ ] `DayCard` + `WhyExpandable` + `VerificationBadge` correctly render a full golden-trip day including rationale text and a `stale` verification state.
-- [ ] `useTripStream` unit-tested against the recorded SSE script: events reduce to the same PlanDocument as the fixture JSON; reconnect replays missed events.
-- [ ] Contrast audit passes for all token text/background pairs (report committed to `frontend/design/a11y-report.md`); keyboard-only walk of the gallery hits every control.
-- [ ] Lighthouse (mobile) on the gallery route: Performance ≥ 90, Accessibility ≥ 95.
-- [ ] The stock-shadcn smell test, made concrete: default shadcn zinc/slate palette entirely absent from compiled CSS (grep the build output for zinc hex values); Fraunces visibly used for all display headings.
+- [x] `pnpm build` + `tsc --noEmit` green; generated types untouched by hand (drift job still green — `events.ts` added to `gen:types`, all three generated files unedited).
+- [x] `/dev/gallery` renders every listed component in ≥ 3 states, on 390 px and 1280 px viewports, from fixture data with zero backend running (verified via Playwright `responsive.spec.ts` + manual walk).
+- [x] `DayCard` + `WhyExpandable` + `VerificationBadge` correctly render a full golden-trip day including rationale text and a `stale` verification state (Day 2 of `GOLDEN_TRIP`, gallery `#day-card`).
+- [x] `useTripStream` unit-tested against the recorded SSE script: events reduce to the same PlanDocument as the fixture JSON; reconnect replays missed events (`tests/unit/plan-store-reducer.test.ts`, `tests/unit/use-trip-stream.test.tsx`).
+- [x] Contrast audit passes for all token text/background pairs (report committed to `frontend/design/a11y-report.md`, 24/24 pass); keyboard-only walk of the gallery hits every control.
+- [x] Lighthouse (mobile) on the gallery route: Performance ≥ 90, Accessibility ≥ 95 (measured 92–97 / 100 across warm runs — see PROGRESS.md variance note).
+- [x] The stock-shadcn smell test, made concrete: default shadcn zinc/slate palette entirely absent from compiled CSS (grep the build output for zinc hex values); Fraunces visibly used for all display headings (`scripts/check-design-gates.mjs`, both PASS).
 
 ## 7 · Guardrails & anti-goals
 No screen-building (Phase 7). No hand-edited generated types. No Google Fonts CDN (self-hosted via next/font). No heavy UI kits (MUI/AntD) and no additional component libraries. Marigold is an accent — if a gallery screenshot shows it dominating, dial it back. Never remove the reduced-motion paths to "simplify".
 
 ## 8 · Phase evaluation
-Run `Docs/evals.md` §P6 (EV-P6-01…09) once this phase is implemented. Not yet built as of 2026-07-16.
+Run `Docs/evals.md` §P6 (EV-P6-01…09) once this phase is implemented. Built and green as of 2026-07-18 — see PROGRESS.md entry for verify commands.
 
 ## 9 · On completion
 PROGRESS.md entry, commits, repo green.

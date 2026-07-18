@@ -12,6 +12,12 @@
 
 # testing
 /coverage
+/test-results
+/playwright-report
+/blob-report
+/playwright/.cache
+lighthouse-report.json
+lighthouse-report.html
 
 # next.js
 /.next/
