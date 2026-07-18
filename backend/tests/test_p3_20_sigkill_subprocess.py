@@ -89,20 +89,33 @@ async def test_p3_20_sigkill_worker_mid_section_build_then_resume_completes(asyn
     assert 1 <= len(done_before_kill) < len(SECTION_BUILD_DOMAINS)
 
     # resume() in-process picks up exactly where the killed worker left off.
-    resumed = await engine.resume(trip_id, session_factory=async_session_maker)
+    # bus=/gateway= explicit: both get_default_*() fallbacks route DB work
+    # through an app-global engine whose pool is shared across per-test
+    # event loops (see test_p5_gate_extras.py for the failure mode).
+    from app.llm.client import LLMGateway
+    from app.llm.fixtures import FixtureStore
+    from app.orchestrator.bus import EventBus
+
+    replay_gw = LLMGateway(
+        mode="replay",
+        adapter_factories={},
+        budgeters={},
+        fixture_store=FixtureStore(Path(__file__).resolve().parent / "fixtures" / "llm"),
+        log_call=None,
+    )
+    resumed = await engine.resume(
+        trip_id, session_factory=async_session_maker, bus=EventBus(async_session_maker), gateway=replay_gw
+    )
 
     assert resumed.state == "DONE"
     assert resumed.state_history.count("SECTION_BUILD") == 1  # no duplicate re-entry
     for domain in SECTION_BUILD_DOMAINS:
         assert domain in resumed.candidates
-        if domain == "itinerary":
-            # Phase 4: real narrated days, not a generic stub note -- this
-            # subprocess runs against the empty travel_planner_test DB (no
-            # candidate cities), so zero days is the correct, non-duplicated
-            # result, not just "== 1" like the still-stub domains.
-            assert len(resumed.candidates[domain]) <= 1
-        else:
-            assert len(resumed.candidates[domain]) == 1  # not rebuilt/duplicated
+        # Phase 4/5: every domain now runs a real agent, not a generic stub
+        # note -- this subprocess runs against the empty travel_planner_test
+        # DB (no candidate cities), so zero content per domain is the
+        # correct, non-duplicated result, not just "== 1" like the old stubs.
+        assert len(resumed.candidates[domain]) <= 1  # not rebuilt/duplicated
     # The domains that were already done before the kill weren't redone --
     # their pre-kill placeholder content is exactly what survives.
     for domain in done_before_kill:

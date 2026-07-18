@@ -1,0 +1,13 @@
+{
+  "completion_tokens": 181,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 237,
+  "response": {
+    "levers": [
+      "Upgrade Jaisalmer to the splurge pick (Fort Haveli Jaisalmer) for one memorable night.",
+      "Upgrade Jodhpur to the splurge pick (Fort View Haveli) for one memorable night.",
+      "Upgrade Udaipur to the splurge pick (Lake View Haveli) for one memorable night."
+    ],
+    "summary": "Your estimated total comes to ~\u20b958,535, comfortably within your ~\u20b9150,000 budget. Breakdown: Stay: ~\u20b913,500; Transport: ~\u20b95,300; Food: ~\u20b925,800; Activities: ~\u20b96,300; Shopping buffer: ~\u20b92,545; Contingency (10%): ~\u20b95,090."
+  }
+}

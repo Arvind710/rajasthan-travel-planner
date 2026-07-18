@@ -35,3 +35,61 @@ class ComposerPolishResult(BaseModel):
     trip_theme: str
     best_single_decision: str
     reasoning_intro: str
+
+
+# --- Phase 5 -----------------------------------------------------------------
+
+
+class CityStayJustification(BaseModel):
+    city: str
+    why_this_beat_runner_up: str
+    room_type_advice: str
+    neighbourhood_note: str
+
+
+class StaysJustifyResult(BaseModel):
+    cities: list[CityStayJustification]
+
+
+class LegTradeoff(BaseModel):
+    leg: str  # "<origin> -> <destination>"
+    tradeoff_prose: str
+
+
+class TransportTradeoffsResult(BaseModel):
+    legs: list[LegTradeoff]
+
+
+class RestaurantCuration(BaseModel):
+    restaurant_id: str
+    curation_note: str
+    dish_descriptions: dict[str, str] = {}  # dish name -> short description
+
+
+class FoodCurateResult(BaseModel):
+    restaurants: list[RestaurantCuration]
+
+
+class BudgetPhraseResult(BaseModel):
+    summary: str
+    levers: list[str] = []
+
+
+class CriticFinding(BaseModel):
+    dimension: str
+    score: int
+    issue: str
+    severity: str  # blocker | major | minor
+    target_path: str
+    suggested_fix: str
+
+
+class CriticReviewResult(BaseModel):
+    findings: list[CriticFinding] = []
+
+
+class RevisionClassifyResult(BaseModel):
+    intent: str  # swap_activity | change_hotel | adjust_pace | change_budget | add_city | remove_city | date_shift | unknown
+    target_day: int | None = None
+    target_city: str | None = None
+    notes: str = ""

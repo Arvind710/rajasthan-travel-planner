@@ -125,8 +125,11 @@ def _greedy_lower_bound(city_ids: list[str], road_hours: dict[tuple[str, str], R
     current = city_ids[0]
     total = 0.0
     while remaining:
+        # INV-4: iterate a sorted view -- `remaining` is a set, and on
+        # equal-hours ties min() keeps whichever came first in iteration
+        # order, which varies with the per-process string hash seed.
         best_leg = min(
-            (road_hours.get((current, nxt)) for nxt in remaining if (current, nxt) in road_hours),
+            (road_hours.get((current, nxt)) for nxt in sorted(remaining) if (current, nxt) in road_hours),
             key=lambda leg: leg.hours if leg else float("inf"),
             default=None,
         )

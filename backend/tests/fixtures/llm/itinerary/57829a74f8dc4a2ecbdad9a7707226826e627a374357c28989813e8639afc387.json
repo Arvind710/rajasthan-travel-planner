@@ -1,0 +1,17 @@
+{
+  "completion_tokens": 101,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 144,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "Fateh Sagar Lake Viewpoint": "Fateh Sagar Lake Viewpoint is fits naturally into today's flow."
+        },
+        "day_number": 7,
+        "rationale": "Day 7 in Udaipur is built around Fateh Sagar Lake Viewpoint. Fateh Sagar Lake Viewpoint at 08:00 is fits naturally into today's flow.",
+        "theme": "Fateh Sagar Lake Viewpoint"
+      }
+    ]
+  }
+}

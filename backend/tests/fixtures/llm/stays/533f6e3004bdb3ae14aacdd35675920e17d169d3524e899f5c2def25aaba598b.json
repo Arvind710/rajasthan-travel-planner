@@ -1,0 +1,15 @@
+{
+  "completion_tokens": 113,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 127,
+  "response": {
+    "cities": [
+      {
+        "city": "Jaisalmer",
+        "neighbourhood_note": "Desert Hostel sits in Jaisalmer's well-connected core -- easy reach of the day's activities.",
+        "room_type_advice": "Ask for a quiet room away from the street/lobby side at check-in.",
+        "why_this_beat_runner_up": "Desert Hostel edges out Fort Haveli Jaisalmer by 0.00 on taste fit -- hostel in the budget band matches what you're after here better than the runner-up."
+      }
+    ]
+  }
+}

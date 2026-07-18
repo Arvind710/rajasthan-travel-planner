@@ -79,7 +79,12 @@ async def create_trip(body: CreateTripRequest) -> CreateTripResponse:
 @router.get("/trips/{trip_id}/stream")
 async def stream_trip(trip_id: str, request: Request) -> StreamingResponse:
     last_event_id_header = request.headers.get("last-event-id")
-    last_event_id = int(last_event_id_header) if last_event_id_header else 0
+    try:
+        last_event_id = int(last_event_id_header) if last_event_id_header else 0
+    except ValueError:
+        # A malformed header is a client quirk, not a server error -- treat
+        # it as a fresh connect (full replay) instead of 500ing.
+        last_event_id = 0
     bus = get_default_bus()
 
     async def event_source() -> AsyncGenerator[str, None]:
@@ -112,17 +117,30 @@ async def post_message(trip_id: str, body: MessageRequest) -> MessageResponse:
 @router.put("/trips/{trip_id}/profile")
 async def put_profile(trip_id: str, partial: dict[str, Any]) -> dict[str, Any]:
     session_factory = _session_factory()
-    bb = await load_checkpoint(session_factory, trip_id)
-    if bb is None:
-        raise HTTPException(status_code=404, detail="trip not found")
+    # Same per-trip lock as the engine entrypoints -- an unlocked
+    # load-mutate-save here could clobber a checkpoint an in-flight run is
+    # about to write (or be clobbered by it).
+    async with engine._trip_lock(trip_id):
+        bb = await load_checkpoint(session_factory, trip_id)
+        if bb is None:
+            raise HTTPException(status_code=404, detail="trip not found")
 
-    merged_dict = _deep_merge(bb.profile.model_dump(mode="json"), partial)
-    bb.profile = TravellerProfile.model_validate(merged_dict)
+        # EC-B-08: after PROFILE_FREEZE the profile is the contract every
+        # downstream agent scored against -- a panel edit can no longer be
+        # merged silently; it must go through the revision flow.
+        if bb.profile_frozen is not None:
+            raise HTTPException(
+                status_code=409,
+                detail="profile is frozen for this trip -- send your change as a chat message so it can be applied as a revision",
+            )
 
-    from app.orchestrator.persistence import save_checkpoint
+        merged_dict = _deep_merge(bb.profile.model_dump(mode="json"), partial)
+        bb.profile = TravellerProfile.model_validate(merged_dict)
 
-    await save_checkpoint(session_factory, bb)
-    return bb.profile.model_dump(mode="json")
+        from app.orchestrator.persistence import save_checkpoint
+
+        await save_checkpoint(session_factory, bb)
+        return bb.profile.model_dump(mode="json")
 
 
 @router.get("/trips/{trip_id}/plan")

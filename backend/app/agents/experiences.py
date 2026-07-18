@@ -1,0 +1,238 @@
+"""Experiences Agent (Phase 5 §4.4, architecture.md §4.3).
+
+Deterministic: taste-vector match over `experiences` + `royal_experiences` +
+`viewpoints`, an absolute ethics filter (no elephant rides -- a jeep
+alternative is auto-suggested when one exists in the KB; camel/animal
+operators must carry a welfare-certification tag), occasion triggers
+(honeymoon/anniversary surface royal/private-dinner-class options),
+booking-window items feed the shared trip booking checklist. Fills itinerary
+free slots ONLY -- it never over-packs a day and never touches a slot the
+Itinerary Agent marked `protected` (relaxed-pace / recovery reservations).
+No dedicated LLM call: descriptions ride along in the itinerary/composer
+narration already produced.
+"""
+
+import copy
+from dataclasses import dataclass
+from datetime import date, timedelta
+from typing import Any
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.dal import experiences as experiences_dal
+from app.dal.scoring import Dials, hybrid_rank
+from app.dal.taste import tags_for
+from app.models.kb import EntityEnvelope
+from app.models.traveller import TravellerProfile
+
+_OCCASION_KEYWORDS = ("honeymoon", "anniversary", "engagement", "proposal")
+_ROMANTIC_KEYWORDS = ("private", "candlelit", "romantic", "sunset dinner", "royal dinner", "exclusive")
+# Dial scale 0-10, 0 = luxury, 10 = authenticity (app/dal/scoring.Dials):
+# <= 3 means firmly luxury-leaning.
+_LUXURY_DIAL_THRESHOLD = 3.0
+
+
+@dataclass
+class ExclusionNote:
+    entity_name: str
+    reason: str
+
+
+def apply_ethics_filter(candidates: list[EntityEnvelope]) -> tuple[list[EntityEnvelope], list[ExclusionNote]]:
+    """§4.4/§7: an absolute exclusion, never configurable-off. Every removal
+    is recorded (INV-3 -- no silent degradation), never just dropped."""
+    safe: list[EntityEnvelope] = []
+    notes: list[ExclusionNote] = []
+    for c in candidates:
+        ethics_tags = set((c.extra or {}).get("ethics_tags") or [])
+        if experiences_dal.ELEPHANT_RIDE_TAG in ethics_tags or any(
+            t.startswith(experiences_dal.UNETHICAL_TAG_PREFIX) for t in ethics_tags
+        ):
+            notes.append(ExclusionNote(c.name, "animal-welfare exclusion (elephant ride / flagged unethical practice)"))
+            continue
+        if experiences_dal.ANIMAL_OPERATOR_TAG in ethics_tags and experiences_dal.WELFARE_CERTIFIED_TAG not in ethics_tags:
+            notes.append(ExclusionNote(c.name, "animal operator with no welfare-certification tag on file"))
+            continue
+        safe.append(c)
+    return safe, notes
+
+
+def _occasion_trigger(profile_frozen: TravellerProfile) -> bool:
+    occasion = (profile_frozen.party.special_occasion.value or "").lower()
+    return any(k in occasion for k in _OCCASION_KEYWORDS)
+
+
+def _is_romantic(entity: EntityEnvelope) -> bool:
+    text = f"{entity.name} {entity.description or ''}".lower()
+    return any(k in text for k in _ROMANTIC_KEYWORDS)
+
+
+async def ranked_candidates_for_city(
+    session: AsyncSession,
+    city_id: str,
+    *,
+    taste_vector: dict[str, float],
+    dials: Dials,
+    occasion_trigger: bool,
+) -> tuple[list[EntityEnvelope], list[ExclusionNote], EntityEnvelope | None]:
+    """Returns (ranked candidates, ethics exclusion notes, jeep alternative
+    if one exists in this city and an elephant ride was filtered)."""
+    experiences = await experiences_dal.search(session, city_id)
+    royal = await experiences_dal.royal_experiences_for(session, city_id)
+    viewpoints = await experiences_dal.viewpoints_for(session, city_id)
+
+    safe_experiences, notes = apply_ethics_filter(experiences)
+    jeep_alt = None
+    if any("elephant" in n.reason for n in notes):
+        jeep_alt = next(
+            (c for c in safe_experiences if experiences_dal.JEEP_ALTERNATIVE_TAG in set((c.extra or {}).get("ethics_tags") or [])),
+            None,
+        )
+
+    all_candidates = safe_experiences + royal + viewpoints
+    if not all_candidates:
+        return [], notes, jeep_alt
+
+    tags_exp = await tags_for(session, "experiences", [e.id for e in safe_experiences])
+    tags_royal = await tags_for(session, "royal_experiences", [e.id for e in royal])
+    tags_view = await tags_for(session, "viewpoints", [e.id for e in viewpoints])
+    tags: dict[str, dict[str, float]] = {**tags_exp, **tags_royal, **tags_view}
+
+    scored = hybrid_rank(
+        [
+            {"id": c.id, "entity": c, "embedding": None, "taste_tags": tags.get(c.id, {}), "base_quality": c.confidence or 0.5}
+            for c in all_candidates
+        ],
+        None,
+        taste_vector,
+        dials,
+    )
+    ranked = [s.entity for s in scored]
+
+    # §4.4/§9.3: the luxury<->authenticity dial should influence experience
+    # character the same way it already does for stays (app/agents/stays.py)
+    # -- a luxury-leaning dial boosts royal_experiences to the front, same
+    # mechanism occasion_trigger already uses, just a different trigger
+    # condition. Polarity per the §5 contract and app/dal/scoring.Dials:
+    # 0 = luxury, 10 = authenticity -- so the LOW end triggers the boost
+    # (this was inverted, cancelled out only by the golden luxury persona
+    # carrying an equally-inverted dial value).
+    luxury_trigger = dials.luxury_authenticity <= _LUXURY_DIAL_THRESHOLD
+    if occasion_trigger or luxury_trigger:
+        royal_ids = {e.id for e in royal}
+        romantic_ids = royal_ids | {e.id for e in all_candidates if _is_romantic(e)} if occasion_trigger else royal_ids
+        ranked.sort(key=lambda e: 0 if e.id in romantic_ids else 1)
+    if jeep_alt is not None:
+        ranked = [jeep_alt, *[e for e in ranked if e.id != jeep_alt.id]]
+
+    return ranked, notes, jeep_alt
+
+
+@dataclass
+class FillableSlot:
+    day_number: int
+    time_block_combined: str  # e.g. "afternoon 14:00" -- matches the narrated Activity.time_block string
+    city_id: str
+    city_name: str
+    the_date: date
+
+
+def find_fillable_slots(itinerary_working: list[dict[str, Any]]) -> list[FillableSlot]:
+    """A slot is fillable only if the deterministic packer marked it
+    `is_free_block=True` AND `protected=False` -- a relaxed-pace or
+    recovery-morning reservation (`protected=True`) is never touched."""
+    out: list[FillableSlot] = []
+    for day in itinerary_working:
+        for act in day.get("activities", []):
+            if act.get("is_free_block") and not act.get("protected"):
+                out.append(
+                    FillableSlot(
+                        day_number=day["day_number"],
+                        time_block_combined=f"{act['time_block']} {act['start_time']}",
+                        city_id=day["city_id"],
+                        city_name=day["city_name"],
+                        the_date=date.fromisoformat(day["date"]),
+                    )
+                )
+    return out
+
+
+def fill_free_slots(
+    itinerary_days: list[dict[str, Any]],
+    slots: list[FillableSlot],
+    picks_by_slot: dict[tuple[int, str], EntityEnvelope],
+    jeep_substitution_by_city: dict[str, str],
+) -> list[dict[str, Any]]:
+    """Never over-packs: only slots present in `picks_by_slot` are touched
+    (the caller may have run out of KB candidates for some cities, in which
+    case that day's free block is left genuinely free, not force-filled)."""
+    days = copy.deepcopy(itinerary_days)
+    key_to_slot = {(s.day_number, s.time_block_combined): s for s in slots}
+    for day in days:
+        for act in day.get("activities", []):
+            if not (act.get("is_free_block") and not act.get("protected")):
+                continue
+            key = (day["day_number"], act.get("time_block"))
+            slot = key_to_slot.get(key)
+            entity = picks_by_slot.get(key) if slot else None
+            if entity is None:
+                continue
+            rationale = f"Filled from your taste profile ({entity.name})."
+            note = jeep_substitution_by_city.get(slot.city_id) if slot else None
+            if note:
+                rationale = f"{rationale} {note}"
+            act["entity_id"] = entity.id
+            act["name"] = entity.name
+            act["rationale"] = rationale
+            act["kb_ids"] = [entity.id]
+            act["is_free_block"] = False
+            act["protected"] = False
+    return days
+
+
+async def build_experiences_section(
+    session: AsyncSession,
+    *,
+    itinerary_days: list[dict[str, Any]],
+    itinerary_working: list[dict[str, Any]],
+    profile_frozen: TravellerProfile,
+    taste_vector: dict[str, float],
+    dials: Dials,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[ExclusionNote]]:
+    """Returns (updated itinerary day dicts, booking_checklist entries to
+    merge into the shared trip checklist, every ethics exclusion made)."""
+    slots = find_fillable_slots(itinerary_working)
+    occasion_trigger = _occasion_trigger(profile_frozen)
+
+    city_ids = sorted({s.city_id for s in slots} | {d["city_id"] for d in itinerary_working})
+    ranked_by_city: dict[str, list[EntityEnvelope]] = {}
+    exclusions: list[ExclusionNote] = []
+    jeep_substitution_by_city: dict[str, str] = {}
+
+    for city_id in city_ids:
+        ranked, notes, jeep_alt = await ranked_candidates_for_city(
+            session, city_id, taste_vector=taste_vector, dials=dials, occasion_trigger=occasion_trigger
+        )
+        ranked_by_city[city_id] = ranked
+        exclusions.extend(notes)
+        if jeep_alt is not None and any("elephant" in n.reason for n in notes):
+            jeep_substitution_by_city[city_id] = "Substituted for an elephant-ride option we don't offer on welfare grounds."
+
+    used_ids: set[str] = set()
+    picks_by_slot: dict[tuple[int, str], EntityEnvelope] = {}
+    checklist_entries: list[dict[str, Any]] = []
+    for slot in sorted(slots, key=lambda s: (s.day_number, s.time_block_combined)):
+        pool = ranked_by_city.get(slot.city_id, [])
+        entity = next((e for e in pool if e.id not in used_ids), None)
+        if entity is None:
+            continue  # genuinely leave this slot free -- never force a low-quality match
+        used_ids.add(entity.id)
+        picks_by_slot[(slot.day_number, slot.time_block_combined)] = entity
+
+        booking_window = (entity.extra or {}).get("booking_window_days")
+        if booking_window:
+            book_by = slot.the_date - timedelta(days=int(booking_window))
+            checklist_entries.append({"task": f"Book {entity.name} ({slot.city_name})", "book_by": book_by, "kb_id": entity.id})
+
+    updated_days = fill_free_slots(itinerary_days, slots, picks_by_slot, jeep_substitution_by_city)
+    return updated_days, checklist_entries, exclusions

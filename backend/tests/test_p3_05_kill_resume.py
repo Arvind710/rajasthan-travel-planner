@@ -48,11 +48,20 @@ async def test_p3_05_resume_continues_from_checkpoint_without_rerunning_states(a
     killed = bb.model_copy(deep=True)
     killed.state = "SECTION_BUILD"
     killed.state_history = full_run_history[: full_run_history.index("SECTION_BUILD")]
-    killed.section_build_progress = list(SECTION_BUILD_DOMAINS[:2])
-    # Phase 4: "itinerary" now holds real narrated Day dicts (or an empty
-    # list, for this empty-KB scenario where routing found zero candidate
-    # cities), not a generic stub-note string like the other domains.
-    killed.candidates = {"itinerary": [], "stays": ["pre-crash-stays"]}
+    # Named explicitly (not sliced by position) so this test doesn't silently
+    # break if SECTION_BUILD_DOMAINS' order changes -- Phase 5 prepended
+    # "local_intel" ahead of "itinerary".
+    pre_done_domains = ("local_intel", "itinerary", "food")
+    killed.section_build_progress = list(pre_done_domains)
+    # Real domains hold real (possibly empty, for this empty-KB scenario
+    # where routing found zero candidate cities) content, not a generic
+    # stub-note string -- "food" gets an obviously-fake placeholder here to
+    # prove resume does NOT rebuild an already-done domain. ("food" is used
+    # rather than "stays"/"transport" because Composer pydantic-validates
+    # those two lists at COMPOSE time -- a fake string there would fail
+    # validation instead of proving the point; "food" rides along inside
+    # itinerary day dicts and Composer never re-validates it directly.)
+    killed.candidates = {"local_intel": [], "itinerary": [], "food": ["pre-crash-food"]}
     killed.draft_plan = None
     killed.ledger = None
     killed.critic_findings = []
@@ -63,11 +72,13 @@ async def test_p3_05_resume_continues_from_checkpoint_without_rerunning_states(a
     resumed = await engine.resume(trip_id, bus=bus, gateway=gw, session_factory=async_session_maker)
 
     assert resumed.state == "DONE"
-    # The two pre-crash domains were NOT rebuilt (their placeholder content survives)...
+    # The pre-crash domains were NOT rebuilt (their placeholder content survives)...
     assert resumed.candidates["itinerary"] == []
-    assert resumed.candidates["stays"] == ["pre-crash-stays"]
-    # ...while the remaining three domains were completed on resume.
-    for domain in SECTION_BUILD_DOMAINS[2:]:
+    assert resumed.candidates["food"] == ["pre-crash-food"]
+    # ...while every domain not in pre_done_domains was completed on resume.
+    for domain in SECTION_BUILD_DOMAINS:
+        if domain in pre_done_domains:
+            continue
         assert domain in resumed.candidates
 
     # SECTION_BUILD appears exactly once in history -- resume did not restart

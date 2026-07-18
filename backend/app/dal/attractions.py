@@ -16,8 +16,13 @@ async def open_on(session: AsyncSession, city: str, on_date: date) -> list[Entit
     # query executions -- taste-score ties would then break unpredictably in
     # the itinerary packer's stable sort, making "same profile + same KB
     # snapshot" produce different schedules run to run. Order explicitly.
+    # EC-E-05/EC-E-09: tombstoned (defunct) and quarantined rows must never be
+    # schedulable -- every other DAL search already excludes them; attractions
+    # was the one gap, letting a defunct site into the itinerary packer's pool.
     stmt = select(Attraction).where(
-        Attraction.city_id == city
+        Attraction.city_id == city,
+        Attraction.defunct.is_(False),
+        Attraction.quarantined.is_(False),
     ).order_by(Attraction.id)
     result = await session.execute(stmt)
     attractions = result.scalars().all()

@@ -1,0 +1,36 @@
+{
+  "completion_tokens": 412,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 568,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "Jaisalmer Fort": "Jaisalmer Fort is one of today's main stops.",
+          "Sam Sand Dunes Desert Safari": "Sam Sand Dunes Desert Safari is timed for sunrise light; one of today's main stops."
+        },
+        "day_number": 1,
+        "rationale": "Day 1 in Jaisalmer is built around Sam Sand Dunes Desert Safari, Jaisalmer Fort. Sam Sand Dunes Desert Safari at 07:38 is timed for sunrise light; one of today's main stops. Jaisalmer Fort at 14:00 is one of today's main stops.",
+        "theme": "Sam Sand Dunes Desert Safari and Jaisalmer Fort"
+      },
+      {
+        "activity_rationales": {
+          "Desert Culture Centre & Museum": "Desert Culture Centre & Museum is fits naturally into today's flow.",
+          "Gadisar Lake": "Gadisar Lake is timed for sunrise light."
+        },
+        "day_number": 2,
+        "rationale": "Day 2 in Jaisalmer is built around Gadisar Lake, Desert Culture Centre & Museum. Gadisar Lake at 07:38 is timed for sunrise light. Desert Culture Centre & Museum at 14:00 is fits naturally into today's flow.",
+        "theme": "Gadisar Lake and Desert Culture Centre & Museum"
+      },
+      {
+        "activity_rationales": {
+          "Desert National Park": "Desert National Park is one of today's main stops.",
+          "Patwon ki Haveli": "Patwon ki Haveli is fits naturally into today's flow."
+        },
+        "day_number": 3,
+        "rationale": "Day 3 in Jaisalmer is built around Patwon ki Haveli, Desert National Park. Patwon ki Haveli at 08:00 is fits naturally into today's flow. Desert National Park at 14:00 is one of today's main stops.",
+        "theme": "Patwon ki Haveli and Desert National Park"
+      }
+    ]
+  }
+}

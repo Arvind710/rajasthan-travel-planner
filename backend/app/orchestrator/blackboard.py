@@ -23,7 +23,7 @@ STATES = (
 
 TERMINAL_STATES = ("DONE", "FAILED")
 
-SECTION_BUILD_DOMAINS = ("itinerary", "stays", "transport", "food", "experiences")
+SECTION_BUILD_DOMAINS = ("local_intel", "itinerary", "stays", "transport", "food", "experiences")
 
 # Shared with app/orchestrator/engine.py (structural enforcement) and
 # states.py's ClarifyHandler/CriticLoopHandler (so a handler never bothers
@@ -126,7 +126,27 @@ class Blackboard(BaseModel):
     itinerary_working: list[dict[str, Any]] = []
     draft_plan: PlanDocument | None = None
     ledger: dict[str, Any] | None = None
+    # Phase 5.5: Local Intelligence Agent output (events/climate/park
+    # closures/scam patterns/solo-female notes for the exact routed cities +
+    # travel window) -- consumed by itinerary/transport/composer per
+    # phase-5-full-agent-roster.md §4.5.
+    local_context: dict[str, Any] | None = None
+    # Phase 5.2: intra-city transport default per city name (metro/auto/Uber
+    # availability etc.) -- Composer folds this into LogisticsDossier.
+    transport_intracity_defaults: dict[str, str] = {}
+    # Phase 5.2/5.4: shared, deadline-ordered booking checklist -- Transport
+    # contributes leg/train/permit-window estimates, Experiences later
+    # refines/adds entries once it actually schedules a specific activity
+    # (same kb_id de-dupes in favour of the more precise entry). Composer
+    # sorts this into LogisticsDossier.booking_checklist.
+    booking_checklist: list[dict[str, Any]] = []
     critic_findings: list[dict[str, Any]] = []
+    # Phase 5.7: cumulative OpenAI $ spend for this trip's critic rounds
+    # (EC-F-12's $0.05/plan hard stop) and blocker/major findings that
+    # survived every re-run attempt -- shipped visibly on the plan
+    # (EC-F-11), never silently dropped.
+    critic_spend_usd: float = 0.0
+    quality_flags: list[str] = []
     verification: dict[str, Any] | None = None
     # Phase 4.7: hallucination-gate incidents (offending LLM text discarded,
     # deterministic fallback substituted) -- INV-3's "no silent degradation"
@@ -171,6 +191,29 @@ class Blackboard(BaseModel):
     def record_transition(self, new_state: str) -> None:
         self.state_history.append(self.state)
         self.state = new_state
+
+    def reset_for_reentry(self) -> None:
+        """Clears per-run derived state before re-entering the pipeline from
+        a terminal state (wide revision -> ROUTE_SEARCH/SECTION_BUILD, or a
+        message to a FAILED trip). Without this, `section_build_progress`
+        still lists every domain and SECTION_BUILD skips them all -- the
+        "rebuilt" plan would silently keep every stale section -- and
+        accumulator fields (booking_checklist) would double up. Kept:
+        profile_frozen/taste_vector/hard_constraints (the contract),
+        draft_plan (plan_version bump base), conversation/tensions/
+        defaults_applied/contextual_warnings/gate_incidents (history),
+        critic_spend_usd (the $ cap is per-plan across its whole life)."""
+        self.section_build_progress = []
+        self.candidates = {}
+        self.itinerary_working = []
+        self.booking_checklist = []
+        self.transport_intracity_defaults = {}
+        self.local_context = None
+        self.ledger = None
+        self.verification = None
+        self.quality_flags = []
+        self.critic_round = 0
+        self.error = None
 
     def spend(self, tier: str, tokens: int) -> None:
         self.token_spend[tier] = self.token_spend.get(tier, 0) + tokens

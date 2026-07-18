@@ -95,6 +95,7 @@ markers = [
     "phase2: Phase 2 Ingestion & KB evals",
     "phase3: Phase 3 LLM layer & orchestrator evals",
     "phase4: Phase 4 core planning agents evals",
+    "phase5: Phase 5 full agent roster evals",
     "ec: Edge Case coverage identifier",
     "inv: Invariant coverage identifier",
 ]

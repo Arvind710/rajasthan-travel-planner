@@ -1,0 +1,33 @@
+{
+  "completion_tokens": 321,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 425,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "City Palace Udaipur": "City Palace Udaipur is one of today's main stops.",
+          "Monsoon Palace": "Monsoon Palace is timed for sunrise light.",
+          "Saheliyon ki Bari": "Saheliyon ki Bari is fits naturally into today's flow."
+        },
+        "day_number": 7,
+        "rationale": "Day 7 in Udaipur is built around Monsoon Palace, City Palace Udaipur, Saheliyon ki Bari. Monsoon Palace at 07:18 is timed for sunrise light. City Palace Udaipur at 14:00 is one of today's main stops. Saheliyon ki Bari at 17:30 is fits naturally into today's flow.",
+        "theme": "Monsoon Palace and Saheliyon ki Bari"
+      },
+      {
+        "activity_rationales": {
+          "Fateh Sagar Lake Viewpoint": "Fateh Sagar Lake Viewpoint is fits naturally into today's flow."
+        },
+        "day_number": 8,
+        "rationale": "Day 8 in Udaipur is built around Fateh Sagar Lake Viewpoint. Fateh Sagar Lake Viewpoint at 08:00 is fits naturally into today's flow.",
+        "theme": "Fateh Sagar Lake Viewpoint"
+      },
+      {
+        "activity_rationales": {},
+        "day_number": 9,
+        "rationale": "Day 9 in Udaipur is built around free time to explore at your own pace.",
+        "theme": "An open day"
+      }
+    ]
+  }
+}

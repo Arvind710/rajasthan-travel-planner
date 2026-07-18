@@ -1,0 +1,18 @@
+{
+  "completion_tokens": 131,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 180,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "Brahma Temple": "Brahma Temple is fits naturally into today's flow.",
+          "Pushkar Lake Ghats": "Pushkar Lake Ghats is fits naturally into today's flow."
+        },
+        "day_number": 7,
+        "rationale": "Day 7 in Pushkar is built around Brahma Temple, Pushkar Lake Ghats. Brahma Temple at 08:00 is fits naturally into today's flow. Pushkar Lake Ghats at 14:00 is fits naturally into today's flow.",
+        "theme": "Brahma Temple and Pushkar Lake Ghats"
+      }
+    ]
+  }
+}

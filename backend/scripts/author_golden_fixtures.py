@@ -95,6 +95,67 @@ def _author_narrate(payload: dict) -> dict:
     return {"days": days_out}
 
 
+def _author_stays_justify(payload: dict) -> dict:
+    cities_out = []
+    for c in payload["cities"]:
+        top = c["top_pick"]
+        runner_up = c["runner_up"]
+        deltas = c["score_deltas"]
+        why = (
+            f"{top['name']} edges out {runner_up['name']} by {deltas.get('delta', 0):.2f} on taste fit -- "
+            f"{top['extra'].get('tier', 'this property')} in the {top['extra'].get('price_band', 'requested')} band "
+            f"matches what you're after here better than the runner-up."
+        )
+        cities_out.append({
+            "city": c["city"],
+            "why_this_beat_runner_up": why,
+            "room_type_advice": "Ask for a quiet room away from the street/lobby side at check-in.",
+            "neighbourhood_note": f"{top['name']} sits in {c['city']}'s well-connected core -- easy reach of the day's activities.",
+        })
+    return {"cities": cities_out}
+
+
+def _author_transport_tradeoffs(payload: dict) -> dict:
+    legs_out = []
+    for leg in payload["legs"]:
+        mode = leg.get("recommended_mode") or "car_with_driver"
+        hours = leg.get("road_hours")
+        duration_clause = f", roughly {hours:.1f}h on the road" if hours is not None else ""
+        prose = f"{mode.replace('_', ' ')} is the pick for {leg['leg']}{duration_clause}: {leg.get('reasoning') or 'the deterministic mode matrix favours it for this leg'}."
+        legs_out.append({"leg": leg["leg"], "tradeoff_prose": prose})
+    return {"legs": legs_out}
+
+
+def _author_food_curate(payload: dict) -> dict:
+    restaurants_out = []
+    for r in payload["restaurants"]:
+        note = f"{r['name']} ({r.get('cuisine') or 'local cuisine'}, {r.get('price_band') or 'unspecified'} band) -- {r.get('description') or 'a solid, well-regarded pick for this stop'}."
+        restaurants_out.append({"restaurant_id": r["id"], "curation_note": note, "dish_descriptions": {}})
+    return {"restaurants": restaurants_out}
+
+
+def _author_budget_phrase(payload: dict) -> dict:
+    categories = payload["categories"]
+    total = payload["total_inr"]
+    cap = payload.get("cap_inr")
+    lines = "; ".join(f"{c['category']}: ~₹{c['amount_inr']:,.0f}" for c in categories)
+    if cap:
+        relation = "comfortably within" if total <= cap else "currently over"
+        summary = f"Your estimated total comes to ~₹{total:,.0f}, {relation} your ~₹{cap:,.0f} budget. Breakdown: {lines}."
+    else:
+        summary = f"Your estimated total comes to ~₹{total:,.0f} (no fixed budget cap stated). Breakdown: {lines}."
+    levers = list(payload.get("levers", []))[:3]
+    return {"summary": summary, "levers": levers}
+
+
+def _author_critic_review(payload: dict) -> dict:
+    """Golden-trip drafts are already specific/grounded -- author a clean
+    pass here. The critic LOOP's own mechanics (findings routing, re-run,
+    blocker clearing) are exercised by dedicated, hand-built fixtures in
+    Suite F's integration tests, not the golden-trip smoke tests."""
+    return {"findings": []}
+
+
 def _author_compose(payload: dict) -> dict:
     cities = payload["city_sequence"]
     nights = payload["nights_per_city"]
@@ -109,20 +170,28 @@ def _author_compose(payload: dict) -> dict:
     return {"trip_theme": trip_theme, "best_single_decision": best_decision, "reasoning_intro": reasoning_intro}
 
 
+_AUTHORS = {
+    "route_search": _author_justify,
+    "itinerary": _author_narrate,
+    "stays": _author_stays_justify,
+    "transport": _author_transport_tradeoffs,
+    "food": _author_food_curate,
+    "budget": _author_budget_phrase,
+    "critic": _author_critic_review,
+    "compose": _author_compose,
+}
+
+
 def main() -> None:
     store = FixtureStore(FIXTURES_DIR)
     authored = 0
     for entry in PAYLOADS:
         agent = entry["agent"]
-        if agent not in ("route_search", "itinerary", "compose"):
+        author = _AUTHORS.get(agent)
+        if author is None:
             continue
         payload = entry["payload"]
-        if agent == "route_search":
-            response = _author_justify(payload)
-        elif agent == "itinerary":
-            response = _author_narrate(payload)
-        else:
-            response = _author_compose(payload)
+        response = author(payload)
 
         prompt_tokens = estimate_tokens(json.dumps(payload))
         completion_tokens = estimate_tokens(json.dumps(response))

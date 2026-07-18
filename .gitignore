@@ -17,6 +17,7 @@ build/
 **/data/raw/
 backend/data/planner.db
 backend/data/planner.db-*
+/kb_review/
 
 # OS
 .DS_Store

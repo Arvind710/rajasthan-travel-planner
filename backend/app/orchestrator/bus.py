@@ -72,10 +72,16 @@ class EventBus:
         q = self.subscribe(trip_id)
         try:
             last_sent = last_event_id
-            for event_id, payload in await self.history_since(trip_id, last_event_id):
+            history = await self.history_since(trip_id, last_event_id)
+            for i, (event_id, payload) in enumerate(history):
                 last_sent = event_id
                 yield event_id, payload
-                if _is_terminal(payload):
+                # Close only when the terminal event is the NEWEST one -- a
+                # revised trip's history contains a `done` followed by later
+                # plan_delta/done events (EC-F-08/EC-H-11); returning at the
+                # first terminal would silently drop everything after it on
+                # reconnect.
+                if _is_terminal(payload) and i == len(history) - 1:
                     return
 
             while True:

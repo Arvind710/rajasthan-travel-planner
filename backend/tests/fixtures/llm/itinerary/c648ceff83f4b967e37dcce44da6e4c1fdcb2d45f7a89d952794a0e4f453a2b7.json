@@ -1,0 +1,37 @@
+{
+  "completion_tokens": 456,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 511,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "Clock Tower Market": "Clock Tower Market is fits naturally into today's flow.",
+          "Jaswant Thada": "Jaswant Thada is fits naturally into today's flow.",
+          "Mehrangarh Fort": "Mehrangarh Fort is timed for sunrise light; one of today's main stops."
+        },
+        "day_number": 4,
+        "rationale": "Day 4 in Jodhpur is built around Mehrangarh Fort, Jaswant Thada, Clock Tower Market. Mehrangarh Fort at 07:22 is timed for sunrise light; one of today's main stops. Jaswant Thada at 14:00 is fits naturally into today's flow. Clock Tower Market at 17:30 is fits naturally into today's flow.",
+        "theme": "Mehrangarh Fort and Clock Tower Market"
+      },
+      {
+        "activity_rationales": {
+          "Umaid Bhawan Palace Museum": "Umaid Bhawan Palace Museum is fits naturally into today's flow."
+        },
+        "day_number": 5,
+        "rationale": "Day 5 in Jodhpur is built around Umaid Bhawan Palace Museum. Umaid Bhawan Palace Museum at 08:00 is fits naturally into today's flow.",
+        "theme": "Umaid Bhawan Palace Museum"
+      },
+      {
+        "activity_rationales": {
+          "Bagore ki Haveli": "Bagore ki Haveli is fits naturally into today's flow.",
+          "Jagdish Temple": "Jagdish Temple is fits naturally into today's flow.",
+          "Lake Pichola Boat Ride": "Lake Pichola Boat Ride is timed for sunrise light."
+        },
+        "day_number": 6,
+        "rationale": "Day 6 in Udaipur is built around Lake Pichola Boat Ride, Jagdish Temple, Bagore ki Haveli. Lake Pichola Boat Ride at 07:18 is timed for sunrise light. Jagdish Temple at 14:00 is fits naturally into today's flow. Bagore ki Haveli at 17:30 is fits naturally into today's flow.",
+        "theme": "Lake Pichola Boat Ride and Bagore ki Haveli"
+      }
+    ]
+  }
+}

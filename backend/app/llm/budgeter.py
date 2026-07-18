@@ -46,16 +46,25 @@ class TokenBudgeter:
                     reset_at=self.clock.next_reset_at(),
                 )
 
+            # A single call estimated above the whole TPM window can never
+            # satisfy the window check -- waiting won't help, and indexing
+            # self._events[0] on an empty deque would crash. Pace it as a
+            # full-window call (wait until the window is empty) instead.
+            effective_tokens = min(estimated_tokens, self.limits.tpm)
+
             while True:
                 now = self.clock.now()
                 self._prune(now)
                 req_count = len(self._events)
                 tok_sum = sum(t for _, t in self._events)
-                if req_count + 1 <= self.limits.rpm and tok_sum + estimated_tokens <= self.limits.tpm:
+                if req_count + 1 <= self.limits.rpm and tok_sum + effective_tokens <= self.limits.tpm:
                     break
                 oldest_ts = self._events[0][0]
                 wait = max((oldest_ts + 60.0) - now, 0.01)
                 await self.clock.sleep(wait)
 
             self._events.append((self.clock.now(), estimated_tokens))
-            await self._store.increment(self.provider, today, 1, estimated_tokens)
+            # Re-read the day: the window wait above can span the UTC-day
+            # boundary, and spend must be attributed to the day the call is
+            # actually made on (EC-F-15 -- no double-spend, no early reset).
+            await self._store.increment(self.provider, self.clock.today(), 1, estimated_tokens)

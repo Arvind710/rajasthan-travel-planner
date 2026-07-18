@@ -84,11 +84,21 @@ class CapturingGateway:
 
 def _placeholder_for(output_schema, payload):
     from app.agents.schemas import (
+        BudgetPhraseResult,
         ComposerPolishResult,
+        CriticReviewResult,
         DayNarration,
+        FoodCurateResult,
         ItineraryNarrateResult,
         RoutingJustifyResult,
+        StaysJustifyResult,
+        TransportTradeoffsResult,
     )
+
+    if output_schema is BudgetPhraseResult:
+        return BudgetPhraseResult(summary="placeholder", levers=list(payload.get("levers", []))[:3])
+    if output_schema is CriticReviewResult:
+        return CriticReviewResult(findings=[])
 
     if output_schema is RoutingJustifyResult:
         return RoutingJustifyResult(chosen_candidate_id=payload["candidates"][0]["candidate_id"], why="placeholder", rejected=[])
@@ -101,6 +111,25 @@ def _placeholder_for(output_schema, payload):
         )
     if output_schema is ComposerPolishResult:
         return ComposerPolishResult(trip_theme="placeholder", best_single_decision="placeholder", reasoning_intro="placeholder")
+    if output_schema is StaysJustifyResult:
+        from app.agents.schemas import CityStayJustification
+
+        return StaysJustifyResult(
+            cities=[
+                CityStayJustification(city=c["city"], why_this_beat_runner_up="placeholder", room_type_advice="placeholder", neighbourhood_note="placeholder")
+                for c in payload["cities"]
+            ]
+        )
+    if output_schema is TransportTradeoffsResult:
+        from app.agents.schemas import LegTradeoff
+
+        return TransportTradeoffsResult(legs=[LegTradeoff(leg=leg["leg"], tradeoff_prose="placeholder") for leg in payload["legs"]])
+    if output_schema is FoodCurateResult:
+        from app.agents.schemas import RestaurantCuration
+
+        return FoodCurateResult(
+            restaurants=[RestaurantCuration(restaurant_id=r["id"], curation_note="placeholder", dish_descriptions={}) for r in payload["restaurants"]]
+        )
     from app.llm.stub_schemas import StubEchoResult
 
     return StubEchoResult(note="placeholder", ok=True)
@@ -126,6 +155,9 @@ async def main():
     from evals.golden_trips.kb_fixture import seed_golden_kb
     from evals.golden_trips.personas import GOLDEN_PERSONAS
 
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tests"))
+    from fixtures.mock_http import always_ok_client_factory
+
     async with Session() as session:
         await seed_golden_kb(session)
         await session.commit()
@@ -140,7 +172,7 @@ async def main():
             session.add(Trip(id=trip_id))
             await session.commit()
         bb = Blackboard(trip_id=trip_id, profile=profile, state="PROFILE_FREEZE")
-        ctx = _make_context(Session, bus, gw)
+        ctx = _make_context(Session, bus, gw, always_ok_client_factory())
         await save_checkpoint(Session, bb)
         bb = await run_until_wait(bb, ctx, Session)
         print(f"{name}: final state={bb.state}, days={len(bb.draft_plan.days) if bb.draft_plan else 'n/a'}")

@@ -12,6 +12,7 @@ caps respected, hallucination gate clean, plan JSON validates against schema.
 from pathlib import Path
 
 import pytest
+from fixtures.mock_http import always_ok_client_factory
 
 from app.db.models import Trip
 from app.llm.client import LLMGateway
@@ -43,7 +44,7 @@ async def _run_persona(persona_name: str, golden_kb, async_session_maker) -> Bla
 
     bus = EventBus(async_session_maker)
     gw = _replay_gateway()
-    ctx = _make_context(async_session_maker, bus, gw)
+    ctx = _make_context(async_session_maker, bus, gw, always_ok_client_factory())
     bb = Blackboard(trip_id=trip_id, profile=GOLDEN_PERSONAS[persona_name], state="PROFILE_FREEZE")
     await save_checkpoint(async_session_maker, bb)
     return await run_until_wait(bb, ctx, async_session_maker)
@@ -51,7 +52,7 @@ async def _run_persona(persona_name: str, golden_kb, async_session_maker) -> Bla
 
 @pytest.mark.phase4
 @pytest.mark.asyncio
-@pytest.mark.parametrize("persona_name", ["international_couple", "domestic_weekender", "multigen_family"])
+@pytest.mark.parametrize("persona_name", ["international_couple", "domestic_weekender", "multigen_family", "backpacker_solo_female", "luxury"])
 async def test_p4_golden_trip_reaches_done_with_a_full_plan(golden_kb, async_session_maker, persona_name):
     bb = await _run_persona(persona_name, golden_kb, async_session_maker)
 
@@ -72,7 +73,7 @@ async def test_p4_golden_trip_reaches_done_with_a_full_plan(golden_kb, async_ses
 @pytest.mark.phase4
 @pytest.mark.asyncio
 @pytest.mark.inv("INV-1")
-@pytest.mark.parametrize("persona_name", ["international_couple", "domestic_weekender", "multigen_family"])
+@pytest.mark.parametrize("persona_name", ["international_couple", "domestic_weekender", "multigen_family", "backpacker_solo_female", "luxury"])
 async def test_p4_golden_trip_hallucination_gate_clean(golden_kb, async_session_maker, persona_name):
     bb = await _run_persona(persona_name, golden_kb, async_session_maker)
     assert bb.gate_incidents == [], f"{persona_name}: unexpected gate incidents {bb.gate_incidents}"
@@ -81,7 +82,7 @@ async def test_p4_golden_trip_hallucination_gate_clean(golden_kb, async_session_
 @pytest.mark.phase4
 @pytest.mark.asyncio
 @pytest.mark.ec("EC-C-03")
-@pytest.mark.parametrize("persona_name", ["international_couple", "domestic_weekender", "multigen_family"])
+@pytest.mark.parametrize("persona_name", ["international_couple", "domestic_weekender", "multigen_family", "backpacker_solo_female", "luxury"])
 async def test_p4_golden_trip_zero_closed_day_placements(golden_kb, async_session_maker, persona_name):
     """Hawa Mahal (closed Monday in the golden KB) must never appear if any
     of this persona's itinerary days land on a Monday."""
@@ -120,18 +121,21 @@ async def test_p4_multigen_family_no_stair_heavy_sites(golden_kb, async_session_
 @pytest.mark.phase4
 @pytest.mark.asyncio
 @pytest.mark.ec("EC-A-14")
-async def test_p4_multigen_family_jain_diet_food_section_pending_not_violating(golden_kb, async_session_maker):
-    """Food/stays/transport/experiences are pending placeholders in Phase 4
-    (Phase 5 scope) -- so there are, by construction, zero violating picks."""
+async def test_p4_multigen_family_jain_diet_food_section_never_violates(golden_kb, async_session_maker):
+    """Phase 5: Food & Dining is real now -- every meal pick for the Jain
+    persona must carry the dietary_jain reliability tag (INV-2: a dietary
+    miss is a bug, never a preference miss), not merely be absent."""
     bb = await _run_persona("multigen_family", golden_kb, async_session_maker)
     assert "jain" in bb.hard_constraints["dietary"]
-    assert bb.draft_plan.logistics.rationale and "pending" in bb.draft_plan.logistics.rationale.lower()
+    meals = [m for day in bb.draft_plan.days for m in day.meals]
+    for meal in meals:
+        assert meal.dietary_confirmed, f"{meal.restaurant_name} was not dietary-confirmed for a Jain persona"
 
 
 @pytest.mark.phase4
 @pytest.mark.asyncio
 @pytest.mark.ec("EC-C-01")
-@pytest.mark.parametrize("persona_name", ["international_couple", "domestic_weekender", "multigen_family"])
+@pytest.mark.parametrize("persona_name", ["international_couple", "domestic_weekender", "multigen_family", "backpacker_solo_female", "luxury"])
 async def test_p4_golden_trip_drive_caps_respected(golden_kb, async_session_maker, persona_name):
     bb = await _run_persona(persona_name, golden_kb, async_session_maker)
     cap = bb.hard_constraints["trip_duration"] * bb.hard_constraints["max_drive_hours_per_day"]

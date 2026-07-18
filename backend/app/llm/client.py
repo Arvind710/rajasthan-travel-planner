@@ -36,12 +36,16 @@ def _validate(text: str, output_schema: type[T]) -> T:
     return output_schema.model_validate(obj)
 
 
+AcquireFn = Callable[[int], Awaitable[None]]
+
+
 async def _complete_with_repair(
     adapter: Adapter,
     user_prompt: str,
     output_schema: type[T],
     model: str,
     max_output_tokens: int,
+    acquire: AcquireFn | None = None,
 ) -> tuple[T, AdapterResult, bool]:
     result = await adapter.complete(system=None, user=user_prompt, model=model, max_tokens=max_output_tokens)
     try:
@@ -53,6 +57,11 @@ async def _complete_with_repair(
             "Respond again with ONLY a single valid JSON object matching the required schema. "
             "No prose, no markdown fences."
         )
+        # INV-5: the repair attempt is a second real provider request -- it
+        # must pass through the budgeter like the first one, or repair storms
+        # silently exceed the RPM/TPM/daily caps.
+        if acquire is not None:
+            await acquire(estimate_tokens(repair_prompt) + max_output_tokens)
         result2 = await adapter.complete(
             system=None, user=repair_prompt, model=model, max_tokens=max_output_tokens
         )
@@ -76,13 +85,14 @@ async def _complete_with_compaction(
     output_schema: type[T],
     model: str,
     max_output_tokens: int,
+    acquire: AcquireFn | None = None,
 ) -> tuple[T, AdapterResult, bool, bool]:
     """EC-F-14: the token estimator is a heuristic and can undercount, so the
     provider itself may reject/truncate for length. One compaction retry
     (fewer output tokens requested, a terser instruction) before giving up."""
     try:
         data, result, repaired = await _complete_with_repair(
-            adapter, user_prompt, output_schema, model, max_output_tokens
+            adapter, user_prompt, output_schema, model, max_output_tokens, acquire
         )
         return data, result, repaired, False
     except LLMLengthError as first:
@@ -99,9 +109,12 @@ async def _complete_with_compaction(
             "while still matching the required JSON schema."
         )
         compacted_max_tokens = max(max_output_tokens // 2, 32)
+        # INV-5: the compaction retry is another real request -- budget it too.
+        if acquire is not None:
+            await acquire(estimate_tokens(compacted_prompt) + compacted_max_tokens)
         try:
             data, result, repaired = await _complete_with_repair(
-                adapter, compacted_prompt, output_schema, model, compacted_max_tokens
+                adapter, compacted_prompt, output_schema, model, compacted_max_tokens, acquire
             )
             return data, result, repaired, True
         except LLMLengthError as second:
@@ -182,7 +195,8 @@ class LLMGateway:
 
                 adapter = self._get_adapter(tier)
                 data, result, repaired, compacted = await _complete_with_compaction(
-                    adapter, rendered, output_schema, model_name, max_output_tokens
+                    adapter, rendered, output_schema, model_name, max_output_tokens,
+                    acquire=budgeter.acquire,
                 )
                 prompt_tokens = result.prompt_tokens
                 completion_tokens = result.completion_tokens
@@ -218,22 +232,27 @@ class LLMGateway:
             raise
         finally:
             if self._log_call is not None:
-                await self._log_call(
-                    trip_id=trip_id,
-                    agent=agent,
-                    prompt_id=prompt_id,
-                    prompt_version=template.version,
-                    tier=tier,
-                    model=model_name,
-                    prompt_tokens=prompt_tokens or None,
-                    completion_tokens=completion_tokens or None,
-                    latency_ms=int((time.monotonic() - t0) * 1000),
-                    cost=(0.0 if fixture_hit else estimate_cost(tier, prompt_tokens, completion_tokens))
-                    if prompt_tokens or completion_tokens
-                    else None,
-                    fixture_hit=fixture_hit,
-                    error=error,
-                )
+                try:
+                    await self._log_call(
+                        trip_id=trip_id,
+                        agent=agent,
+                        prompt_id=prompt_id,
+                        prompt_version=template.version,
+                        tier=tier,
+                        model=model_name,
+                        prompt_tokens=prompt_tokens or None,
+                        completion_tokens=completion_tokens or None,
+                        latency_ms=int((time.monotonic() - t0) * 1000),
+                        cost=(0.0 if fixture_hit else estimate_cost(tier, prompt_tokens, completion_tokens))
+                        if prompt_tokens or completion_tokens
+                        else None,
+                        fixture_hit=fixture_hit,
+                        error=error,
+                    )
+                except Exception:
+                    # A telemetry write must never replace the in-flight
+                    # LLM error (the engine dispatches on its exact type).
+                    logger.exception("llm call logging failed (call outcome unaffected)")
 
 
 _default_gateway: LLMGateway | None = None

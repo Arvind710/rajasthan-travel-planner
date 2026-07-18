@@ -7,6 +7,7 @@ The narrate step is never allowed to choose *what* happened on a day -- only
 to explain it, and to weave in story capsules the DAL already attached.
 """
 
+import re
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
@@ -49,6 +50,11 @@ class PackedActivity:
     reasons: list[str] = field(default_factory=list)
     golden_hour: bool = False
     is_free_block: bool = False
+    # Phase 5: a relaxed-pace / post-fatigue recovery reservation is
+    # `protected=True` (never fillable); a slot merely left empty because
+    # ranked candidates ran out is `protected=False` (the Experiences Agent
+    # may fill it). Both are `is_free_block=True`.
+    protected: bool = False
 
 
 @dataclass
@@ -80,6 +86,7 @@ class PackedDay:
                     "reasons": a.reasons,
                     "golden_hour": a.golden_hour,
                     "is_free_block": a.is_free_block,
+                    "protected": a.protected,
                 }
                 for a in self.activities
             ],
@@ -118,6 +125,71 @@ def _visit_duration(entity: EntityEnvelope) -> int:
 def _is_wheelchair_accessible(entity: EntityEnvelope) -> bool | None:
     val = (entity.extra or {}).get("wheelchair_accessible")
     return bool(val) if val is not None else None
+
+
+_CHILD_KEYWORDS = ("child", "kid", "toddler", "infant")
+
+
+def youngest_child_age(group_composition: str | None) -> int | None:
+    """EC-J-14: best-effort youngest-child age from the free-text
+    `PartyProfile.group_composition` slot (e.g. "2 adults, 1 senior (68), 1
+    child (10)" or "kids aged 2 and 4"). `None` when no child/toddler/infant
+    is mentioned -- never guessed when the party is plainly adults-only."""
+    if not group_composition:
+        return None
+    lowered = group_composition.lower()
+    if not any(k in lowered for k in _CHILD_KEYWORDS):
+        return None
+    # "1 child (10)" -- a number in parens immediately after a child keyword
+    # (excludes "1 senior (68)", since "senior" isn't a child keyword).
+    paren_ages = [int(n) for n in re.findall(r"(?:child|kid|toddler|infant)[^()\d]{0,20}\((\d{1,2})\)", lowered)]
+    if paren_ages:
+        return min(paren_ages)
+    # "kids aged 2 and 4" -- every bare number from the last child-keyword
+    # mention onward.
+    idx = max(lowered.rfind(k) for k in _CHILD_KEYWORDS if k in lowered)
+    bare_ages = [int(n) for n in re.findall(r"\b(\d{1,2})\b", lowered[idx:])]
+    if bare_ages:
+        return min(bare_ages)
+    if "toddler" in lowered or "infant" in lowered:
+        return 2  # named but no explicit age -- a conservative default
+    return None
+
+
+def _min_age(entity: EntityEnvelope) -> int | None:
+    raw = (entity.extra or {}).get("min_age")
+    try:
+        return int(raw) if raw is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def age_gate_ok(entity: EntityEnvelope, youngest_age: int | None) -> bool:
+    """EC-J-14: an activity with a KB-stated `min_age` is excluded outright
+    when the party's youngest child is below it -- never scheduled and never
+    silently relaxed. No stated `min_age` on the entity means no restriction
+    is invented (same "absence never means excluded" convention accessibility
+    uses in reverse)."""
+    if youngest_age is None:
+        return True
+    min_age = _min_age(entity)
+    if min_age is None:
+        return True
+    return youngest_age >= min_age
+
+
+def _apply_hard_constraint_filters(
+    candidates: list[EntityEnvelope], used_ids: set[str], accessibility_required: bool, youngest_age: int | None
+) -> list[EntityEnvelope]:
+    """§4.5 rule order step 1: hard constraints, applied before anything
+    else ever ranks/schedules a candidate. Split out of `pack_days` purely
+    to keep that function's branching manageable."""
+    out = [c for c in candidates if c.id not in used_ids]
+    if accessibility_required:
+        out = [c for c in out if _is_wheelchair_accessible(c) is True]
+    if youngest_age is not None:
+        out = [c for c in out if age_gate_ok(c, youngest_age)]
+    return out
 
 
 def _slots_for(heat_active: bool) -> tuple[tuple[str, str], ...]:
@@ -169,6 +241,7 @@ async def pack_days(
     crowd_tolerance = profile_frozen.taste.crowd_tolerance.value
     crowd_tolerance = crowd_tolerance if crowd_tolerance is not None else 5
     accessibility_required = bool(hard_constraints.get("accessibility_required"))
+    youngest_age = youngest_child_age(profile_frozen.party.group_composition.value)
     max_major = _PACE_MAJOR_CAP.get(pace, 3)
 
     days: list[PackedDay] = []
@@ -189,9 +262,7 @@ async def pack_days(
             sunrise, sunset = await _sun_times(city, current_date)
 
             raw_candidates = await attractions_dal.open_on(session, city_id, current_date)
-            raw_candidates = [c for c in raw_candidates if c.id not in used_ids]
-            if accessibility_required:
-                raw_candidates = [c for c in raw_candidates if _is_wheelchair_accessible(c) is True]
+            raw_candidates = _apply_hard_constraint_filters(raw_candidates, used_ids, accessibility_required, youngest_age)
 
             ranked = await _rank_candidates(session, raw_candidates, taste_vector, dials)
 
@@ -290,9 +361,17 @@ async def pack_days(
             # Protected free block: relaxed pace and recovery mornings always
             # keep the slot reserved above; any other day that didn't fill
             # every slot (candidates ran out) gets one too, explicitly
-            # labelled rather than left a silent gap.
+            # labelled rather than left a silent gap. Phase 5 (Experiences
+            # Agent, app/agents/experiences.py) needs to tell these two cases
+            # apart -- only the latter (a genuine content gap, not a
+            # deliberate rest reservation) is ever fillable.
             if slot_i < len(slots):
                 free_slot = slots[slot_i]
+                is_reserved_slot = reserve_free_slot and slot_i == usable_slot_count
+                if is_reserved_slot:
+                    reason = "recovery_morning:prior_day_fatigue" if is_recovery else "protected_free_block:intentional"
+                else:
+                    reason = "unfilled_slot:insufficient_candidates"
                 day.activities.append(
                     PackedActivity(
                         entity_id="",
@@ -301,8 +380,9 @@ async def pack_days(
                         start_time=free_slot[1],
                         duration_minutes=0,
                         category="free",
-                        reasons=["protected_free_block:intentional" if not is_recovery else "recovery_morning:prior_day_fatigue"],
+                        reasons=[reason],
                         is_free_block=True,
+                        protected=is_reserved_slot,
                     )
                 )
 
@@ -402,12 +482,15 @@ async def narrate_days(
                     duration=f"{a.duration_minutes} min" if a.duration_minutes else None,
                     rationale=(narration.activity_rationales.get(a.name) if narration else None) or "; ".join(a.reasons),
                     kb_ids=[a.entity_id] if a.entity_id else [],
+                    is_free_block=a.is_free_block,
+                    protected=a.protected,
                 )
                 for a in pday.activities
             ]
             narrated.append(
                 Day(
                     day_number=pday.day_number,
+                    city_id=pday.city_id,
                     theme=narration.theme if narration else f"Day {pday.day_number} in {pday.city_name}",
                     rationale=narration.rationale if narration else None,
                     activities=activities,
@@ -416,3 +499,104 @@ async def narrate_days(
             )
 
     return narrated, total_tokens
+
+
+# --- Taste Critic re-run path (Phase 5 §4.7) --------------------------------
+
+
+def packed_day_from_dict(d: dict[str, Any]) -> PackedDay:
+    """Reconstructs a `PackedDay` from `bb.itinerary_working`'s dict form
+    (`PackedDay.to_dict()`'s inverse) -- the Taste Critic re-run path needs
+    the original working state, not the already-narrated `Day` model."""
+    return PackedDay(
+        day_number=d["day_number"],
+        city_id=d["city_id"],
+        city_name=d["city_name"],
+        the_date=date.fromisoformat(d["date"]),
+        fatigue_score=d.get("fatigue_score", 0.0),
+        is_recovery=d.get("is_recovery", False),
+        activities=[
+            PackedActivity(
+                entity_id=a.get("entity_id") or "",
+                name=a["name"],
+                time_block=a["time_block"],
+                start_time=a["start_time"],
+                duration_minutes=a.get("duration_minutes", 0),
+                category=a.get("category", ""),
+                reasons=a.get("reasons", []),
+                golden_hour=a.get("golden_hour", False),
+                is_free_block=a.get("is_free_block", False),
+                protected=a.get("protected", False),
+            )
+            for a in d.get("activities", [])
+        ],
+    )
+
+
+async def renarrate_day_with_feedback(
+    session: AsyncSession, gateway: LLMGateway, *, trip_id: str, packed_day: PackedDay, feedback: str
+) -> tuple[Day, int]:
+    """Taste Critic re-run path: re-narrates ONE already-packed day with the
+    critic's finding attached as extra grounding context. The day's activity
+    SET never changes here (that's the deterministic packer's job, upstream
+    and untouched by this call) -- only theme/rationale prose can improve,
+    which is exactly why a critic-driven re-run can never violate a hard
+    constraint (INV-2 over taste: constraints veto, critic only advises)."""
+    story_capsules: list[dict[str, str]] = []
+    for act in packed_day.activities:
+        if not act.entity_id:
+            continue
+        found = await stories_dal.attached_to(session, act.entity_id)
+        story_capsules.extend({"attached_to": act.name, "title": s.name, "text": s.description or ""} for s in found[:1])
+
+    payload = {
+        "days": [
+            {
+                "day_number": packed_day.day_number,
+                "city": packed_day.city_name,
+                "date": packed_day.the_date.isoformat(),
+                "is_recovery": packed_day.is_recovery,
+                "fatigue_score": packed_day.fatigue_score,
+                "activities": [
+                    {
+                        "name": a.name, "time_block": a.time_block, "start_time": a.start_time,
+                        "reasons": a.reasons, "is_free_block": a.is_free_block,
+                    }
+                    for a in packed_day.activities
+                ],
+                "story_capsules": story_capsules,
+                "critic_feedback": feedback,
+            }
+        ]
+    }
+    result = await gateway.call(
+        agent="itinerary",
+        prompt_id="narrate_with_feedback",
+        payload=payload,
+        output_schema=ItineraryNarrateResult,
+        tier=ModelTier.GROQ_70B,
+        max_output_tokens=1500,
+        trip_id=trip_id,
+    )
+    narration = result.data.days[0] if result.data.days else None
+    activities = [
+        Activity(
+            name=a.name,
+            time_block=f"{a.time_block} {a.start_time}",
+            duration=f"{a.duration_minutes} min" if a.duration_minutes else None,
+            rationale=(narration.activity_rationales.get(a.name) if narration else None) or "; ".join(a.reasons),
+            kb_ids=[a.entity_id] if a.entity_id else [],
+            is_free_block=a.is_free_block,
+            protected=a.protected,
+        )
+        for a in packed_day.activities
+    ]
+    day = Day(
+        day_number=packed_day.day_number,
+        city_id=packed_day.city_id,
+        theme=narration.theme if narration else f"Day {packed_day.day_number} in {packed_day.city_name}",
+        rationale=narration.rationale if narration else None,
+        activities=activities,
+        kb_ids=[a.entity_id for a in packed_day.activities if a.entity_id],
+    )
+    return day, result.prompt_tokens + result.completion_tokens

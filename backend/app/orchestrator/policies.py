@@ -75,8 +75,14 @@ STATE_POLICIES: dict[str, FailurePolicy] = {
         degrade_to="VERIFY",
         degrade_note="unreviewed",
     ),
+    # VERIFY's own link-check pool enforces a 15s internal wall-clock budget
+    # (app/agents/verify.py::WALL_CLOCK_BUDGET_S) and then still needs a
+    # moment to classify stragglers `unverified` and stamp coverage. The
+    # outer budget must exceed the inner one, or the engine cancels the
+    # handler right as it's finishing and the partial-coverage result
+    # (EC-G-04's whole point) is lost.
     "VERIFY": FailurePolicy(
-        wall_clock_budget_s=15.0,
+        wall_clock_budget_s=25.0,
         max_retries=1,
         on_provider_down="degrade",
         on_timeout="degrade",

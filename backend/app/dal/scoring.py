@@ -26,7 +26,17 @@ def taste_score(entity_tags: dict[str, float], taste_vector: dict[str, float], d
     """
     score = 0.0
     for tag, weight in entity_tags.items():
-        user_weight = taste_vector.get(tag, 1.0) # default baseline interest
+        # Baseline for a tag the user did NOT express. Expressed interests
+        # are normalized to sum to 1 (see profile.compute_taste_vector), so
+        # each sits in ~[0.09, 1.0]. The old default of 1.0 sat ABOVE every
+        # expressed weight -- an entity tagged with interests the traveller
+        # never asked for outranked one matching what they explicitly asked
+        # for, inverting personalization. 0.1 ~= the even-split weight
+        # across the interest vocabulary: mild neutral interest, never
+        # louder than a stated one; structural tags (iconic/offbeat/luxury/
+        # authentic/crowded) still get their dial multipliers applied on
+        # top of it, so the dials keep real effect.
+        user_weight = taste_vector.get(tag, 0.1)
 
         # Dial adjustments
         if tag == "iconic" and dials.iconic_offbeat < 5.0:

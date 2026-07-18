@@ -120,8 +120,80 @@ PERSONA_3_MULTIGEN_FAMILY = TravellerProfile(
     transport=TransportPrefs(max_drive_hours_per_day=_explicit(3)),
 )
 
+PERSONA_4_BACKPACKER_SOLO_FEMALE = TravellerProfile(
+    fundamentals=TripFundamentals(
+        travel_dates=_explicit("20-27 November 2026"),
+        trip_duration=_explicit(7),
+        origin=_explicit("Berlin"),
+        entry_exit_prefs=_explicit("open-jaw is fine"),
+    ),
+    party=PartyProfile(
+        group_composition=_explicit("1 adult"),
+        mobility=_explicit("no mobility constraints"),
+        dietary=_explicit([]),
+        nationality=_explicit("German"),
+        solo_female_mode=_explicit(True),
+        prior_experience=_explicit("first time in India"),
+    ),
+    budget=BudgetProfile(
+        total_budget=_explicit("Rs 35,000 total, backpacker budget"),
+        budget_style=_explicit(BudgetStyle.backpacker),
+    ),
+    taste=TasteProfile(
+        interest_weights=_explicit({
+            Interest.forts_palaces: 7, Interest.desert_dunes: 8, Interest.photography: 5, Interest.food: 6,
+        }),
+        pace=_explicit(PaceLevel.balanced),
+        crowd_tolerance=_explicit(6),
+        iconic_offbeat_dial=_explicit(6),
+    ),
+    accommodation=AccommodationPrefs(property_character=_explicit([StayCharacter.hostel])),
+    transport=TransportPrefs(max_drive_hours_per_day=_explicit(5)),
+)
+
+PERSONA_5_LUXURY = TravellerProfile(
+    fundamentals=TripFundamentals(
+        travel_dates=_explicit("1-8 December 2026"),
+        trip_duration=_explicit(7),
+        origin=_explicit("New York"),
+        entry_exit_prefs=_explicit("round trip, returning to the same city"),
+    ),
+    party=PartyProfile(
+        group_composition=_explicit("2 adults"),
+        mobility=_explicit("no mobility constraints"),
+        dietary=_explicit([]),
+        nationality=_explicit("American"),
+        prior_experience=_explicit("return visitor to India"),
+    ),
+    budget=BudgetProfile(
+        total_budget=_explicit("$15,000 for two, no expense spared"),
+        budget_style=_explicit(BudgetStyle.luxury),
+        splurge_priorities=_explicit(["stays", "experiences"]),
+    ),
+    taste=TasteProfile(
+        interest_weights=_explicit({
+            Interest.forts_palaces: 8, Interest.food: 7, Interest.photography: 5, Interest.crafts_textiles: 4,
+        }),
+        pace=_explicit(PaceLevel.relaxed),
+        crowd_tolerance=_explicit(3),
+        iconic_offbeat_dial=_explicit(4),
+        # Dial polarity per the §5 contract / app/dal/scoring.Dials: 0 =
+        # luxury, 10 = authenticity. A luxury-first persona sits at the LOW
+        # end. (Was 9 -- inverted, masking an equally-inverted trigger in
+        # app/agents/experiences.py.)
+        luxury_authenticity_dial=_explicit(1),
+    ),
+    accommodation=AccommodationPrefs(
+        property_character=_explicit([StayCharacter.palace]),
+        one_splurge_night=_explicit(True),
+    ),
+    transport=TransportPrefs(max_drive_hours_per_day=_explicit(6)),
+)
+
 GOLDEN_PERSONAS = {
     "international_couple": PERSONA_1_INTERNATIONAL_COUPLE,
     "domestic_weekender": PERSONA_2_DOMESTIC_WEEKENDER,
     "multigen_family": PERSONA_3_MULTIGEN_FAMILY,
+    "backpacker_solo_female": PERSONA_4_BACKPACKER_SOLO_FEMALE,
+    "luxury": PERSONA_5_LUXURY,
 }

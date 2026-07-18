@@ -1,0 +1,13 @@
+{
+  "completion_tokens": 55,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 52,
+  "response": {
+    "legs": [
+      {
+        "leg": "Jaipur -> Udaipur",
+        "tradeoff_prose": "train is the pick for Jaipur -> Udaipur, roughly 6.5h on the road: A comfortable direct train service connects these two cities.."
+      }
+    ]
+  }
+}

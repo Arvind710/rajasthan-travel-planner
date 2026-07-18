@@ -1,0 +1,10 @@
+{
+  "completion_tokens": 110,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 80,
+  "response": {
+    "best_single_decision": "Sequencing Jaisalmer then Jodhpur then Udaipur in this order",
+    "reasoning_intro": "Here's the thinking behind this route -- 3 cities, 9 days, each one shaped by what you told us matters most.",
+    "trip_theme": "A 9-day journey through Jaisalmer, Jodhpur, Udaipur, paced around 3 nights in Jaisalmer, 2 nights in Jodhpur, 4 nights in Udaipur."
+  }
+}

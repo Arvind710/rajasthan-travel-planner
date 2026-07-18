@@ -1,0 +1,19 @@
+{
+  "completion_tokens": 187,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 192,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "Clock Tower Market": "Clock Tower Market is fits naturally into today's flow.",
+          "Jaswant Thada": "Jaswant Thada is fits naturally into today's flow.",
+          "Mehrangarh Fort": "Mehrangarh Fort is timed for sunrise light; one of today's main stops."
+        },
+        "day_number": 7,
+        "rationale": "Day 7 in Jodhpur is built around Mehrangarh Fort, Clock Tower Market, Jaswant Thada. Mehrangarh Fort at 07:24 is timed for sunrise light; one of today's main stops. Clock Tower Market at 14:00 is fits naturally into today's flow. Jaswant Thada at 17:30 is fits naturally into today's flow.",
+        "theme": "Mehrangarh Fort and Jaswant Thada"
+      }
+    ]
+  }
+}

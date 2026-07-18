@@ -116,6 +116,16 @@
           ],
           "default": null,
           "title": "Fatigue Score"
+        },
+        "is_free_block": {
+          "default": false,
+          "title": "Is Free Block",
+          "type": "boolean"
+        },
+        "protected": {
+          "default": false,
+          "title": "Protected",
+          "type": "boolean"
         }
       },
       "required": [
@@ -466,6 +476,18 @@
           "title": "Day Number",
           "type": "integer"
         },
+        "city_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "City Id"
+        },
         "theme": {
           "anyOf": [
             {
@@ -484,6 +506,14 @@
             "$ref": "#/$defs/Activity"
           },
           "title": "Activities",
+          "type": "array"
+        },
+        "meals": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MealPick"
+          },
+          "title": "Meals",
           "type": "array"
         }
       },
@@ -591,9 +621,129 @@
           ],
           "default": null,
           "title": "Car With Driver Guidance"
+        },
+        "intracity_defaults": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "title": "Intracity Defaults",
+          "type": "object"
         }
       },
       "title": "LogisticsDossier",
+      "type": "object"
+    },
+    "MealPick": {
+      "description": "Phase 5 Food & Dining Agent output for one meal slot on one day.",
+      "properties": {
+        "rationale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rationale"
+        },
+        "links": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Link"
+          },
+          "title": "Links",
+          "type": "array"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Verification"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kb_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Kb Ids",
+          "type": "array"
+        },
+        "meal_slot": {
+          "title": "Meal Slot",
+          "type": "string"
+        },
+        "restaurant_name": {
+          "title": "Restaurant Name",
+          "type": "string"
+        },
+        "cuisine": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cuisine"
+        },
+        "price_band": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Price Band"
+        },
+        "signature_dishes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Signature Dishes",
+          "type": "array"
+        },
+        "dietary_confirmed": {
+          "default": false,
+          "title": "Dietary Confirmed",
+          "type": "boolean"
+        },
+        "is_legendary_institution": {
+          "default": false,
+          "title": "Is Legendary Institution",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "meal_slot",
+        "restaurant_name"
+      ],
+      "title": "MealPick",
       "type": "object"
     },
     "PracticalCompanion": {
@@ -1372,7 +1522,8 @@
         "kb_ids": [],
         "legs": [],
         "booking_checklist": [],
-        "car_with_driver_guidance": null
+        "car_with_driver_guidance": null,
+        "intracity_defaults": {}
       }
     },
     "ledger": {

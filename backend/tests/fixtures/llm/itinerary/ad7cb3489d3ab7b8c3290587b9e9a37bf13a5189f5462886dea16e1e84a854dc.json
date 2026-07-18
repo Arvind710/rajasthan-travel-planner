@@ -1,0 +1,18 @@
+{
+  "completion_tokens": 142,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 183,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "Jaswant Thada": "Jaswant Thada is fits naturally into today's flow.",
+          "Umaid Bhawan Palace Museum": "Umaid Bhawan Palace Museum is fits naturally into today's flow."
+        },
+        "day_number": 7,
+        "rationale": "Day 7 in Jodhpur is built around Umaid Bhawan Palace Museum, Jaswant Thada. Umaid Bhawan Palace Museum at 08:00 is fits naturally into today's flow. Jaswant Thada at 14:00 is fits naturally into today's flow.",
+        "theme": "Umaid Bhawan Palace Museum and Jaswant Thada"
+      }
+    ]
+  }
+}

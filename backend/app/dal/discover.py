@@ -87,12 +87,14 @@ async def query(session: AsyncSession, text_query: str, city: str | None = None,
 
     # 1. Fan out to domains
     for domain in domains:
-        # Get similar records in each domain
-        candidates = await similar(session, text_query, domain, k=10)
+        # Get similar records in each domain. When a city filter applies,
+        # over-fetch: filtering in Python AFTER a k=10 vector LIMIT could
+        # return zero rows for a city whose matches all sit past the top-10.
+        candidates = await similar(session, text_query, domain, k=50 if city else 10)
 
         # Filter by city if provided
         if city:
-            candidates = [c for c in candidates if c['entity'].city_id == city]
+            candidates = [c for c in candidates if c['entity'].city_id == city][:10]
 
         all_candidates.extend(candidates)
 

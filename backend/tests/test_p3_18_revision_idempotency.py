@@ -139,14 +139,12 @@ async def test_p3_18_two_concurrent_duplicate_submissions_serialize_and_dedup(as
     assert final.state_history.count("SECTION_BUILD") == 1
     for domain in SECTION_BUILD_DOMAINS:
         assert domain in final.candidates
-        if domain == "itinerary":
-            # Phase 4: real narrated days, not a generic stub note -- this
-            # empty-KB scenario legitimately yields zero days (no candidate
-            # cities), so the no-duplication guarantee this test targets is
-            # "never more than one domain's worth", not "always exactly 1".
-            assert len(final.candidates[domain]) <= 1
-        else:
-            assert len(final.candidates[domain]) == 1
+        # Phase 4/5: every domain now runs a real agent, not a generic stub
+        # note -- this empty-KB scenario (no candidate cities) legitimately
+        # yields zero content for every domain, so the no-duplication
+        # guarantee this test targets is "never more than one domain's
+        # worth", not "always exactly 1".
+        assert len(final.candidates[domain]) <= 1
 
 
 @pytest.mark.phase3

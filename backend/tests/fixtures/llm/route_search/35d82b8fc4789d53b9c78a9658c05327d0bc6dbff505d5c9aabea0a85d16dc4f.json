@@ -1,0 +1,13 @@
+{
+  "completion_tokens": 166,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 491,
+  "response": {
+    "chosen_candidate_id": "route-jaisalmer-jodhpur-udaipur",
+    "rejected": [
+      "Jaipur: low taste fit for this trip's weighted interests (fit=0.05)",
+      "Pushkar: low taste fit for this trip's weighted interests (fit=0.13)"
+    ],
+    "why": "This circuit -- Jaisalmer then Jodhpur then Udaipur -- came out on top with a taste-fit score of 0.76 against 11.0 total hours on the road (backtrack penalty 0.00, fatigue penalty 3.30). The nights break down as 3 nights in Jaisalmer, 2 nights in Jodhpur, 4 nights in Udaipur, giving each city enough time to breathe without wasting days on the highway."
+  }
+}

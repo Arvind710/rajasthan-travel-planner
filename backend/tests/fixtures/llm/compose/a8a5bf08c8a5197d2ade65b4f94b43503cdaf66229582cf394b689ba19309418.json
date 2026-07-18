@@ -1,0 +1,10 @@
+{
+  "completion_tokens": 75,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 254,
+  "response": {
+    "best_single_decision": "Anchoring the trip on Jaisalmer",
+    "reasoning_intro": "Here's the thinking behind this route -- 1 city, 3 days, each one shaped by what you told us matters most.",
+    "trip_theme": "A 3-day journey through Jaisalmer, paced around 3 nights in Jaisalmer."
+  }
+}

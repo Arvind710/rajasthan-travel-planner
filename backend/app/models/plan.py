@@ -51,11 +51,31 @@ class Activity(NodeMeta):
     accessibility_notes: str | None = None
     meal_slots: list[str] = []
     fatigue_score: int | None = None
+    # Phase 5: distinguishes a deliberately-reserved rest block (relaxed
+    # pace / post-fatigue recovery morning -- never fillable) from a slot
+    # that's merely empty because the itinerary packer ran out of KB
+    # candidates (fillable by the Experiences Agent). Both render as
+    # name == "Free time"; `protected` is what callers must actually gate on.
+    is_free_block: bool = False
+    protected: bool = False
+
+class MealPick(NodeMeta):
+    """Phase 5 Food & Dining Agent output for one meal slot on one day."""
+
+    meal_slot: str  # breakfast | lunch | dinner | street_food
+    restaurant_name: str
+    cuisine: str | None = None
+    price_band: str | None = None
+    signature_dishes: list[str] = []
+    dietary_confirmed: bool = False
+    is_legendary_institution: bool = False
 
 class Day(NodeMeta):
     day_number: int
+    city_id: str | None = None
     theme: str | None = None
     activities: list[Activity] = []
+    meals: list[MealPick] = []
 
 class StayRecommendation(NodeMeta):
     city: str
@@ -85,6 +105,9 @@ class LogisticsDossier(NodeMeta):
     legs: list[TransportLeg] = []
     booking_checklist: list[BookingChecklistItem] = []
     car_with_driver_guidance: str | None = None
+    # city name -> intra-city transport default note (metro/auto/Uber
+    # availability etc., problem-statement §8.5).
+    intracity_defaults: dict[str, str] = {}
 
 class BudgetCategory(BaseModel):
     category: str

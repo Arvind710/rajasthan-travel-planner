@@ -19,6 +19,8 @@ async def overlapping_events(
         .join(EventDate, EventDate.event_id == Event.id)
         .where(
             Event.city_id == city_id,
+            Event.defunct.is_(False),
+            Event.quarantined.is_(False),
             EventDate.start_date <= end,
             EventDate.end_date >= start,
         )

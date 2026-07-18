@@ -35,6 +35,7 @@ export type Links2 = Link[];
 export type Confidence2 = number | null;
 export type KbIds2 = string[];
 export type DayNumber = number;
+export type CityId = string | null;
 export type Theme = string | null;
 export type Rationale3 = string | null;
 export type Links3 = Link[];
@@ -47,12 +48,26 @@ export type TicketPrice = string | null;
 export type AccessibilityNotes = string | null;
 export type MealSlots = string[];
 export type FatigueScore = number | null;
+export type IsFreeBlock = boolean;
+export type Protected = boolean;
 export type Activities = Activity[];
-export type Days = Day[];
 export type Rationale4 = string | null;
 export type Links4 = Link[];
 export type Confidence4 = number | null;
 export type KbIds4 = string[];
+export type MealSlot = string;
+export type RestaurantName = string;
+export type Cuisine = string | null;
+export type PriceBand = string | null;
+export type SignatureDishes = string[];
+export type DietaryConfirmed = boolean;
+export type IsLegendaryInstitution = boolean;
+export type Meals = MealPick[];
+export type Days = Day[];
+export type Rationale5 = string | null;
+export type Links5 = Link[];
+export type Confidence5 = number | null;
+export type KbIds5 = string[];
 export type City = string;
 export type PrimaryStay = string;
 export type NightlyRate = string | null;
@@ -64,14 +79,14 @@ export type SplurgeAlternative = string | null;
 export type NeighbourhoodNote = string | null;
 export type CheckInLogistics = string | null;
 export type Stays = StayRecommendation[];
-export type Rationale5 = string | null;
-export type Links5 = Link[];
-export type Confidence5 = number | null;
-export type KbIds5 = string[];
 export type Rationale6 = string | null;
 export type Links6 = Link[];
 export type Confidence6 = number | null;
 export type KbIds6 = string[];
+export type Rationale7 = string | null;
+export type Links7 = Link[];
+export type Confidence7 = number | null;
+export type KbIds7 = string[];
 export type Mode = string;
 export type Operator = string | null;
 export type TravelClass = string | null;
@@ -79,18 +94,18 @@ export type Duration1 = string | null;
 export type Cost = string | null;
 export type BookingWindowWarning = string | null;
 export type Legs = TransportLeg[];
-export type Rationale7 = string | null;
-export type Links7 = Link[];
-export type Confidence7 = number | null;
-export type KbIds7 = string[];
-export type Task = string;
-export type Deadline = string | null;
-export type BookingChecklist = BookingChecklistItem[];
-export type CarWithDriverGuidance = string | null;
 export type Rationale8 = string | null;
 export type Links8 = Link[];
 export type Confidence8 = number | null;
 export type KbIds8 = string[];
+export type Task = string;
+export type Deadline = string | null;
+export type BookingChecklist = BookingChecklistItem[];
+export type CarWithDriverGuidance = string | null;
+export type Rationale9 = string | null;
+export type Links9 = Link[];
+export type Confidence9 = number | null;
+export type KbIds9 = string[];
 export type Category = string;
 export type Amount = number;
 export type Notes = string | null;
@@ -98,10 +113,10 @@ export type Categories = BudgetCategory[];
 export type TotalEstimated = number;
 export type CashVsCardGuidance = string | null;
 export type LeversToCutOrUpgrade = string[];
-export type Rationale9 = string | null;
-export type Links9 = Link[];
-export type Confidence9 = number | null;
-export type KbIds9 = string[];
+export type Rationale10 = string | null;
+export type Links10 = Link[];
+export type Confidence10 = number | null;
+export type KbIds10 = string[];
 export type PackingList = string[];
 export type WeatherOutlook = string | null;
 export type SimAtmsTipping = string | null;
@@ -111,10 +126,10 @@ export type SafetyNotes = string | null;
 export type EmergencyContacts = string[];
 export type VisaSteps = string | null;
 export type KeyPhrases = string[];
-export type Rationale10 = string | null;
-export type Links10 = Link[];
-export type Confidence10 = number | null;
-export type KbIds10 = string[];
+export type Rationale11 = string | null;
+export type Links11 = Link[];
+export type Confidence11 = number | null;
+export type KbIds11 = string[];
 export type RainDayAlternates = string[];
 export type DelayFallbacks = string[];
 export type SickDaySlack = string | null;
@@ -179,8 +194,10 @@ export interface Day {
   verification?: Verification | null;
   kb_ids?: KbIds2;
   day_number: DayNumber;
+  city_id?: CityId;
   theme?: Theme;
   activities?: Activities;
+  meals?: Meals;
   [k: string]: unknown;
 }
 export interface Activity {
@@ -196,14 +213,34 @@ export interface Activity {
   accessibility_notes?: AccessibilityNotes;
   meal_slots?: MealSlots;
   fatigue_score?: FatigueScore;
+  is_free_block?: IsFreeBlock;
+  protected?: Protected;
   [k: string]: unknown;
 }
-export interface StayRecommendation {
+/**
+ * Phase 5 Food & Dining Agent output for one meal slot on one day.
+ */
+export interface MealPick {
   rationale?: Rationale4;
   links?: Links4;
   confidence?: Confidence4;
   verification?: Verification | null;
   kb_ids?: KbIds4;
+  meal_slot: MealSlot;
+  restaurant_name: RestaurantName;
+  cuisine?: Cuisine;
+  price_band?: PriceBand;
+  signature_dishes?: SignatureDishes;
+  dietary_confirmed?: DietaryConfirmed;
+  is_legendary_institution?: IsLegendaryInstitution;
+  [k: string]: unknown;
+}
+export interface StayRecommendation {
+  rationale?: Rationale5;
+  links?: Links5;
+  confidence?: Confidence5;
+  verification?: Verification | null;
+  kb_ids?: KbIds5;
   city: City;
   primary_stay: PrimaryStay;
   nightly_rate?: NightlyRate;
@@ -217,22 +254,23 @@ export interface StayRecommendation {
   [k: string]: unknown;
 }
 export interface LogisticsDossier {
-  rationale?: Rationale5;
-  links?: Links5;
-  confidence?: Confidence5;
-  verification?: Verification | null;
-  kb_ids?: KbIds5;
-  legs?: Legs;
-  booking_checklist?: BookingChecklist;
-  car_with_driver_guidance?: CarWithDriverGuidance;
-  [k: string]: unknown;
-}
-export interface TransportLeg {
   rationale?: Rationale6;
   links?: Links6;
   confidence?: Confidence6;
   verification?: Verification | null;
   kb_ids?: KbIds6;
+  legs?: Legs;
+  booking_checklist?: BookingChecklist;
+  car_with_driver_guidance?: CarWithDriverGuidance;
+  intracity_defaults?: IntracityDefaults;
+  [k: string]: unknown;
+}
+export interface TransportLeg {
+  rationale?: Rationale7;
+  links?: Links7;
+  confidence?: Confidence7;
+  verification?: Verification | null;
+  kb_ids?: KbIds7;
   mode: Mode;
   operator?: Operator;
   travel_class?: TravelClass;
@@ -242,21 +280,24 @@ export interface TransportLeg {
   [k: string]: unknown;
 }
 export interface BookingChecklistItem {
-  rationale?: Rationale7;
-  links?: Links7;
-  confidence?: Confidence7;
-  verification?: Verification | null;
-  kb_ids?: KbIds7;
-  task: Task;
-  deadline?: Deadline;
-  [k: string]: unknown;
-}
-export interface BudgetLedger {
   rationale?: Rationale8;
   links?: Links8;
   confidence?: Confidence8;
   verification?: Verification | null;
   kb_ids?: KbIds8;
+  task: Task;
+  deadline?: Deadline;
+  [k: string]: unknown;
+}
+export interface IntracityDefaults {
+  [k: string]: string;
+}
+export interface BudgetLedger {
+  rationale?: Rationale9;
+  links?: Links9;
+  confidence?: Confidence9;
+  verification?: Verification | null;
+  kb_ids?: KbIds9;
   categories?: Categories;
   total_estimated: TotalEstimated;
   cash_vs_card_guidance?: CashVsCardGuidance;
@@ -270,11 +311,11 @@ export interface BudgetCategory {
   [k: string]: unknown;
 }
 export interface PracticalCompanion {
-  rationale?: Rationale9;
-  links?: Links9;
-  confidence?: Confidence9;
+  rationale?: Rationale10;
+  links?: Links10;
+  confidence?: Confidence10;
   verification?: Verification | null;
-  kb_ids?: KbIds9;
+  kb_ids?: KbIds10;
   packing_list?: PackingList;
   weather_outlook?: WeatherOutlook;
   sim_atms_tipping?: SimAtmsTipping;
@@ -287,11 +328,11 @@ export interface PracticalCompanion {
   [k: string]: unknown;
 }
 export interface Contingencies {
-  rationale?: Rationale10;
-  links?: Links10;
-  confidence?: Confidence10;
+  rationale?: Rationale11;
+  links?: Links11;
+  confidence?: Confidence11;
   verification?: Verification | null;
-  kb_ids?: KbIds10;
+  kb_ids?: KbIds11;
   rain_day_alternates?: RainDayAlternates;
   delay_fallbacks?: DelayFallbacks;
   sick_day_slack?: SickDaySlack;

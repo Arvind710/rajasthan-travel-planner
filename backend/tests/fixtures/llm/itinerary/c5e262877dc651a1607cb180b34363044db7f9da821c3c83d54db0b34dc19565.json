@@ -1,0 +1,33 @@
+{
+  "completion_tokens": 326,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 421,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "Fateh Sagar Lake Viewpoint": "Fateh Sagar Lake Viewpoint is fits naturally into today's flow.",
+          "Lake Pichola Boat Ride": "Lake Pichola Boat Ride is timed for sunrise light.",
+          "Saheliyon ki Bari": "Saheliyon ki Bari is fits naturally into today's flow."
+        },
+        "day_number": 7,
+        "rationale": "Day 7 in Udaipur is built around Lake Pichola Boat Ride, Fateh Sagar Lake Viewpoint, Saheliyon ki Bari. Lake Pichola Boat Ride at 07:18 is timed for sunrise light. Fateh Sagar Lake Viewpoint at 14:00 is fits naturally into today's flow. Saheliyon ki Bari at 17:30 is fits naturally into today's flow.",
+        "theme": "Lake Pichola Boat Ride and Saheliyon ki Bari"
+      },
+      {
+        "activity_rationales": {
+          "Jagdish Temple": "Jagdish Temple is fits naturally into today's flow."
+        },
+        "day_number": 8,
+        "rationale": "Day 8 in Udaipur is built around Jagdish Temple. Jagdish Temple at 08:00 is fits naturally into today's flow.",
+        "theme": "Jagdish Temple"
+      },
+      {
+        "activity_rationales": {},
+        "day_number": 9,
+        "rationale": "Day 9 in Udaipur is built around free time to explore at your own pace.",
+        "theme": "An open day"
+      }
+    ]
+  }
+}

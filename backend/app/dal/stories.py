@@ -9,7 +9,10 @@ async def attached_to(session: AsyncSession, entity_id: str) -> list[EntityEnvel
     """
     Finds legends/history capsules attached to an entity.
     """
-    stmt = select(Story).where(Story.entity_ref_id == entity_id)
+    # INV-4: unordered SELECTs have no guaranteed row order across executions;
+    # callers take found[:1], so which capsule ships would otherwise be
+    # nondeterministic run to run.
+    stmt = select(Story).where(Story.entity_ref_id == entity_id).order_by(Story.id)
     result = await session.execute(stmt)
     stories = result.scalars().all()
 

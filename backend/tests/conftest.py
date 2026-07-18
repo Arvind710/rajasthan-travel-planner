@@ -1,12 +1,18 @@
 import asyncio
 import os
+import sys
 from collections.abc import AsyncGenerator
 from datetime import datetime, timezone
+from pathlib import Path
 
 import asyncpg
+import pytest
 import pytest_asyncio
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fixtures.mock_http import MockHttpRouter  # noqa: E402
 
 # Set testing DB URL
 TEST_DB_URL = os.environ.get("TEST_DATABASE_URL", "postgresql+asyncpg://postgres:postgres@localhost:5432/travel_planner_test")
@@ -158,3 +164,12 @@ async def kb_snapshot(db_session: AsyncSession):
     await db_session.flush()
 
     return db_session
+
+
+@pytest.fixture
+def mock_http() -> MockHttpRouter:
+    """Phase 5 §4.8 (evals.md §0.3's standard `mock_http` fixture): a
+    per-test URL router for the Verification Agent, backed by
+    `httpx.MockTransport` -- see tests/fixtures/mock_http.py for why that's
+    equivalent to (and safer than) a literal local server for this purpose."""
+    return MockHttpRouter()

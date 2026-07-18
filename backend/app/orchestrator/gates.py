@@ -68,10 +68,20 @@ def _candidate_mentions(text: str) -> list[str]:
 
 
 def _known_names(plan: PlanDocument) -> set[str]:
+    """Every entity name legitimately ON this plan. Must include stays and
+    meal picks, not just activities -- otherwise prose that (correctly)
+    mentions the plan's own hotel or restaurant gets falsely stripped as a
+    hallucination."""
     names = {c.lower() for c in plan.at_a_glance.city_sequence}
     for day in plan.days:
         for activity in day.activities:
             names.add(activity.name.lower())
+        for meal in day.meals:
+            names.add(meal.restaurant_name.lower())
+    for stay in plan.stays:
+        for name in (stay.primary_stay, stay.runner_up, stay.cheaper_alternative, stay.splurge_alternative):
+            if name:
+                names.add(name.lower())
     return names
 
 

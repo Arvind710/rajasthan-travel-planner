@@ -1,0 +1,13 @@
+{
+  "completion_tokens": 67,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 64,
+  "response": {
+    "legs": [
+      {
+        "leg": "Jaisalmer -> Udaipur",
+        "tradeoff_prose": "palace on wheels is the pick for Jaisalmer -> Udaipur, roughly 6.5h on the road: At a luxury budget, the heritage train replaces both hotel and transport for a night.."
+      }
+    ]
+  }
+}

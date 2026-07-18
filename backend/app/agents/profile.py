@@ -76,17 +76,22 @@ def compute_taste_vector(profile: TravellerProfile) -> dict[str, float]:
     }
 
 
+def _dial(value: int | None) -> float:
+    """0-10 scale, default 5.0 (neutral -- matches the unknown-slot default,
+    so an unanswered dial doesn't skew scoring). Clamped: the LLM extraction
+    step fills these slots and nothing else bounds them, so an out-of-range
+    value (999, -5) would otherwise multiply straight into taste scoring."""
+    if value is None:
+        return 5.0
+    return min(max(float(value), 0.0), 10.0)
+
+
 def compute_dials(profile: TravellerProfile) -> Dials:
-    """app/dal/scoring.Dials expects 0-10 scale, default 5.0 (neutral) --
-    matches the unknown-slot default exactly, so an unanswered dial doesn't
-    skew scoring in either direction."""
     taste = profile.taste
     return Dials(
-        iconic_offbeat=float(taste.iconic_offbeat_dial.value) if taste.iconic_offbeat_dial.value is not None else 5.0,
-        luxury_authenticity=float(taste.luxury_authenticity_dial.value)
-        if taste.luxury_authenticity_dial.value is not None
-        else 5.0,
-        crowd_tolerance=float(taste.crowd_tolerance.value) if taste.crowd_tolerance.value is not None else 5.0,
+        iconic_offbeat=_dial(taste.iconic_offbeat_dial.value),
+        luxury_authenticity=_dial(taste.luxury_authenticity_dial.value),
+        crowd_tolerance=_dial(taste.crowd_tolerance.value),
     )
 
 
@@ -100,7 +105,12 @@ def compute_hard_constraints(profile: TravellerProfile) -> dict[str, Any]:
     mobility_text = (party.mobility.value or "").lower()
     accessibility_required = any(
         k in mobility_text
-        for k in ("wheelchair", "stairs", "limited mobility", "limited stamina", "cannot climb", "no stairs", "can't climb")
+        for k in (
+            "wheelchair", "stairs", "limited mobility", "limited stamina", "cannot climb", "no stairs",
+            "can't climb", "cant climb", "walker", "walking frame", "mobility scooter", "crutch",
+            "can't walk", "cant walk", "cannot walk", "bad knee", "knee trouble", "knee problem",
+            "hip replacement", "post-surgery", "post surgery",
+        )
     )
     return {
         "travel_dates": profile.fundamentals.travel_dates.value,
@@ -110,7 +120,13 @@ def compute_hard_constraints(profile: TravellerProfile) -> dict[str, Any]:
         "mobility": party.mobility.value,
         "accessibility_required": accessibility_required,
         "dietary": [d.value for d in (party.dietary.value or [])],
-        "max_drive_hours_per_day": profile.transport.max_drive_hours_per_day.value or 6,
+        # `is not None`, not `or`: an explicit 0 ("no driving at all") is a
+        # legitimate, *stricter* cap and must never be silently relaxed to 6.
+        "max_drive_hours_per_day": (
+            profile.transport.max_drive_hours_per_day.value
+            if profile.transport.max_drive_hours_per_day.value is not None
+            else 6
+        ),
         "solo_female_mode": bool(party.solo_female_mode.value),
     }
 

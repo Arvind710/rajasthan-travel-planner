@@ -1,0 +1,13 @@
+{
+  "completion_tokens": 60,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 42,
+  "response": {
+    "legs": [
+      {
+        "leg": "Jaipur -> Jodhpur",
+        "tradeoff_prose": "car with driver is the pick for Jaipur -> Jodhpur, roughly 5.0h on the road: the deterministic mode matrix favours it for this leg."
+      }
+    ]
+  }
+}

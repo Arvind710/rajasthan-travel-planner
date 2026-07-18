@@ -1,0 +1,34 @@
+{
+  "completion_tokens": 246,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 259,
+  "response": {
+    "restaurants": [
+      {
+        "curation_note": "Jaisal Thali House (Rajasthani Vegetarian, budget band) -- Desert thali specialist..",
+        "dish_descriptions": {},
+        "restaurant_id": "rest-jaisalmer-veg"
+      },
+      {
+        "curation_note": "Desert Grill (Non-veg BBQ, mid_range band) -- Rooftop grill overlooking the fort..",
+        "dish_descriptions": {},
+        "restaurant_id": "rest-jaisalmer-nonveg"
+      },
+      {
+        "curation_note": "Ambrai Restaurant (Multi-cuisine, premium band) -- Lakeside dining with a classic palace view..",
+        "dish_descriptions": {},
+        "restaurant_id": "rest-udaipur-legend"
+      },
+      {
+        "curation_note": "Millets of Mewar (Healthy/Vegan, mid_range band) -- Health-focused vegan cafe..",
+        "dish_descriptions": {},
+        "restaurant_id": "rest-udaipur-vegan"
+      },
+      {
+        "curation_note": "Ghat Chaat Stall (Street Food, budget band) -- Street stall by the ghats..",
+        "dish_descriptions": {},
+        "restaurant_id": "rest-udaipur-streetstall"
+      }
+    ]
+  }
+}
