@@ -12,6 +12,7 @@ from pydantic import BaseModel
 from app.auth import get_current_user_id, get_or_mint_guest_id
 from app.models.traveller import TravellerProfile
 from app.orchestrator import engine, get_default_bus
+from app.orchestrator.blackboard import TERMINAL_STATES
 from app.orchestrator.persistence import load_checkpoint
 from app.rate_limit import limiter, trip_id_key
 
@@ -151,6 +152,24 @@ async def stream_trip(trip_id: str, request: Request) -> StreamingResponse:
         bb = await load_checkpoint(session_factory, trip_id)
     if bb is None:
         raise HTTPException(status_code=404, detail="trip not found")
+
+    # Nothing else in this app ever calls engine.resume() -- a trip that
+    # paused mid-run (STATE_TIMEOUT, PROVIDER_DOWN, BUDGET_EXHAUSTED; see
+    # engine.py's _handle_timeout/_handle_provider_error/_handle_budget_exhausted,
+    # all of which return StateResult(wait=True)) would otherwise sit stuck
+    # forever with no recovery path, contradicting the "resumes on its own"
+    # promise in the NoticeEvent/AdvisoryBanner copy the client shows for
+    # exactly this case. A real client always opens (or reconnects) this
+    # stream when it wants to see progress, so trigger the resume here.
+    # `pending_questions is not None` excludes CLARIFY, which is correctly
+    # idle waiting on a real user answer, not stuck -- re-running its
+    # handler without a new message would reprocess the last answer.
+    if (
+        bb.state not in TERMINAL_STATES
+        and bb.pending_questions is None
+        and engine.get_running_task(trip_id) is None
+    ):
+        _fire_and_forget(engine.resume(trip_id, session_factory=session_factory), trip_id=trip_id)
 
     last_event_id_header = request.headers.get("last-event-id")
     try:
