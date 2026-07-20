@@ -15,8 +15,11 @@
 FROM python:3.12-slim AS base
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf2.0-0 libffi-dev \
+    libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf-2.0-0 libffi-dev \
     # WeasyPrint (PDF export, app/export/pdf.py) needs these at runtime.
+    # NOTE: libgdk-pixbuf-2.0-0 (hyphenated), not the older libgdk-pixbuf2.0-0
+    # -- Debian renamed the binary package as of trixie; the old name has no
+    # installation candidate on python:3.12-slim now that it tracks trixie.
     shared-mime-info fonts-liberation \
     && rm -rf /var/lib/apt/lists/*
 
