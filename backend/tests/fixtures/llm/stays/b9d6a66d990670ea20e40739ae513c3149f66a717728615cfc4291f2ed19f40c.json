@@ -1,0 +1,15 @@
+{
+  "completion_tokens": 113,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 133,
+  "response": {
+    "cities": [
+      {
+        "city": "Jaipur",
+        "neighbourhood_note": "Heritage Palace Jaipur sits in Jaipur's well-connected core -- easy reach of the day's activities.",
+        "room_type_advice": "Ask for a quiet room away from the street/lobby side at check-in.",
+        "why_this_beat_runner_up": "Heritage Palace Jaipur edges out Haveli Boutique Jaipur by 0.00 on taste fit -- palace in the splurge band matches what you're after here better than the runner-up."
+      }
+    ]
+  }
+}

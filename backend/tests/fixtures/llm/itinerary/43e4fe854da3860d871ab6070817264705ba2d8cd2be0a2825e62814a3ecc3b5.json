@@ -1,0 +1,35 @@
+{
+  "completion_tokens": 360,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 500,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "Jantar Mantar": "Jantar Mantar is one of today's main stops.",
+          "Sisodia Rani Garden": "Sisodia Rani Garden is fits naturally into today's flow."
+        },
+        "day_number": 4,
+        "rationale": "Day 4 in Jaipur is built around Jantar Mantar, Sisodia Rani Garden. Jantar Mantar at 08:00 is one of today's main stops. Sisodia Rani Garden at 14:00 is fits naturally into today's flow.",
+        "theme": "Jantar Mantar and Sisodia Rani Garden"
+      },
+      {
+        "activity_rationales": {
+          "Anokhi Museum of Hand Printing": "Anokhi Museum of Hand Printing is fits naturally into today's flow.",
+          "Birla Mandir": "Birla Mandir is fits naturally into today's flow."
+        },
+        "day_number": 5,
+        "rationale": "Day 5 in Jaipur is built around Anokhi Museum of Hand Printing, Birla Mandir. Anokhi Museum of Hand Printing at 08:00 is fits naturally into today's flow. Birla Mandir at 14:00 is fits naturally into today's flow.",
+        "theme": "Anokhi Museum of Hand Printing and Birla Mandir"
+      },
+      {
+        "activity_rationales": {
+          "Galtaji Temple": "Galtaji Temple is fits naturally into today's flow."
+        },
+        "day_number": 6,
+        "rationale": "Day 6 in Jaipur is built around Galtaji Temple. Galtaji Temple at 08:00 is fits naturally into today's flow.",
+        "theme": "Galtaji Temple"
+      }
+    ]
+  }
+}

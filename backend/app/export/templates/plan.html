@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ plan.at_a_glance.trip_theme or "Your Rajasthan Trip" }}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 2.2cm 1.8cm 2.6cm 1.8cm;
+    @bottom-center {
+      content: "Page " counter(page) " of " counter(pages);
+      font-size: 8px;
+      color: #8a6a4a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Georgia", "Times New Roman", serif;
+    color: #2a231c;
+    font-size: 10.5px;
+    line-height: 1.45;
+  }
+  h1, h2, h3 { font-family: "Georgia", serif; color: #7a2e2e; margin: 0 0 .3em 0; }
+  h1 { font-size: 26px; }
+  h2 { font-size: 16px; border-bottom: 1px solid #c9a86a; padding-bottom: .2em; margin-top: 0; }
+  h3 { font-size: 12.5px; color: #4b3a2a; }
+  .cover { text-align: center; padding-top: 3.5cm; }
+  .cover .route { font-size: 13px; color: #4b3a2a; margin-top: .6em; }
+  .cover .theme-line { font-size: 14px; font-style: italic; margin-top: 1.2em; }
+  .cover .qr { margin-top: 2.5cm; }
+  .cover .qr img { width: 110px; height: 110px; }
+  .cover .qr .url { font-size: 9px; color: #6b5a45; word-break: break-all; margin-top: .3em; }
+  .day-page { page-break-before: always; }
+  .day-header { background: #f3e9d6; padding: .4em .8em; border-radius: 4px; margin-bottom: .6em; }
+  .activity, .meal, .stay, .leg { margin-bottom: .5em; padding: .4em .6em; border-left: 3px solid #c9a86a; }
+  .activity .name, .meal .name, .stay .name, .leg .name { font-weight: bold; }
+  .meta { color: #6b5a45; font-size: 9px; }
+  .links { font-size: 8.5px; color: #4b6a8a; }
+  table { width: 100%; border-collapse: collapse; margin: .5em 0; }
+  th, td { border: 1px solid #d8cbb0; padding: .3em .5em; text-align: left; font-size: 9.5px; }
+  th { background: #f3e9d6; }
+  .section { margin-bottom: 1.2em; }
+  .rejected { color: #8a4a3a; font-style: italic; }
+  .flag { color: #9c5c1a; font-weight: bold; }
+  .appendix-block { margin-bottom: .8em; }
+  ul { margin: .3em 0; padding-left: 1.3em; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <h1>{{ plan.at_a_glance.trip_theme or "Your Rajasthan Trip" }}</h1>
+  <div class="route">{{ plan.at_a_glance.city_sequence | join(" &rarr; ") | safe }}</div>
+  {% if plan.at_a_glance.total_budget_estimate %}
+  <div class="route">Estimated budget: {{ plan.at_a_glance.total_budget_estimate }}</div>
+  {% endif %}
+  {% if plan.at_a_glance.best_single_decision %}
+  <div class="theme-line">{{ plan.at_a_glance.best_single_decision }}</div>
+  {% endif %}
+  <div class="qr">
+    <img src="{{ qr_data_uri }}" alt="QR code to shared plan">
+    <div class="url">Scan for the live, always-up-to-date plan:<br>{{ share_url }}</div>
+  </div>
+</section>
+
+<section class="section day-page">
+  <h2>Why This Plan</h2>
+  {% if plan.reasoning.city_sequence_rationale %}
+  <p>{{ plan.reasoning.city_sequence_rationale }}</p>
+  {% endif %}
+  {% if plan.reasoning.rejected_options %}
+  <h3>Options considered and set aside</h3>
+  <ul>
+    {% for opt in plan.reasoning.rejected_options %}
+    <li class="rejected">{{ opt.option_name }} &mdash; {{ opt.reason }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if plan.reasoning.date_timing_rationale %}
+  <p>{{ plan.reasoning.date_timing_rationale }}</p>
+  {% endif %}
+  {% if plan.reasoning.budget_pace_tradeoffs %}
+  <p>{{ plan.reasoning.budget_pace_tradeoffs }}</p>
+  {% endif %}
+</section>
+
+{% for day in days %}
+<section class="day-page">
+  <div class="day-header">
+    <h2>Day {{ day.day_number }}{% if day.city_id %} &mdash; {{ day.city_id }}{% endif %}</h2>
+    {% if day.theme %}<div><em>{{ day.theme }}</em></div>{% endif %}
+  </div>
+
+  {% for activity in day.activities %}
+  <div class="activity">
+    <div class="name">{{ activity.time_block }} &mdash; {{ activity.name }}</div>
+    <div class="meta">
+      {% if activity.duration %}{{ activity.duration }}{% endif %}
+      {% if activity.ticket_price %} &middot; {{ activity.ticket_price }}{% endif %}
+      {% if activity.accessibility_notes %} &middot; {{ activity.accessibility_notes }}{% endif %}
+    </div>
+    {% if activity.rationale %}<div>{{ activity.rationale }}</div>{% endif %}
+    {% if activity.links %}
+    <div class="links">
+      {% for link in activity.links %}{{ link.label }}: {{ link.url }}<br>{% endfor %}
+    </div>
+    {% endif %}
+    {% if activity.verification and activity.verification.status %}
+    <div class="meta">Verification: {{ activity.verification.status }}{% if activity.verification.checked_at %} (checked {{ activity.verification.checked_at }}){% endif %}</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  {% for meal in day.meals %}
+  <div class="meal">
+    <div class="name">{{ meal.meal_slot | title }}: {{ meal.restaurant_name }}</div>
+    <div class="meta">
+      {% if meal.cuisine %}{{ meal.cuisine }}{% endif %}
+      {% if meal.price_band %} &middot; {{ meal.price_band }}{% endif %}
+    </div>
+    {% if meal.signature_dishes %}<div>Try: {{ meal.signature_dishes | join(", ") }}</div>{% endif %}
+    {% if meal.rationale %}<div>{{ meal.rationale }}</div>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endfor %}
+
+{% if truncated_days_count %}
+<section class="section day-page">
+  <h2>Full itinerary continues online</h2>
+  <p>{{ truncated_days_count }} more day(s) are in this plan. For a document this long, the web view keeps everything
+     fast and up to date &mdash; scan the QR code on the cover or visit {{ share_url }} for the full detail.</p>
+</section>
+{% endif %}
+
+<section class="section day-page">
+  <h2>Where to Stay</h2>
+  {% for stay in plan.stays %}
+  <div class="stay">
+    <div class="name">{{ stay.city }}: {{ stay.primary_stay }}</div>
+    <div class="meta">
+      {% if stay.nightly_rate %}{{ stay.nightly_rate }}{% endif %}
+      {% if stay.room_type_advice %} &middot; {{ stay.room_type_advice }}{% endif %}
+    </div>
+    {% if stay.neighbourhood_note %}<div>{{ stay.neighbourhood_note }}</div>{% endif %}
+    {% if stay.cheaper_alternative %}<div class="meta">Cheaper alternative: {{ stay.cheaper_alternative }}</div>{% endif %}
+    {% if stay.splurge_alternative %}<div class="meta">Splurge alternative: {{ stay.splurge_alternative }}</div>{% endif %}
+    {% if stay.check_in_logistics %}<div class="meta">{{ stay.check_in_logistics }}</div>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+
+<section class="section day-page">
+  <h2>Getting Around &amp; Booking Checklist</h2>
+  {% for leg in plan.logistics.legs %}
+  <div class="leg">
+    <div class="name">{{ leg.mode }}{% if leg.operator %} &mdash; {{ leg.operator }}{% endif %}</div>
+    <div class="meta">{% if leg.duration %}{{ leg.duration }}{% endif %}{% if leg.cost %} &middot; {{ leg.cost }}{% endif %}</div>
+    {% if leg.booking_window_warning %}<div class="flag">{{ leg.booking_window_warning }}</div>{% endif %}
+  </div>
+  {% endfor %}
+
+  {% if plan.logistics.booking_checklist %}
+  <h3>Booking checklist</h3>
+  <table>
+    <tr><th>Task</th><th>Deadline</th></tr>
+    {% for item in plan.logistics.booking_checklist %}
+    <tr><td>{{ item.task }}</td><td>{{ item.deadline or "&mdash;" | safe }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</section>
+
+<section class="section day-page">
+  <h2>Budget</h2>
+  <table>
+    <tr><th>Category</th><th>Amount</th><th>Notes</th></tr>
+    {% for cat in plan.ledger.categories %}
+    <tr><td>{{ cat.category }}</td><td>{{ "%.0f"|format(cat.amount) }}</td><td>{{ cat.notes or "" }}</td></tr>
+    {% endfor %}
+    <tr><th>Total</th><th>{{ "%.0f"|format(plan.ledger.total_estimated) }}</th><th></th></tr>
+  </table>
+  {% if plan.ledger.cash_vs_card_guidance %}<p>{{ plan.ledger.cash_vs_card_guidance }}</p>{% endif %}
+  {% if plan.ledger.levers_to_cut_or_upgrade %}
+  <h3>Ways to adjust</h3>
+  <ul>{% for lever in plan.ledger.levers_to_cut_or_upgrade %}<li>{{ lever }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+
+<section class="section day-page">
+  <h2>Practical Companion</h2>
+  {% if plan.practical.weather_outlook %}<div class="appendix-block"><h3>Weather</h3><p>{{ plan.practical.weather_outlook }}</p></div>{% endif %}
+  {% if plan.practical.packing_list %}
+  <div class="appendix-block"><h3>Packing list</h3><ul>{% for item in plan.practical.packing_list %}<li>{{ item }}</li>{% endfor %}</ul></div>
+  {% endif %}
+  {% if plan.practical.sim_atms_tipping %}<div class="appendix-block"><h3>SIM, ATMs &amp; tipping</h3><p>{{ plan.practical.sim_atms_tipping }}</p></div>{% endif %}
+  {% if plan.practical.cultural_etiquette %}<div class="appendix-block"><h3>Cultural etiquette</h3><p>{{ plan.practical.cultural_etiquette }}</p></div>{% endif %}
+  {% if plan.practical.scam_warnings %}
+  <div class="appendix-block"><h3>Scam awareness</h3><ul>{% for w in plan.practical.scam_warnings %}<li>{{ w }}</li>{% endfor %}</ul></div>
+  {% endif %}
+  {% if plan.practical.safety_notes %}<div class="appendix-block"><h3>Safety</h3><p>{{ plan.practical.safety_notes }}</p></div>{% endif %}
+  {% if plan.practical.emergency_contacts %}
+  <div class="appendix-block"><h3>Emergency contacts</h3><ul>{% for c in plan.practical.emergency_contacts %}<li>{{ c }}</li>{% endfor %}</ul></div>
+  {% endif %}
+  {% if plan.practical.visa_steps %}<div class="appendix-block"><h3>Visa</h3><p>{{ plan.practical.visa_steps }}</p></div>{% endif %}
+  {% if plan.practical.key_phrases %}
+  <div class="appendix-block"><h3>Key phrases</h3><ul>{% for p in plan.practical.key_phrases %}<li>{{ p }}</li>{% endfor %}</ul></div>
+  {% endif %}
+
+  {% if plan.contingencies.rain_day_alternates or plan.contingencies.delay_fallbacks or plan.contingencies.sick_day_slack %}
+  <div class="appendix-block">
+    <h3>If things go sideways</h3>
+    {% if plan.contingencies.rain_day_alternates %}<p>Rain-day alternates: {{ plan.contingencies.rain_day_alternates | join("; ") }}</p>{% endif %}
+    {% if plan.contingencies.delay_fallbacks %}<p>Delay fallbacks: {{ plan.contingencies.delay_fallbacks | join("; ") }}</p>{% endif %}
+    {% if plan.contingencies.sick_day_slack %}<p>{{ plan.contingencies.sick_day_slack }}</p>{% endif %}
+  </div>
+  {% endif %}
+</section>
+
+</body>
+</html>

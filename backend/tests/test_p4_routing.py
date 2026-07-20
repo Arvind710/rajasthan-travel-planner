@@ -127,7 +127,9 @@ async def test_p4_sparse_city_coverage_pruning(golden_kb):
     road_hours = await road_matrix_for(golden_kb, [c.id for c in candidates])
 
     pushkar = next(c for c in candidates if c.name == "Pushkar")
-    assert pushkar.schedulable_units == 2  # golden KB fixture: 2 Pushkar attractions
+    # golden KB fixture: 2 Pushkar attractions + 1 offbeat attraction (Phase 9
+    # EV-P9-02: Merta Road Stepwell) + 1 offbeat experience (village walk).
+    assert pushkar.schedulable_units == 4
 
     audits = routing.enumerate_circuits(
         candidates, road_hours,
@@ -135,8 +137,8 @@ async def test_p4_sparse_city_coverage_pruning(golden_kb):
     )
     for a in audits:
         if "Pushkar" in a.nights_per_city:
-            # 2 units / 2-per-night floor => at most 1 night ever survives pruning.
-            assert a.nights_per_city["Pushkar"] <= 1
+            # 4 units / 2-per-night floor => at most 2 nights ever survive pruning.
+            assert a.nights_per_city["Pushkar"] <= 2
 
 
 @pytest.mark.phase4

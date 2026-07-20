@@ -38,7 +38,19 @@ async def save_checkpoint(
             if bb.draft_plan is not None:
                 row.document = bb.draft_plan.model_dump(mode="json")
                 row.version = max(row.version, 1)
+                # Phase 8 §4.1: the PDF cache is keyed to this row's
+                # document -- any rewrite invalidates it rather than risk
+                # serving a stale render for updated content.
+                row.pdf_cache = None
+                row.pdf_cached_at = None
         await session.commit()
+
+    # Phase 8 §4.5: keep the at-rest-encrypted profile store current on
+    # every checkpoint, not just at PROFILE_FREEZE -- a trip abandoned
+    # mid-CLARIFY still has a profile worth protecting/deleting.
+    from app.orchestrator.profile_store import sync_profile_record
+
+    await sync_profile_record(session_factory, bb)
 
 
 async def load_checkpoint(session_factory: SessionFactory, trip_id: str) -> Blackboard | None:

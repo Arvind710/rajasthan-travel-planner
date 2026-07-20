@@ -9,7 +9,8 @@ export type TelemetryEvent =
   | { name: "plan_patch_buffered"; opCount: number }
   | { name: "plan_patch_refetch_triggered"; pendingCount: number }
   | { name: "sse_reconnect_banner_shown" }
-  | { name: "sse_reconnect_banner_hidden" };
+  | { name: "sse_reconnect_banner_hidden" }
+  | { name: "order_buffer_gap_flushed"; bufferedCount: number };
 
 type Listener = (event: TelemetryEvent) => void;
 

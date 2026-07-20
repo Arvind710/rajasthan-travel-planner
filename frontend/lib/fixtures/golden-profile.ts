@@ -30,7 +30,11 @@ export const GOLDEN_PROFILE: TravellerProfile = {
     payment_prefs: { value: "Mostly cards, some cash", status: "inferred", confidence: 0.5 },
   },
   taste: {
-    interest_weights: { value: { forts: 0.8, food: 0.7, crafts: 0.5, nature: 0.2 }, status: "inferred", confidence: 0.6 },
+    interest_weights: {
+      value: { forts_palaces: 0.8, food: 0.7, crafts_textiles: 0.5, architecture_stepwells: 0.2 },
+      status: "inferred",
+      confidence: 0.6,
+    },
     iconic_offbeat_dial: { value: 4, status: "explicit", confidence: null },
     pace: { value: "balanced", status: "explicit", confidence: null },
     crowd_tolerance: { value: 3, status: "inferred", confidence: 0.5 },

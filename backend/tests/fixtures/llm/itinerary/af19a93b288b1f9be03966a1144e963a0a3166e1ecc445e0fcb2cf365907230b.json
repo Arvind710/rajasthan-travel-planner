@@ -1,0 +1,34 @@
+{
+  "completion_tokens": 383,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 474,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {},
+        "day_number": 7,
+        "rationale": "Day 7 in Jaipur is built around free time to explore at your own pace.",
+        "theme": "An open day"
+      },
+      {
+        "activity_rationales": {
+          "Clock Tower Market": "Clock Tower Market is fits naturally into today's flow.",
+          "Mehrangarh Fort": "Mehrangarh Fort is timed for sunrise light; one of today's main stops.",
+          "Umaid Bhawan Palace Museum": "Umaid Bhawan Palace Museum is fits naturally into today's flow."
+        },
+        "day_number": 8,
+        "rationale": "Day 8 in Jodhpur is built around Mehrangarh Fort, Clock Tower Market, Umaid Bhawan Palace Museum. Mehrangarh Fort at 07:25 is timed for sunrise light; one of today's main stops. Clock Tower Market at 14:00 is fits naturally into today's flow. Umaid Bhawan Palace Museum at 17:30 is fits naturally into today's flow.",
+        "theme": "Mehrangarh Fort and Umaid Bhawan Palace Museum"
+      },
+      {
+        "activity_rationales": {
+          "Jaswant Thada": "Jaswant Thada is fits naturally into today's flow.",
+          "Rao Jodha Desert Rock Park": "Rao Jodha Desert Rock Park is timed for sunrise light."
+        },
+        "day_number": 9,
+        "rationale": "Day 9 in Jodhpur is built around Rao Jodha Desert Rock Park, Jaswant Thada. Rao Jodha Desert Rock Park at 07:26 is timed for sunrise light. Jaswant Thada at 14:00 is fits naturally into today's flow.",
+        "theme": "Rao Jodha Desert Rock Park and Jaswant Thada"
+      }
+    ]
+  }
+}

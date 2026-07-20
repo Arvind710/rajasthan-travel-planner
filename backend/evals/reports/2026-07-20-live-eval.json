@@ -1,0 +1,107 @@
+{
+  "suite": "live-eval",
+  "run_at": "2026-07-20T09:52:11.550231+00:00",
+  "personas": {
+    "live-eval-couple-20260720095004": {
+      "final_state": "DONE",
+      "spend": {
+        "groq_tokens": 8787,
+        "openai_cost_usd": 0.0,
+        "calls": 6
+      },
+      "deterministic_rubric": {
+        "state": "DONE",
+        "days": 0,
+        "dimensions": {
+          "constraint_satisfaction": {
+            "score": 1.0,
+            "detail": {
+              "drive_cap": true,
+              "dietary": true,
+              "accessibility": true
+            }
+          },
+          "closed_day_violations": {
+            "score": 1.0,
+            "detail": {
+              "violations": []
+            }
+          },
+          "link_verification_coverage": {
+            "score": 1.0,
+            "detail": {
+              "total_links": 0,
+              "classified": 0
+            }
+          },
+          "budget_band_adherence": {
+            "score": 1.0,
+            "detail": {
+              "reason": "no ledger categories (infeasible-budget path)"
+            }
+          },
+          "diversity_rule_compliance": {
+            "score": 1.0,
+            "detail": {
+              "dominants": [],
+              "violation_transitions": []
+            }
+          },
+          "checklist_deadline_correctness": {
+            "score": 1.0,
+            "detail": {
+              "item_count": 0
+            }
+          },
+          "hallucination_gate_cleanliness": {
+            "score": 1.0,
+            "detail": {
+              "incidents": []
+            }
+          }
+        },
+        "overall": 1.0
+      },
+      "hallucination_gate_clean": true,
+      "link_classification_coverage": 1.0,
+      "judged_scores": {
+        "personalisation": 5,
+        "pacing_fatigue_realism": 5,
+        "narrative_arc": 4,
+        "constraint_compliance": 10,
+        "specificity": 4,
+        "budget_philosophy_fit": 8,
+        "taste_dial_consistency": 6
+      },
+      "judge_cost_usd": 0.0001188
+    },
+    "live-eval-solo-backpacker-20260720095004": {
+      "final_state": "INTAKE",
+      "spend": {
+        "groq_tokens": 0,
+        "openai_cost_usd": 0.0,
+        "calls": 4
+      },
+      "error": null
+    }
+  },
+  "judged_scores": {
+    "live-eval-couple-20260720095004": {
+      "personalisation": 5,
+      "pacing_fatigue_realism": 5,
+      "narrative_arc": 4,
+      "constraint_compliance": 10,
+      "specificity": 4,
+      "budget_philosophy_fit": 8,
+      "taste_dial_consistency": 6
+    }
+  },
+  "cumulative_groq_tokens": 8787,
+  "cumulative_openai_cost_usd": 0.00012,
+  "groq_ceiling": 60000,
+  "openai_ceiling_usd": 0.02,
+  "within_budget": true,
+  "all_hallucination_gate_clean": true,
+  "all_links_100pct_classified": true,
+  "regression_warnings": []
+}

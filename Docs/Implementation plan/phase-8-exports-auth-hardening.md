@@ -43,22 +43,22 @@ Panels (server-rendered tables/simple charts are fine — this is internal): per
 Exports, share flow, auth, admin page, hardening set, nightly jobs live, `Docs/privacy.md`, PROGRESS.md entry.
 
 ## 6 · Acceptance criteria
-- [ ] PDF for a golden trip: opens valid, every §8 section present, links resolve, second request served from cache (log proof); generation < 10 s.
-- [ ] .ics imports cleanly into Google Calendar (validate with an ics linter in tests); events carry correct IST times + alarms on ≥1 deadline.
-- [ ] Share flow e2e: create token → incognito fetch renders read-only plan → revoke → 404/410; no PII in shared payload (assert fields).
-- [ ] Guest → login adoption test: plan as guest, log in, trip appears in My Trips with ownership transferred.
-- [ ] `/admin` renders all listed panels from real local data; basic-auth gated; loads < 2 s.
-- [ ] Rate-limit test: 6th trip creation in an hour → 429 + friendly UI message; SSE unaffected for existing trips.
-- [ ] Encryption test: DB dump of `traveller_profiles` shows ciphertext for the documented field list; app round-trips correctly; key rotation procedure documented.
-- [ ] Delete-my-data: full cascade verified by row-count assertions; repeat call idempotent.
-- [ ] Nightly link job (run manually): a seeded dead link gets flagged and the saved plan shows the flag on next load.
-- [ ] `pip-audit`/`pnpm audit` clean or documented exceptions; CI green including new tests.
+- [x] PDF for a golden trip: opens valid, every §8 section present, links resolve, second request served from cache (log proof); generation < 10 s. *(EV-P8-03, `tests/test_p8_hardening.py`; also verified at 200 activities/20 days <10s.)*
+- [x] .ics imports cleanly into Google Calendar (validate with an ics linter in tests); events carry correct IST times + alarms on ≥1 deadline. *(EV-P8-04; `icalendar` round-trip parse doubles as the linter, UTC+0/UTC-5 client mapping asserted.)*
+- [x] Share flow e2e: create token → incognito fetch renders read-only plan → revoke → 404/410; no PII in shared payload (assert fields). *(EV-P8-02.)*
+- [x] Guest → login adoption test: plan as guest, log in, trip appears in My Trips with ownership transferred. *(EV-P8-01, incl. a real concurrent-adoption race.)*
+- [x] `/admin` renders all listed panels from real local data; basic-auth gated; loads < 2 s. *(manual smoke + `test_ev_p8_admin_page_loads_under_2s`.)*
+- [x] Rate-limit test: 6th trip creation in an hour → 429 + friendly UI message; SSE unaffected for existing trips. *(EV-P8-05 + `test_ev_p8_05_sse_stream_unaffected_by_trip_creation_rate_limit`.)*
+- [x] Encryption test: DB dump of `traveller_profiles` shows ciphertext for the documented field list; app round-trips correctly; key rotation procedure documented. *(EV-P8-07/08; `scripts/rotate_pii_key.py`.)*
+- [x] Delete-my-data: full cascade verified by row-count assertions; repeat call idempotent. *(EV-P8-06, 7-table cascade incl. cancelling an in-flight generation first.)*
+- [x] Nightly link job (run manually): a seeded dead link gets flagged and the saved plan shows the flag on next load. *(EV-P8-09; `scripts/run_nightly_jobs.py` for the manual trigger.)*
+- [x] `pip-audit`/`pnpm audit` clean or documented exceptions; CI green including new tests. *(2 pinned-dep exceptions each side, documented in PROGRESS.md's Phase 8 entry.)*
 
 ## 7 · Guardrails & anti-goals
 Auth never gates planning — any flow that forces login before a plan is a bug. No email/notification infra this phase (in-app flags only). Admin page is internal-quality, not consumer design — don't spend design budget there. Don't build price-watch/WhatsApp features (explicit product Phase-2 non-goals for us). Encryption keys via env only; no key material in repo.
 
 ## 8 · Phase evaluation
-Run `Docs/evals.md` §P8 (EV-P8-01…11) once this phase is implemented. Not yet built as of 2026-07-16.
+Run `Docs/evals.md` §P8 (EV-P8-01…11) once this phase is implemented. **Done (2026-07-19)** — `backend/tests/test_p8_hardening.py`, 27 passing tests, all `@pytest.mark.ec(...)`-tagged; see PROGRESS.md's Phase 8 entry for the full verify-command list and known debt (a pre-existing, unrelated `coverage_check.py` gap from Phase 6/7).
 
 ## 9 · On completion
-PROGRESS.md entry, commits, repo green.
+PROGRESS.md entry ✅, repo green (backend 305 tests, frontend 62 unit + 33 e2e) ✅. Commits: not made by this session — left for the user/operator to review and commit.

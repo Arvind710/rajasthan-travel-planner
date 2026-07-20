@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin &mdash; Rajasthan Travel Planner</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Arial, sans-serif; font-size: 13px; margin: 1.5em; color: #1a1a1a; }
+  h1 { font-size: 20px; }
+  h2 { font-size: 15px; margin-top: 2em; border-bottom: 1px solid #ccc; padding-bottom: .2em; }
+  table { border-collapse: collapse; width: 100%; margin-top: .5em; }
+  th, td { border: 1px solid #ddd; padding: 4px 8px; text-align: left; font-size: 12px; }
+  th { background: #f0f0f0; }
+  .empty { color: #888; font-style: italic; }
+  .warn { color: #b00; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>Admin</h1>
+
+<h2>Cost &amp; token breakdown by agent (most recent)</h2>
+{% if cost_by_agent %}
+<table>
+  <tr><th>Trip</th><th>Agent</th><th>Calls</th><th>Tokens</th><th>Cost (USD)</th><th>Last call</th></tr>
+  {% for r in cost_by_agent %}
+  <tr><td>{{ r.trip_id }}</td><td>{{ r.agent_name }}</td><td>{{ r.calls }}</td><td>{{ r.tokens }}</td><td>{{ "%.4f"|format(r.cost) }}</td><td>{{ r.last_call }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="empty">No LLM calls recorded yet.</p>{% endif %}
+
+<h2>Per-agent latency (p50 / p95, ms)</h2>
+{% if latency %}
+<table>
+  <tr><th>Agent</th><th>Calls</th><th>p50</th><th>p95</th></tr>
+  {% for r in latency %}
+  <tr><td>{{ r.agent_name }}</td><td>{{ r.calls }}</td><td>{{ "%.0f"|format(r.p50_ms) if r.p50_ms is not none else "-" }}</td><td>{{ "%.0f"|format(r.p95_ms) if r.p95_ms is not none else "-" }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="empty">No latency data yet.</p>{% endif %}
+
+<h2>Plans per day (DONE vs FAILED)</h2>
+{% if plans_per_day %}
+<table>
+  <tr><th>Day</th><th>Trips</th><th>Done</th><th>Failed</th></tr>
+  {% for r in plans_per_day %}
+  <tr><td>{{ r.day }}</td><td>{{ r.trips }}</td><td>{{ r.done }}</td><td>{{ r.failed }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="empty">No trips yet.</p>{% endif %}
+
+<h2>Verification failure rate by domain</h2>
+{% if verification %}
+<table>
+  <tr><th>Domain</th><th>Checked</th><th>Failures</th><th>Failure rate</th></tr>
+  {% for r in verification %}
+  <tr><td>{{ r.domain }}</td><td>{{ r.checked }}</td><td>{{ r.failures }}</td><td class="{{ 'warn' if r.failure_rate > 0.2 else '' }}">{{ "%.1f%%"|format(r.failure_rate * 100) }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="empty">No verification results yet.</p>{% endif %}
+
+<h2>KB freshness by source</h2>
+{% if kb_freshness %}
+<table>
+  <tr><th>Source</th><th>Last run</th><th>Added</th><th>Updated</th><th>Failures</th></tr>
+  {% for r in kb_freshness %}
+  <tr><td>{{ r.source }}</td><td>{{ r.timestamp }}</td><td>{{ r.records_added }}</td><td>{{ r.records_updated }}</td><td class="{{ 'warn' if r.failures > 0 else '' }}">{{ r.failures }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="empty">No ingestion runs logged yet.</p>{% endif %}
+
+<h2>Groq / OpenAI budget consumption vs caps</h2>
+{% if budget %}
+<table>
+  <tr><th>Provider</th><th>Date</th><th>Requests</th><th>Requests cap</th><th>Tokens</th><th>Tokens cap</th></tr>
+  {% for r in budget %}
+  <tr><td>{{ r.provider }}</td><td>{{ r.date }}</td><td>{{ r.requests_used }}</td><td>{{ r.requests_cap or "-" }}</td><td>{{ r.tokens_used }}</td><td>{{ r.tokens_cap or "-" }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="empty">No budget usage recorded yet.</p>{% endif %}
+
+<h2>Plan-quality feedback (thumbs per section)</h2>
+{% if feedback %}
+<table>
+  <tr><th>Section</th><th>Rating</th><th>Count</th></tr>
+  {% for r in feedback %}
+  <tr><td>{{ r.section }}</td><td>{{ r.rating }}</td><td>{{ r.count }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="empty">No feedback submitted yet.</p>{% endif %}
+
+<h2>&sect;12 success metrics</h2>
+{% set m = product_metrics %}
+<table>
+  <tr><th>Metric</th><th>Value</th></tr>
+  <tr><td>Plans generated</td><td>{{ m.plan_generated_count }}</td></tr>
+  <tr><td>Acceptance rate (saved/exported, &le;{{ 2 }} revisions)</td><td>{{ "%.1f%%"|format(m.acceptance_rate * 100) if m.acceptance_rate is not none else "-" }}</td></tr>
+  <tr><td>Edit depth (median revisions/plan)</td><td>{{ m.edit_depth_median if m.edit_depth_median is not none else "-" }}</td></tr>
+  <tr><td>Clarification efficiency (answered/shown)</td><td>{{ "%.1f%%"|format(m.clarify_efficiency * 100) if m.clarify_efficiency is not none else "-" }} ({{ m.clarify_questions_answered }}/{{ m.clarify_questions_shown }})</td></tr>
+  <tr><td>Clarification abandonment rate</td><td class="{{ 'warn' if m.clarify_abandonment_rate and m.clarify_abandonment_rate > 0.3 else '' }}">{{ "%.1f%%"|format(m.clarify_abandonment_rate * 100) if m.clarify_abandonment_rate is not none else "-" }}</td></tr>
+  <tr><td>Booking-link CTR (clicks/plan)</td><td>{{ "%.2f"|format(m.booking_ctr_per_plan) if m.booking_ctr_per_plan is not none else "-" }}</td></tr>
+  <tr><td>Defect reports (thumbs-down)</td><td>{{ m.defect_reports }}</td></tr>
+  <tr><td>Factual-defect rate (per 100 plans)</td><td class="{{ 'warn' if m.defect_rate_per_100_plans and m.defect_rate_per_100_plans > 5 else '' }}">{{ "%.2f"|format(m.defect_rate_per_100_plans) if m.defect_rate_per_100_plans is not none else "-" }}</td></tr>
+  <tr><td>"Felt personal" score (avg, n={{ m.felt_personal_responses }})</td><td>{{ "%.2f"|format(m.felt_personal_score) if m.felt_personal_score is not none else "-" }}</td></tr>
+  <tr><td>Return rate (2nd+ trip / distinct owners)</td><td>{{ "%.1f%%"|format(m.return_rate * 100) if m.return_rate is not none else "-" }} ({{ m.return_visits }}/{{ m.distinct_owners }})</td></tr>
+</table>
+
+<h3>Link clicks by type (booking CTR breakdown)</h3>
+{% if m.link_clicks_by_type %}
+<table>
+  <tr><th>Link type</th><th>Clicks</th></tr>
+  {% for r in m.link_clicks_by_type %}
+  <tr><td>{{ r.link_type }}</td><td>{{ r.n }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="empty">No link clicks recorded yet.</p>{% endif %}
+
+</body>
+</html>

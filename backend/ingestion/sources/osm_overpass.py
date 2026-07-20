@@ -23,7 +23,21 @@ class OSMOverpassSource:
             "jaisalmer": {"name": "Jaisalmer", "bbox": "26.85,70.80,27.00,71.00"},
             "bundi": {"name": "Bundi", "bbox": "25.40,75.60,25.50,75.70"},
             "ranthambore": {"name": "Ranthambore National Park", "bbox": "25.90,76.35,26.10,76.65"},
-            "mandawa": {"name": "Mandawa", "bbox": "28.00,75.10,28.10,75.20"}
+            "mandawa": {"name": "Mandawa", "bbox": "28.00,75.10,28.10,75.20"},
+            # Phase 9 §4.3: architecture-named destinations with zero KB rows
+            # under any spelling (rtdc's district pages already cover
+            # Bikaner/Chittorgarh/Kumbhalgarh/Ranakpur/Bharatpur/Alwar-
+            # Sariska-Bhangarh/Ajmer/Jawai/Barmer/Sambhar-adjacent Tonk/Kota/
+            # Abhaneri under their district city_ids -- confirmed by query
+            # before adding these, not assumed). Osian/Khichan/Sambhar Lake
+            # genuinely have ~zero tagged nodes in OSM even at a widened
+            # catchment radius (confirmed empty twice, not a bbox mistake) --
+            # documented as known KB debt in PROGRESS.md rather than
+            # papering over it; Mount Abu's own bbox is real and populated.
+            "mount_abu": {"name": "Mount Abu", "bbox": "24.55,72.68,24.62,72.73"},
+            "osian": {"name": "Osian", "bbox": "26.68,72.88,26.80,73.00"},
+            "khichan": {"name": "Khichan", "bbox": "27.15,72.55,27.30,72.70"},
+            "sambhar": {"name": "Sambhar Lake", "bbox": "26.85,75.00,27.00,75.20"},
         }
 
         for city_id, city_info in cities.items():
@@ -45,14 +59,18 @@ class OSMOverpassSource:
                   node["tourism"="hotel"];
                   node["amenity"="restaurant"];
                   node["tourism"="viewpoint"];
+                  node["tourism"="attraction"];
+                  node["tourism"="museum"];
+                  node["historic"];
                 );
                 out body;
                 >;
                 out skel qt;
                 """
 
-                # Using an alternative overpass API endpoint
-                url = "https://overpass.kumi.systems/api/interpreter"
+                # Phase 9: the kumi.systems mirror was consistently returning
+                # 504s when this ran; the primary instance answered fine.
+                url = "https://overpass-api.de/api/interpreter"
                 yield FetchTask(
                     url=url,
                     method="POST",
@@ -125,6 +143,16 @@ class OSMOverpassSource:
                 records.append(NormalizedRecord(
                     table_name="viewpoints",
                     data=common_data
+                ))
+            elif tags.get("tourism") in ("attraction", "museum") or "historic" in tags:
+                # Phase 9 §4.3: small destinations (Mount Abu, Osian, Khichan,
+                # Sambhar) aren't covered by rtdc's district-page scrape, so
+                # they had zero attractions-table content before this --
+                # OSM's tourism=attraction/museum and historic=* tags are the
+                # only free source left for them.
+                records.append(NormalizedRecord(
+                    table_name="attractions",
+                    data={**common_data, "kind": tags.get("historic") or tags.get("tourism"), "description": tags.get("description")}
                 ))
 
         return records

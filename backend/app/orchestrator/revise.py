@@ -29,7 +29,7 @@ from app.llm.client import LLMGateway
 from app.llm.types import ModelTier
 from app.models.plan import BudgetLedger, Day, StayRecommendation
 from app.orchestrator.blackboard import Blackboard
-from app.orchestrator.events import PlanDeltaEvent
+from app.orchestrator.events import DoneEvent, PlanDeltaEvent
 from app.orchestrator.states import EngineContext, _resolve_start_date
 
 # Documented re-entry table (§4.9's own requirement). Narrow intents never
@@ -360,4 +360,17 @@ async def handle_revision(bb: Blackboard, ctx: EngineContext, message: str) -> N
     new_plan.plan_version = bb.draft_plan.plan_version + 1
     diff = compute_json_diff(old_dump, new_plan.model_dump(mode="json"))
     bb.draft_plan = new_plan
+    # The narrow path never re-enters run_until_wait's loop (bb.state stays
+    # DONE, a terminal state), so nothing downstream will checkpoint for us --
+    # without this save the revised plan exists only in memory and in the
+    # published delta's trace row: GET /plan, PDF/ics/share exports and any
+    # later revision would all silently serve the PRE-revision plan, and the
+    # idempotency key recorded by submit_message would never persist either.
+    await ctx.checkpoint(bb)
     await ctx.bus.publish(bb.trip_id, PlanDeltaEvent(json_patch=diff))
+    # A terminal DoneEvent with the bumped version, matching what a wide
+    # revision (or the initial run) publishes via run_until_wait -- the
+    # frontend keys "revision finished" (clearing its 'applying your
+    # change...' state) and the share-view "an update exists" hint off the
+    # plan_version carried by `done` events, never off the delta alone.
+    await ctx.bus.publish(bb.trip_id, DoneEvent(plan_version=new_plan.plan_version))

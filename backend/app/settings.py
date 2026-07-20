@@ -18,6 +18,49 @@ class Settings(BaseSettings):
     # out-of-scope integration for this pass (see PROGRESS.md).
     ENABLE_OTA_SCRAPE: bool = False
 
+    # Phase 8 §4.3: Supabase Auth. JWTs are verified locally against this
+    # legacy HS256 project secret (Supabase's documented self-verification
+    # method) -- no network call to Supabase needed per request.
+    SUPABASE_JWT_SECRET: str | None = None
+
+    # Phase 8 §4.5/EC-I-11: Fernet key for traveller_profiles sensitive-field
+    # encryption. Required (like DATABASE_URL above) -- the app fails to
+    # even construct `Settings()` without it, matching "boot fails fast on
+    # absent key, no plaintext fallback" as literally as this repo's existing
+    # required-settings convention allows. PREVIOUS is only set during a
+    # key-rotation window so rows written with the old key still decrypt
+    # (see scripts/rotate_pii_key.py).
+    PII_ENCRYPTION_KEY: str
+    PII_ENCRYPTION_KEY_PREVIOUS: str | None = None
+
+    # Phase 8 §4.3: name of the signed, httpOnly guest-session cookie.
+    GUEST_COOKIE_NAME: str = "rtp_guest"
+    GUEST_COOKIE_SECRET: str = "dev-insecure-guest-secret-change-in-prod"
+
+    # Phase 8 §4.4: HTTP basic auth for /admin.
+    ADMIN_BASIC_USER: str = "admin"
+    ADMIN_BASIC_PASSWORD: str | None = None
+
+    # Phase 8 §4.5: rate limiting toggle (tests/CI can disable to avoid
+    # flakiness in unrelated suites that hammer the same endpoints).
+    RATE_LIMIT_ENABLED: bool = True
+
+    # Phase 8 §4.5: Sentry (both apps) -- unset means disabled, never a
+    # hard requirement to boot.
+    SENTRY_DSN: str | None = None
+    SENTRY_ENVIRONMENT: str = "development"
+
+    # Phase 8 §4.1/§4.2: base URL the PDF export's QR code and any
+    # auto-minted share link point at (the frontend's read-only /s/<token>
+    # route lives here, not on this API).
+    PUBLIC_APP_BASE_URL: str = "http://localhost:3000"
+
+    # Phase 8 §4.5: starts the real APScheduler (app/jobs/registry.py) as
+    # part of the FastAPI app lifecycle. Off by default -- tests import
+    # `app.main` freely and must never accidentally bind a scheduler to a
+    # per-test event loop (see registry.py's docstring).
+    ENABLE_SCHEDULER: bool = False
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
 settings = Settings()

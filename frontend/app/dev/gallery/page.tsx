@@ -33,8 +33,18 @@ import { ChecklistItem } from "@/components/product/checklist-item";
 import { TasteDialSlider } from "@/components/product/taste-dial-slider";
 import { SectionSkeleton } from "@/components/product/section-skeleton";
 import { RouteMapLazy } from "@/components/product/route-map-lazy";
+import { PromptComposer, PersonaChipRow } from "@/components/product/prompt-composer";
+import { AdvisoryBanner } from "@/components/product/advisory-banner";
+import { AnsweredSummaryRow } from "@/components/product/answered-summary-row";
+import { DayNav } from "@/components/product/day-nav";
+import { PlanHero } from "@/components/product/plan-hero";
+import { WhyThisPlan } from "@/components/product/why-this-plan";
+import { PersonalityCard } from "@/components/product/personality-card";
+import { SchemaField } from "@/components/product/schema-field";
+import { RevisionComposer } from "@/components/product/revision-composer";
 
 import { GOLDEN_TRIP } from "@/lib/fixtures/golden-trip";
+import { GOLDEN_PROFILE } from "@/lib/fixtures/golden-profile";
 import { ADVERSARIAL_STAY, ADVERSARIAL_ACTIVITY } from "@/lib/fixtures/adversarial";
 
 const NAV_SECTIONS = [
@@ -63,6 +73,15 @@ const NAV_SECTIONS = [
   "taste-dial-slider",
   "section-skeleton",
   "route-map",
+  "prompt-composer",
+  "advisory-banner",
+  "answered-summary-row",
+  "day-nav",
+  "plan-hero",
+  "why-this-plan",
+  "personality-card",
+  "schema-field",
+  "revision-composer",
 ];
 
 function GalleryNav() {
@@ -601,6 +620,169 @@ function RouteMapGallery() {
   );
 }
 
+function PromptComposerGallery() {
+  const [value, setValue] = React.useState("");
+  return (
+    <GallerySection id="prompt-composer" title="PromptComposer + PersonaChipRow" description="Phase 7 landing intake — rotating placeholders, persona chips append rather than replace.">
+      <StateBlock label="Default (empty)">
+        <div className="max-w-xl rounded-[var(--radius-hero)] bg-indigo-700 p-6">
+          <PromptComposer value={value} onChange={setValue} onSubmit={() => {}} />
+          <PersonaChipRow className="mt-4" onAppend={(t) => setValue((v) => (v ? `${v} ${t}` : t))} />
+        </div>
+      </StateBlock>
+      <StateBlock label="Mobile (390px)">
+        <MobileFrame>
+          <div className="rounded-[var(--radius-hero)] bg-indigo-700 p-4">
+            <PromptComposer value="" onChange={() => {}} onSubmit={() => {}} />
+          </div>
+        </MobileFrame>
+      </StateBlock>
+    </GallerySection>
+  );
+}
+
+function AdvisoryBannerGallery() {
+  return (
+    <GallerySection id="advisory-banner" title="AdvisoryBanner" description="Seasonal warnings, degradation notices, offline/reconnect — never a modal.">
+      <StateBlock label="Marigold (seasonal warning)">
+        <AdvisoryBanner tone="marigold" icon="warning" title="Heads up on timing">
+          Late-April dates put you right at the start of the pre-monsoon heat.
+        </AdvisoryBanner>
+      </StateBlock>
+      <StateBlock label="Neutral (info / reconnect)">
+        <AdvisoryBanner tone="neutral" icon="reconnect" title="Reconnecting…">
+          Your connection dropped — retrying automatically.
+        </AdvisoryBanner>
+      </StateBlock>
+      <StateBlock label="Neutral (offline)">
+        <AdvisoryBanner tone="neutral" icon="offline" title="You're offline">
+          Your answers are saved and will send automatically once you&apos;re back online.
+        </AdvisoryBanner>
+      </StateBlock>
+      <StateBlock label="Danger">
+        <AdvisoryBanner tone="danger" icon="warning" title="Couldn't load">
+          Try again in a moment.
+        </AdvisoryBanner>
+      </StateBlock>
+    </GallerySection>
+  );
+}
+
+function AnsweredSummaryRowGallery() {
+  return (
+    <GallerySection id="answered-summary-row" title="AnsweredSummaryRow" description="A collapsed clarify question — editable until PROFILE_FREEZE.">
+      <StateBlock label="Standard answer">
+        <AnsweredSummaryRow questionText="Relaxed, balanced, or packed pace?" answerLabel="Balanced" onEdit={() => {}} />
+      </StateBlock>
+      <StateBlock label="Inferred confirmation">
+        <AnsweredSummaryRow
+          questionText="We're assuming non-vegetarian is fine for the group — correct?"
+          answerLabel="Yes, correct"
+          isConfirmation
+          onEdit={() => {}}
+        />
+      </StateBlock>
+      <StateBlock label="Not editable (post-freeze)">
+        <AnsweredSummaryRow questionText="When are you thinking of travelling?" answerLabel="Late Dec, 5 nights" editable={false} />
+      </StateBlock>
+    </GallerySection>
+  );
+}
+
+function DayNavGallery() {
+  const [active, setActive] = React.useState(1);
+  return (
+    <GallerySection id="day-nav" title="DayNav" description="Sticky day-nav — horizontal rail on mobile, side rail on desktop; scroll-spy via useScrollSpyDays.">
+      <StateBlock label="Default">
+        <DayNav dayNumbers={[1, 2, 3]} activeDay={active} onSelect={setActive} className="!static !mx-0 !border-0 !bg-transparent !p-0 !backdrop-blur-none" />
+      </StateBlock>
+    </GallerySection>
+  );
+}
+
+function PlanHeroGallery() {
+  return (
+    <GallerySection id="plan-hero" title="PlanHero" description="Trip at a Glance — theme, route, budget-vs-estimate, best single decision.">
+      <StateBlock label="Default">
+        <PlanHero atAGlance={GOLDEN_TRIP.at_a_glance!} ledger={GOLDEN_TRIP.ledger} />
+      </StateBlock>
+    </GallerySection>
+  );
+}
+
+function WhyThisPlanGallery() {
+  return (
+    <GallerySection id="why-this-plan" title="WhyThisPlan" description="The reasoning layer — rejected options render struck-through, then explained.">
+      <StateBlock label="Default">
+        <WhyThisPlan reasoning={GOLDEN_TRIP.reasoning!} />
+      </StateBlock>
+    </GallerySection>
+  );
+}
+
+function PersonalityCardGallery() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <GallerySection id="personality-card" title="PersonalityCard" description="Deterministic archetype from the taste vector; PNG export via html-to-image.">
+      <StateBlock label="Trigger">
+        <Button onClick={() => setOpen(true)}>Open personality card</Button>
+        <PersonalityCard profile={GOLDEN_PROFILE} open={open} onOpenChange={setOpen} />
+      </StateBlock>
+    </GallerySection>
+  );
+}
+
+function SchemaFieldGallery() {
+  return (
+    <GallerySection id="schema-field" title="SchemaField" description="Generic, kind-driven field renderer for the structured detail panel — every FieldKind has a branch, plus a fallback for anything unclassified.">
+      <StateBlock label="Dial">
+        <SchemaField
+          field={{ path: "taste.iconic_offbeat_dial", key: "iconic_offbeat_dial", groupKey: "taste", title: "Iconic Offbeat Dial", kind: "dial", poleZeroLabel: "Iconic", poleTenLabel: "Offbeat" }}
+          value={4}
+          provenance="explicit"
+          onChange={() => {}}
+        />
+      </StateBlock>
+      <StateBlock label="Enum (single)">
+        <SchemaField
+          field={{ path: "taste.pace", key: "pace", groupKey: "taste", title: "Pace", kind: "enum-single", enumOptions: ["relaxed", "balanced", "packed"] }}
+          value="balanced"
+          provenance="explicit"
+          onChange={() => {}}
+        />
+      </StateBlock>
+      <StateBlock label="Enum (multi)">
+        <SchemaField
+          field={{ path: "party.dietary", key: "dietary", groupKey: "party", title: "Dietary", kind: "enum-multi", enumOptions: ["veg", "non_veg", "jain", "vegan"] }}
+          value={["non_veg"]}
+          provenance="explicit"
+          onChange={() => {}}
+        />
+      </StateBlock>
+      <StateBlock label="Unknown (generic fallback)">
+        <SchemaField
+          field={{ path: "party.mystery_field", key: "mystery_field", groupKey: "party", title: "Mystery Field", kind: "unknown" }}
+          value={null}
+          provenance="unknown"
+          onChange={() => {}}
+        />
+      </StateBlock>
+    </GallerySection>
+  );
+}
+
+function RevisionComposerGallery() {
+  return (
+    <GallerySection id="revision-composer" title="RevisionComposer" description="Persistent composer docked under the plan — quick-action chips, booking-intent non-goal handling.">
+      <StateBlock label="Default">
+        <div className="relative max-w-2xl rounded-[var(--radius-card)] border border-border-subtle">
+          <RevisionComposer tripId="gallery-demo" className="static border-t-0" />
+        </div>
+      </StateBlock>
+    </GallerySection>
+  );
+}
+
 export default function GalleryPage() {
   if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_ENABLE_GALLERY !== "true") {
     notFound();
@@ -693,6 +875,33 @@ export default function GalleryPage() {
       </LazyMount>
       <LazyMount id="route-map">
         <RouteMapGallery />
+      </LazyMount>
+      <LazyMount id="prompt-composer">
+        <PromptComposerGallery />
+      </LazyMount>
+      <LazyMount id="advisory-banner">
+        <AdvisoryBannerGallery />
+      </LazyMount>
+      <LazyMount id="answered-summary-row">
+        <AnsweredSummaryRowGallery />
+      </LazyMount>
+      <LazyMount id="day-nav">
+        <DayNavGallery />
+      </LazyMount>
+      <LazyMount id="plan-hero">
+        <PlanHeroGallery />
+      </LazyMount>
+      <LazyMount id="why-this-plan">
+        <WhyThisPlanGallery />
+      </LazyMount>
+      <LazyMount id="personality-card">
+        <PersonalityCardGallery />
+      </LazyMount>
+      <LazyMount id="schema-field">
+        <SchemaFieldGallery />
+      </LazyMount>
+      <LazyMount id="revision-composer">
+        <RevisionComposerGallery />
       </LazyMount>
     </main>
   );

@@ -1,0 +1,14 @@
+{
+  "completion_tokens": 167,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 467,
+  "response": {
+    "chosen_candidate_id": "route-jaipur-pushkar",
+    "rejected": [
+      "Jaisalmer: low taste fit for this trip's weighted interests (fit=0.03)",
+      "Jodhpur: low taste fit for this trip's weighted interests (fit=0.03)",
+      "Udaipur: low taste fit for this trip's weighted interests (fit=0.04)"
+    ],
+    "why": "This circuit -- Jaipur then Pushkar -- came out on top with a taste-fit score of 0.25 against 2.5 total hours on the road (backtrack penalty 0.00, fatigue penalty 0.75). The nights break down as 8 nights in Jaipur, 1 night in Pushkar, giving each city enough time to breathe without wasting days on the highway."
+  }
+}

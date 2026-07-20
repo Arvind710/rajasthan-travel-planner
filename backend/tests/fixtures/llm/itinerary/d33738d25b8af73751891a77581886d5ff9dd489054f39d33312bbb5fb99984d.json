@@ -1,0 +1,30 @@
+{
+  "completion_tokens": 233,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 383,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "Galtaji Temple": "Galtaji Temple is fits naturally into today's flow.",
+          "Nahargarh Fort": "Nahargarh Fort is timed for sunrise light; one of today's main stops."
+        },
+        "day_number": 4,
+        "rationale": "Day 4 in Jaipur is built around Nahargarh Fort, Galtaji Temple. Nahargarh Fort at 07:37 is timed for sunrise light; one of today's main stops. Galtaji Temple at 14:00 is fits naturally into today's flow.",
+        "theme": "Nahargarh Fort and Galtaji Temple"
+      },
+      {
+        "activity_rationales": {},
+        "day_number": 5,
+        "rationale": "Day 5 in Jaipur is built around free time to explore at your own pace.",
+        "theme": "An open day"
+      },
+      {
+        "activity_rationales": {},
+        "day_number": 6,
+        "rationale": "Day 6 in Jaipur is built around free time to explore at your own pace.",
+        "theme": "An open day"
+      }
+    ]
+  }
+}

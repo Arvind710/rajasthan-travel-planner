@@ -1,0 +1,1168 @@
+{
+  "plan": {
+    "plan_version": 1,
+    "at_a_glance": {
+      "rationale": null,
+      "links": [],
+      "confidence": null,
+      "verification": null,
+      "kb_ids": [
+        "attr-amber-fort",
+        "attr-birla-mandir",
+        "attr-brahma-temple",
+        "attr-city-palace-jaipur",
+        "attr-hawa-mahal",
+        "attr-jantar-mantar",
+        "attr-johari-bazaar",
+        "attr-merta-road-stepwell",
+        "attr-nahargarh-fort",
+        "attr-panna-meena-kund",
+        "attr-pushkar-ghats"
+      ],
+      "route_map_url": null,
+      "city_sequence": [
+        "Jaipur",
+        "Pushkar"
+      ],
+      "nights_per_city": [
+        6,
+        2
+      ],
+      "trip_theme": "A 8-day journey through Jaipur, Pushkar, paced around 6 nights in Jaipur, 2 nights in Pushkar.",
+      "total_budget_estimate": "\u20b959,512 estimated",
+      "best_single_decision": "Sequencing Jaipur then Pushkar in this order"
+    },
+    "reasoning": {
+      "rationale": null,
+      "links": [],
+      "confidence": null,
+      "verification": null,
+      "kb_ids": [],
+      "city_sequence_rationale": "Here's the thinking behind this route -- 2 cities, 8 days, each one shaped by what you told us matters most.\n\nThis circuit -- Jaipur then Pushkar -- came out on top with a taste-fit score of 0.16 against 5.0 total hours on the road (backtrack penalty 0.00, fatigue penalty 1.50). The nights break down as 6 nights in Jaipur, 2 nights in Pushkar, giving each city enough time to breathe without wasting days on the highway.",
+      "rejected_options": [
+        {
+          "option_name": "Jaisalmer",
+          "reason": "low taste fit for this trip's weighted interests (fit=0.01)"
+        },
+        {
+          "option_name": "Jodhpur",
+          "reason": "low taste fit for this trip's weighted interests (fit=0.01)"
+        },
+        {
+          "option_name": "Udaipur",
+          "reason": "low taste fit for this trip's weighted interests (fit=0.04)"
+        }
+      ],
+      "date_timing_rationale": "Your dates overlap Pushkar Camel Fair in Pushkar, which will mean heavy crowds -- consider shifting nights here or rerouting around the peak days if that matters to you.",
+      "budget_pace_tradeoffs": "Your estimated total comes to ~\u20b959,512 (no fixed budget cap stated). Breakdown: Stay: ~\u20b936,800; Transport: ~\u20b92,500; Food: ~\u20b98,250; Activities: ~\u20b94,200; Shopping buffer: ~\u20b92,588; Contingency (10%): ~\u20b95,175. Estimated total: \u20b959,512 (no fixed cap stated)."
+    },
+    "days": [
+      {
+        "rationale": "Day 1 in Jaipur is built around Panna Meena ka Kund, Hawa Mahal. Panna Meena ka Kund at 07:08 is timed for sunrise light. Hawa Mahal at 14:00 is fits naturally into today's flow.",
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [
+          "attr-panna-meena-kund",
+          "attr-hawa-mahal"
+        ],
+        "day_number": 1,
+        "city_id": "jaipur",
+        "theme": "Panna Meena ka Kund and Hawa Mahal",
+        "activities": [
+          {
+            "rationale": "Panna Meena ka Kund is timed for sunrise light.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-panna-meena-kund"
+            ],
+            "name": "Panna Meena ka Kund",
+            "time_block": "morning 07:08",
+            "duration": "30 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "Hawa Mahal is fits naturally into today's flow.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-hawa-mahal"
+            ],
+            "name": "Hawa Mahal",
+            "time_block": "afternoon 14:00",
+            "duration": "45 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "protected_free_block:intentional",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [],
+            "name": "Free time",
+            "time_block": "evening 17:30",
+            "duration": null,
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": true,
+            "protected": true
+          }
+        ],
+        "meals": [
+          {
+            "rationale": "Laxmi Misthan Bhandar (Rajasthani Vegetarian, budget band) -- Iconic pure-veg institution in Johari Bazaar, open since 1954..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-lmb"
+            ],
+            "meal_slot": "breakfast",
+            "restaurant_name": "Laxmi Misthan Bhandar",
+            "cuisine": "Rajasthani Vegetarian",
+            "price_band": "budget",
+            "signature_dishes": [],
+            "dietary_confirmed": false,
+            "is_legendary_institution": true
+          },
+          {
+            "rationale": "Laxmi Misthan Bhandar (Rajasthani Vegetarian, budget band) -- Iconic pure-veg institution in Johari Bazaar, open since 1954..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-lmb"
+            ],
+            "meal_slot": "lunch",
+            "restaurant_name": "Laxmi Misthan Bhandar",
+            "cuisine": "Rajasthani Vegetarian",
+            "price_band": "budget",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": false,
+            "is_legendary_institution": true
+          },
+          {
+            "rationale": "Street Chaat Corner (Street Food, budget band) -- Popular roadside chaat stall near the old city..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-streetstall"
+            ],
+            "meal_slot": "dinner",
+            "restaurant_name": "Street Chaat Corner",
+            "cuisine": "Street Food",
+            "price_band": "budget",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": false,
+            "is_legendary_institution": false
+          }
+        ]
+      },
+      {
+        "rationale": "Day 2 in Jaipur is built around Nahargarh Fort, Jantar Mantar. Nahargarh Fort at 07:09 is timed for sunrise light; one of today's main stops. Jantar Mantar at 14:00 is one of today's main stops.",
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [
+          "attr-nahargarh-fort",
+          "attr-jantar-mantar"
+        ],
+        "day_number": 2,
+        "city_id": "jaipur",
+        "theme": "Nahargarh Fort and Jantar Mantar",
+        "activities": [
+          {
+            "rationale": "Nahargarh Fort is timed for sunrise light; one of today's main stops.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-nahargarh-fort"
+            ],
+            "name": "Nahargarh Fort",
+            "time_block": "morning 07:09",
+            "duration": "120 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "Jantar Mantar is one of today's main stops.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-jantar-mantar"
+            ],
+            "name": "Jantar Mantar",
+            "time_block": "afternoon 14:00",
+            "duration": "90 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "protected_free_block:intentional",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [],
+            "name": "Free time",
+            "time_block": "evening 17:30",
+            "duration": null,
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": true,
+            "protected": true
+          }
+        ],
+        "meals": [
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "breakfast",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [],
+            "dietary_confirmed": false,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Laxmi Misthan Bhandar (Rajasthani Vegetarian, budget band) -- Iconic pure-veg institution in Johari Bazaar, open since 1954..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-lmb"
+            ],
+            "meal_slot": "lunch",
+            "restaurant_name": "Laxmi Misthan Bhandar",
+            "cuisine": "Rajasthani Vegetarian",
+            "price_band": "budget",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": false,
+            "is_legendary_institution": true
+          },
+          {
+            "rationale": "Street Chaat Corner (Street Food, budget band) -- Popular roadside chaat stall near the old city..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-streetstall"
+            ],
+            "meal_slot": "dinner",
+            "restaurant_name": "Street Chaat Corner",
+            "cuisine": "Street Food",
+            "price_band": "budget",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": false,
+            "is_legendary_institution": false
+          }
+        ]
+      },
+      {
+        "rationale": "Day 3 in Jaipur is built around Johari Bazaar, City Palace Jaipur. Johari Bazaar at 08:00 is one of today's main stops. City Palace Jaipur at 14:00 is one of today's main stops.",
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [
+          "attr-johari-bazaar",
+          "attr-city-palace-jaipur"
+        ],
+        "day_number": 3,
+        "city_id": "jaipur",
+        "theme": "Johari Bazaar and City Palace Jaipur",
+        "activities": [
+          {
+            "rationale": "Johari Bazaar is one of today's main stops.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-johari-bazaar"
+            ],
+            "name": "Johari Bazaar",
+            "time_block": "morning 08:00",
+            "duration": "90 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "City Palace Jaipur is one of today's main stops.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-city-palace-jaipur"
+            ],
+            "name": "City Palace Jaipur",
+            "time_block": "afternoon 14:00",
+            "duration": "120 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "protected_free_block:intentional",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [],
+            "name": "Free time",
+            "time_block": "evening 17:30",
+            "duration": null,
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": true,
+            "protected": true
+          }
+        ],
+        "meals": [
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "breakfast",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [],
+            "dietary_confirmed": false,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Laxmi Misthan Bhandar (Rajasthani Vegetarian, budget band) -- Iconic pure-veg institution in Johari Bazaar, open since 1954..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-lmb"
+            ],
+            "meal_slot": "lunch",
+            "restaurant_name": "Laxmi Misthan Bhandar",
+            "cuisine": "Rajasthani Vegetarian",
+            "price_band": "budget",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": false,
+            "is_legendary_institution": true
+          },
+          {
+            "rationale": "Street Chaat Corner (Street Food, budget band) -- Popular roadside chaat stall near the old city..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-streetstall"
+            ],
+            "meal_slot": "dinner",
+            "restaurant_name": "Street Chaat Corner",
+            "cuisine": "Street Food",
+            "price_band": "budget",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": false,
+            "is_legendary_institution": false
+          }
+        ]
+      },
+      {
+        "rationale": "Day 4 in Jaipur is built around Amber Fort, Birla Mandir. Amber Fort at 07:11 is timed for sunrise light; one of today's main stops. Birla Mandir at 14:00 is fits naturally into today's flow.",
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [
+          "attr-amber-fort",
+          "attr-birla-mandir"
+        ],
+        "day_number": 4,
+        "city_id": "jaipur",
+        "theme": "Amber Fort and Birla Mandir",
+        "activities": [
+          {
+            "rationale": "Amber Fort is timed for sunrise light; one of today's main stops.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-amber-fort"
+            ],
+            "name": "Amber Fort",
+            "time_block": "morning 07:11",
+            "duration": "150 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "Birla Mandir is fits naturally into today's flow.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-birla-mandir"
+            ],
+            "name": "Birla Mandir",
+            "time_block": "afternoon 14:00",
+            "duration": "45 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "protected_free_block:intentional",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [],
+            "name": "Free time",
+            "time_block": "evening 17:30",
+            "duration": null,
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": true,
+            "protected": true
+          }
+        ],
+        "meals": [
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "breakfast",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [],
+            "dietary_confirmed": false,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Laxmi Misthan Bhandar (Rajasthani Vegetarian, budget band) -- Iconic pure-veg institution in Johari Bazaar, open since 1954..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-lmb"
+            ],
+            "meal_slot": "lunch",
+            "restaurant_name": "Laxmi Misthan Bhandar",
+            "cuisine": "Rajasthani Vegetarian",
+            "price_band": "budget",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": false,
+            "is_legendary_institution": true
+          },
+          {
+            "rationale": "Street Chaat Corner (Street Food, budget band) -- Popular roadside chaat stall near the old city..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-streetstall"
+            ],
+            "meal_slot": "dinner",
+            "restaurant_name": "Street Chaat Corner",
+            "cuisine": "Street Food",
+            "price_band": "budget",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": false,
+            "is_legendary_institution": false
+          }
+        ]
+      },
+      {
+        "rationale": "Day 5 in Jaipur is built around free time to explore at your own pace.",
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [],
+        "day_number": 5,
+        "city_id": "jaipur",
+        "theme": "An open day",
+        "activities": [
+          {
+            "rationale": "Filled from your taste profile (Jeep Ride to Amber Fort). Substituted for an elephant-ride option we don't offer on welfare grounds.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "exp-jaipur-jeep"
+            ],
+            "name": "Jeep Ride to Amber Fort",
+            "time_block": "morning 08:00",
+            "duration": null,
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          }
+        ],
+        "meals": [
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "breakfast",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [],
+            "dietary_confirmed": false,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Laxmi Misthan Bhandar (Rajasthani Vegetarian, budget band) -- Iconic pure-veg institution in Johari Bazaar, open since 1954..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-lmb"
+            ],
+            "meal_slot": "lunch",
+            "restaurant_name": "Laxmi Misthan Bhandar",
+            "cuisine": "Rajasthani Vegetarian",
+            "price_band": "budget",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": false,
+            "is_legendary_institution": true
+          },
+          {
+            "rationale": "Street Chaat Corner (Street Food, budget band) -- Popular roadside chaat stall near the old city..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-streetstall"
+            ],
+            "meal_slot": "dinner",
+            "restaurant_name": "Street Chaat Corner",
+            "cuisine": "Street Food",
+            "price_band": "budget",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": false,
+            "is_legendary_institution": false
+          }
+        ]
+      },
+      {
+        "rationale": "Day 6 in Jaipur is built around free time to explore at your own pace.",
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [],
+        "day_number": 6,
+        "city_id": "jaipur",
+        "theme": "An open day",
+        "activities": [
+          {
+            "rationale": "Filled from your taste profile (Hot Air Balloon Jaipur). Substituted for an elephant-ride option we don't offer on welfare grounds.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "exp-jaipur-balloon"
+            ],
+            "name": "Hot Air Balloon Jaipur",
+            "time_block": "morning 08:00",
+            "duration": null,
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          }
+        ],
+        "meals": [
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "breakfast",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [],
+            "dietary_confirmed": false,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Laxmi Misthan Bhandar (Rajasthani Vegetarian, budget band) -- Iconic pure-veg institution in Johari Bazaar, open since 1954..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-lmb"
+            ],
+            "meal_slot": "lunch",
+            "restaurant_name": "Laxmi Misthan Bhandar",
+            "cuisine": "Rajasthani Vegetarian",
+            "price_band": "budget",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": false,
+            "is_legendary_institution": true
+          },
+          {
+            "rationale": "Street Chaat Corner (Street Food, budget band) -- Popular roadside chaat stall near the old city..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-streetstall"
+            ],
+            "meal_slot": "dinner",
+            "restaurant_name": "Street Chaat Corner",
+            "cuisine": "Street Food",
+            "price_band": "budget",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": false,
+            "is_legendary_institution": false
+          }
+        ]
+      },
+      {
+        "rationale": "Day 7 in Pushkar is built around Merta Road Stepwell, Brahma Temple. Merta Road Stepwell at 08:00 is fits naturally into today's flow. Brahma Temple at 14:00 is fits naturally into today's flow.",
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [
+          "attr-merta-road-stepwell",
+          "attr-brahma-temple"
+        ],
+        "day_number": 7,
+        "city_id": "pushkar",
+        "theme": "Merta Road Stepwell and Brahma Temple",
+        "activities": [
+          {
+            "rationale": "Merta Road Stepwell is fits naturally into today's flow.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-merta-road-stepwell"
+            ],
+            "name": "Merta Road Stepwell",
+            "time_block": "morning 08:00",
+            "duration": "30 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "Brahma Temple is fits naturally into today's flow.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-brahma-temple"
+            ],
+            "name": "Brahma Temple",
+            "time_block": "afternoon 14:00",
+            "duration": "30 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "protected_free_block:intentional",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [],
+            "name": "Free time",
+            "time_block": "evening 17:30",
+            "duration": null,
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": true,
+            "protected": true
+          }
+        ],
+        "meals": [
+          {
+            "rationale": "Pushkar Pure Veg (Rajasthani Vegetarian, budget band) -- Pure-veg dining, in keeping with the holy town's norms..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-pushkar-veg"
+            ],
+            "meal_slot": "breakfast",
+            "restaurant_name": "Pushkar Pure Veg",
+            "cuisine": "Rajasthani Vegetarian",
+            "price_band": "budget",
+            "signature_dishes": [],
+            "dietary_confirmed": false,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Pushkar Pure Veg (Rajasthani Vegetarian, budget band) -- Pure-veg dining, in keeping with the holy town's norms..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-pushkar-veg"
+            ],
+            "meal_slot": "lunch",
+            "restaurant_name": "Pushkar Pure Veg",
+            "cuisine": "Rajasthani Vegetarian",
+            "price_band": "budget",
+            "signature_dishes": [
+              "Malpua"
+            ],
+            "dietary_confirmed": false,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Pushkar Pure Veg (Rajasthani Vegetarian, budget band) -- Pure-veg dining, in keeping with the holy town's norms..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-pushkar-veg"
+            ],
+            "meal_slot": "dinner",
+            "restaurant_name": "Pushkar Pure Veg",
+            "cuisine": "Rajasthani Vegetarian",
+            "price_band": "budget",
+            "signature_dishes": [
+              "Malpua"
+            ],
+            "dietary_confirmed": false,
+            "is_legendary_institution": false
+          }
+        ]
+      },
+      {
+        "rationale": "Day 8 in Pushkar is built around Pushkar Lake Ghats. Pushkar Lake Ghats at 08:00 is fits naturally into today's flow.",
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [
+          "attr-pushkar-ghats"
+        ],
+        "day_number": 8,
+        "city_id": "pushkar",
+        "theme": "Pushkar Lake Ghats",
+        "activities": [
+          {
+            "rationale": "Pushkar Lake Ghats is fits naturally into today's flow.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-pushkar-ghats"
+            ],
+            "name": "Pushkar Lake Ghats",
+            "time_block": "morning 08:00",
+            "duration": "45 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "Filled from your taste profile (Off-the-Path Village Walk near Pushkar).",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "exp-pushkar-villagewalk"
+            ],
+            "name": "Off-the-Path Village Walk near Pushkar",
+            "time_block": "afternoon 14:00",
+            "duration": null,
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          }
+        ],
+        "meals": [
+          {
+            "rationale": "Pushkar Pure Veg (Rajasthani Vegetarian, budget band) -- Pure-veg dining, in keeping with the holy town's norms..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-pushkar-veg"
+            ],
+            "meal_slot": "breakfast",
+            "restaurant_name": "Pushkar Pure Veg",
+            "cuisine": "Rajasthani Vegetarian",
+            "price_band": "budget",
+            "signature_dishes": [],
+            "dietary_confirmed": false,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Pushkar Pure Veg (Rajasthani Vegetarian, budget band) -- Pure-veg dining, in keeping with the holy town's norms..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-pushkar-veg"
+            ],
+            "meal_slot": "lunch",
+            "restaurant_name": "Pushkar Pure Veg",
+            "cuisine": "Rajasthani Vegetarian",
+            "price_band": "budget",
+            "signature_dishes": [
+              "Malpua"
+            ],
+            "dietary_confirmed": false,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Pushkar Pure Veg (Rajasthani Vegetarian, budget band) -- Pure-veg dining, in keeping with the holy town's norms..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-pushkar-veg"
+            ],
+            "meal_slot": "dinner",
+            "restaurant_name": "Pushkar Pure Veg",
+            "cuisine": "Rajasthani Vegetarian",
+            "price_band": "budget",
+            "signature_dishes": [
+              "Malpua"
+            ],
+            "dietary_confirmed": false,
+            "is_legendary_institution": false
+          }
+        ]
+      }
+    ],
+    "stays": [
+      {
+        "rationale": null,
+        "links": [
+          {
+            "label": "Official / direct site",
+            "url": "http://mock/golden-trips"
+          },
+          {
+            "label": "Search on Booking.com",
+            "url": "https://www.booking.com/searchresults.html?ss=Haveli+Boutique+Jaipur+jaipur"
+          }
+        ],
+        "confidence": 0.9,
+        "verification": {
+          "status": "verified",
+          "checked_at": "2026-07-20T09:55:50.202375Z"
+        },
+        "kb_ids": [
+          "stay-jaipur-midrange"
+        ],
+        "city": "Jaipur",
+        "primary_stay": "Haveli Boutique Jaipur",
+        "nightly_rate": "mid_range band (KB snapshot as of 01 Jan 2026)",
+        "cancellation_terms": "Usually free cancellation up to 48-72h before check-in -- confirm exact terms at booking.",
+        "room_type_advice": "Ask for a quiet room away from the street/lobby side at check-in.",
+        "runner_up": null,
+        "cheaper_alternative": null,
+        "splurge_alternative": null,
+        "neighbourhood_note": "Neighbourhood details not yet in our knowledge base -- confirm walkability to your day's activities at booking.",
+        "check_in_logistics": null
+      },
+      {
+        "rationale": null,
+        "links": [
+          {
+            "label": "Official / direct site",
+            "url": "http://mock/golden-trips"
+          },
+          {
+            "label": "Search on Booking.com",
+            "url": "https://www.booking.com/searchresults.html?ss=Lake+View+Pushkar+pushkar"
+          }
+        ],
+        "confidence": 0.9,
+        "verification": {
+          "status": "verified",
+          "checked_at": "2026-07-20T09:55:50.202783Z"
+        },
+        "kb_ids": [
+          "stay-pushkar-midrange"
+        ],
+        "city": "Pushkar",
+        "primary_stay": "Lake View Pushkar",
+        "nightly_rate": "mid_range band (KB snapshot as of 01 Jan 2026)",
+        "cancellation_terms": "Usually free cancellation up to 48-72h before check-in -- confirm exact terms at booking.",
+        "room_type_advice": "Ask for a quiet room away from the street/lobby side at check-in.",
+        "runner_up": null,
+        "cheaper_alternative": null,
+        "splurge_alternative": null,
+        "neighbourhood_note": "Neighbourhood details not yet in our knowledge base -- confirm walkability to your day's activities at booking.",
+        "check_in_logistics": null
+      }
+    ],
+    "logistics": {
+      "rationale": null,
+      "links": [],
+      "confidence": null,
+      "verification": null,
+      "kb_ids": [],
+      "legs": [
+        {
+          "rationale": "car with driver is the pick for Jaipur -> Pushkar, roughly 2.5h on the road: the deterministic mode matrix favours it for this leg.",
+          "links": [
+            {
+              "label": "Search car-with-driver operators",
+              "url": "https://www.google.com/search?q=car+with+driver+Jaipur+to+Pushkar+Rajasthan"
+            }
+          ],
+          "confidence": null,
+          "verification": {
+            "status": "verified",
+            "checked_at": "2026-07-20T09:55:50.202993Z"
+          },
+          "kb_ids": [],
+          "mode": "car_with_driver",
+          "operator": null,
+          "travel_class": null,
+          "duration": "2.5h by road",
+          "cost": "No verified car-with-driver rate in our knowledge base for this leg yet -- typical Rajasthan day-rates run \u20b92,500-4,000/day (unverified estimate; get 2-3 local quotes before booking).",
+          "booking_window_warning": null
+        }
+      ],
+      "booking_checklist": [
+        {
+          "rationale": null,
+          "links": [],
+          "confidence": null,
+          "verification": null,
+          "kb_ids": [],
+          "task": "Book Hot Air Balloon Jaipur (Jaipur)",
+          "deadline": "2026-11-16T00:00:00Z"
+        },
+        {
+          "rationale": null,
+          "links": [],
+          "confidence": null,
+          "verification": null,
+          "kb_ids": [],
+          "task": "Confirm car-with-driver: Jaipur -> Pushkar",
+          "deadline": "2026-11-17T00:00:00Z"
+        }
+      ],
+      "car_with_driver_guidance": "Build in a 2-3h buffer before onward connections (flights/trains) and 30-45min for intra-city transfers to/from stations. Avoid booking red-eye (post-10pm / pre-5am) flights or trains where possible -- fatigue compounds with the next day's plans. If one is unavoidable, we treat the following morning as a lighter/recovery slot. Typical car-with-driver day rates include the car, fuel and the driver's day allowance -- tipping (~\u20b9200-300/day) is customary but not included; verified operators are preferred over roadside touts.",
+      "intracity_defaults": {
+        "Jaipur": "Metro (Pink Line) covers the old-city spine; autos and Uber/Ola are widely available.",
+        "Pushkar": "Walkable town centre; autos for the outskirts."
+      }
+    },
+    "ledger": {
+      "rationale": "Your estimated total comes to ~\u20b959,512 (no fixed budget cap stated). Breakdown: Stay: ~\u20b936,800; Transport: ~\u20b92,500; Food: ~\u20b98,250; Activities: ~\u20b94,200; Shopping buffer: ~\u20b92,588; Contingency (10%): ~\u20b95,175. Estimated total: \u20b959,512 (no fixed cap stated).",
+      "links": [],
+      "confidence": 0.6,
+      "verification": null,
+      "kb_ids": [],
+      "categories": [
+        {
+          "category": "Stay",
+          "amount": 36800.0,
+          "notes": "Pushkar: festival-week surge applied to the stay estimate (+30%)."
+        },
+        {
+          "category": "Transport",
+          "amount": 2500.0,
+          "notes": null
+        },
+        {
+          "category": "Food",
+          "amount": 8250.0,
+          "notes": null
+        },
+        {
+          "category": "Activities",
+          "amount": 4200.0,
+          "notes": null
+        },
+        {
+          "category": "Shopping buffer",
+          "amount": 2587.5,
+          "notes": null
+        },
+        {
+          "category": "Contingency (10%)",
+          "amount": 5175.0,
+          "notes": null
+        }
+      ],
+      "total_estimated": 59512.5,
+      "cash_vs_card_guidance": "Carry cash for rural/intercity car legs, roadside stops, and small vendors -- card/UPI acceptance drops off outside city centres. Cards and UPI are fine for hotels, restaurants, and shops in town.",
+      "levers_to_cut_or_upgrade": [
+        "No changes needed -- the plan already sits comfortably within a sensible range."
+      ]
+    },
+    "practical": {
+      "rationale": "Weather/scam/safety notes are route-specific (Local Intelligence Agent); packing/etiquette/emergency/phrase content is stable, non-entity-specific domain guidance.",
+      "links": [],
+      "confidence": null,
+      "verification": null,
+      "kb_ids": [],
+      "packing_list": [
+        "Comfortable, broken-in walking shoes",
+        "Reusable water bottle",
+        "Sunscreen (SPF 30+) and sunglasses",
+        "Light layers -- desert-region temperature swings are large morning to midday",
+        "A basic first-aid kit and any personal medication",
+        "Modest clothing covering shoulders and knees, for temple visits"
+      ],
+      "weather_outlook": "No unusual seasonal advisories for this window.",
+      "sim_atms_tipping": "Prepaid Indian SIMs (Airtel/Jio/Vodafone) need passport + photo at any authorized outlet, or an eSIM booked online before arrival; airport counters are the easiest first stop. ATMs are widely available in every city on this route; card/UPI (Google Pay-style QR) is common in town, cash is safer for autos, tips, and rural stops. Tipping ~10% at sit-down restaurants if service isn't already included; \u20b950-100/day is customary for a dedicated driver or guide.",
+      "cultural_etiquette": "Dress modestly (shoulders/knees covered) at temples and forts with active shrines; remove shoes before entering temple interiors; ask before photographing people, and expect some monuments to charge a separate camera fee; use your right hand for eating/giving-receiving where possible; a namaste (palms together) is a warm, safe greeting.",
+      "scam_warnings": [
+        "Touts lure tourists into fake 'gem export' investment schemes near the markets.",
+        "Touts pressure a 'free' puja flower offering, then demand a large payment."
+      ],
+      "safety_notes": "Keep a photo/scan of your passport and any visa separate from the original.",
+      "emergency_contacts": [
+        "All-in-one emergency (police/fire/medical): 112",
+        "Police: 100",
+        "Tourist helpline (Ministry of Tourism, 24x7, multilingual): 1363",
+        "Women's helpline: 1091"
+      ],
+      "visa_steps": "Most nationalities can apply for an Indian e-Visa online (indianvisaonline.gov.in) at least a few days before arrival -- check your specific nationality's eligibility and processing time well ahead.",
+      "key_phrases": [
+        "Namaste -- hello / greetings",
+        "Dhanyavaad / Shukriya -- thank you",
+        "Kitna hai? -- how much is this?",
+        "Paani -- water",
+        "Kripya -- please",
+        "Haan / Nahi -- yes / no"
+      ]
+    },
+    "contingencies": {
+      "rationale": "Park-closure/festival-conflict content is route-specific (Local Intelligence Agent); delay/heat/sick-day guidance is stable domain guidance applied to this itinerary's actual legs/dates.",
+      "links": [],
+      "confidence": null,
+      "verification": null,
+      "kb_ids": [],
+      "rain_day_alternates": [
+        "Your dates overlap Pushkar Camel Fair in Pushkar, which will mean heavy crowds -- consider shifting nights here or rerouting around the peak days if that matters to you."
+      ],
+      "delay_fallbacks": [
+        "If a site turns out closed on arrival (holiday closures aren't always predictable), ask your hotel concierge for a same-day alternate nearby -- don't let it eat the rest of the day."
+      ],
+      "sick_day_slack": "This itinerary has no dedicated recovery day -- if you need to rest a day, the last day in any city is the easiest one to trim (fewest downstream dependencies)."
+    }
+  },
+  "title": "Rajasthan for Photographers: 8 Days of Golden-Hour Light",
+  "description": "An 8-day Rajasthan itinerary built around golden-hour timing, viewpoints, and artisan access -- for travellers planning around the light."
+}

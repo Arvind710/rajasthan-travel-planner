@@ -1,0 +1,10 @@
+{
+  "completion_tokens": 72,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 294,
+  "response": {
+    "best_single_decision": "Anchoring the trip on Jaipur",
+    "reasoning_intro": "Here's the thinking behind this route -- 1 city, 6 days, each one shaped by what you told us matters most.",
+    "trip_theme": "A 6-day journey through Jaipur, paced around 6 nights in Jaipur."
+  }
+}

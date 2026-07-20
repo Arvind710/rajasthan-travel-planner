@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Sparkles } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { trackProductEvent } from "@/lib/api";
 import type { Link as PlanLink } from "@/lib/types/plan";
 
 export interface NodeMetaLike {
@@ -42,6 +43,7 @@ export function WhyExpandable({ meta, id, className }: WhyExpandableProps) {
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackProductEvent("link_clicked", null, { link_type: "source", label: link.label })}
                     className="text-caption text-fg-link underline underline-offset-2 hover:no-underline"
                   >
                     {link.label}

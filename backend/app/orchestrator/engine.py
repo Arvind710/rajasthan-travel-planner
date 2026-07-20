@@ -61,6 +61,40 @@ def _trip_lock(trip_id: str) -> asyncio.Lock:
         _trip_locks_by_loop[loop] = locks
     return locks[trip_id]
 
+
+# Phase 8 §4.5/EC-I-07: lets `DELETE /me` find the background task actually
+# running a trip's generation (if any) and wait for it to notice
+# cancellation at its next state boundary, rather than racing a cascade
+# delete against an in-flight checkpoint write. Same per-loop-keyed pattern
+# as `_trip_locks_by_loop` above, for the same reason (pytest-asyncio gives
+# every test its own loop).
+_running_tasks_by_loop: "weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, dict[str, asyncio.Task]]" = (
+    weakref.WeakKeyDictionary()
+)
+
+
+def register_running_task(trip_id: str, task: "asyncio.Task[Blackboard]") -> None:
+    loop = asyncio.get_running_loop()
+    tasks = _running_tasks_by_loop.setdefault(loop, {})
+    tasks[trip_id] = task
+
+    def _cleanup(_t: "asyncio.Task[Blackboard]") -> None:
+        if tasks.get(trip_id) is task:
+            tasks.pop(trip_id, None)
+
+    task.add_done_callback(_cleanup)
+
+
+def get_running_task(trip_id: str) -> "asyncio.Task[Blackboard] | None":
+    loop = asyncio.get_running_loop()
+    return _running_tasks_by_loop.get(loop, {}).get(trip_id)
+
+
+async def _is_cancelled(session_factory: SessionFactory, trip_id: str) -> bool:
+    async with session_factory() as session:
+        trip = await session.get(Trip, trip_id)
+        return trip is not None and trip.cancelled_at is not None
+
 # Phase 5 §4.8: `None` in production (VerifyHandler opens a real client);
 # tests pass one backed by `httpx.MockTransport` so link verification never
 # touches a real socket.
@@ -198,6 +232,20 @@ async def run_state(state_name: str, handler: StateHandler, bb: Blackboard, ctx:
 
 async def run_until_wait(bb: Blackboard, ctx: EngineContext, session_factory: SessionFactory) -> Blackboard:
     while bb.state not in TERMINAL_STATES:
+        # EC-I-07: `DELETE /me` (or the guest equivalent) sets `cancelled_at`
+        # on the Trip row rather than deleting it out from under an
+        # in-flight run -- checked at every state boundary so cancellation
+        # never races a mid-state checkpoint write, only ever lands between
+        # states (state_history shows exactly where).
+        if await _is_cancelled(session_factory, bb.trip_id):
+            bb.record_transition("CANCELLED")
+            await save_checkpoint(session_factory, bb)
+            await ctx.bus.publish(
+                bb.trip_id,
+                ErrorEvent(code="CANCELLED", message="This trip was deleted.", recoverable=False),
+            )
+            return bb
+
         current_state = bb.state
         handler = STATE_TABLE.get(current_state)
         if handler is None:
@@ -224,6 +272,14 @@ async def run_until_wait(bb: Blackboard, ctx: EngineContext, session_factory: Se
         if bb.state == "DONE":
             plan_version = bb.draft_plan.plan_version if bb.draft_plan else 1
             await ctx.bus.publish(bb.trip_id, DoneEvent(plan_version=plan_version))
+            if plan_version == 1:
+                # §12 "plan_generated" -- the FIRST time this trip reaches
+                # DONE only; later DONE re-entries are revisions, already
+                # counted via "regeneration_requested" at the request side
+                # (double-counting either would inflate acceptance-rate math).
+                from app.metrics import record_event
+
+                await record_event(session_factory, "plan_generated", trip_id=bb.trip_id)
         elif bb.state == "FAILED":
             note = (bb.error or {}).get("note") or "Plan generation failed."
             await ctx.bus.publish(bb.trip_id, ErrorEvent(code="FAILED", message=note, recoverable=False))
@@ -261,11 +317,16 @@ async def start_trip(
     trip_id: str,
     first_message: str,
     *,
+    guest_id: str | None = None,
+    owner_id: str | None = None,
     bus: EventBus | None = None,
     gateway: LLMGateway | None = None,
     session_factory: SessionFactory | None = None,
     http_client_factory: HttpClientFactory | None = None,
 ) -> Blackboard:
+    """Phase 8 §4.3: `guest_id`/`owner_id` stamp the Trip row at creation so
+    ownership (guest-adoption on login, or a direct account trip) is known
+    from the first checkpoint, not bolted on after."""
     session_factory = session_factory or _default_session_factory()
     # EC-F-06/EC-F-08: same per-trip lock as resume()/submit_message() -- a
     # revision arriving the instant a trip starts must still serialize behind
@@ -275,7 +336,7 @@ async def start_trip(
     async with _trip_lock(trip_id):
         async with session_factory() as session:
             if await session.get(Trip, trip_id) is None:
-                session.add(Trip(id=trip_id))
+                session.add(Trip(id=trip_id, guest_id=guest_id, owner_id=owner_id))
                 await session.commit()
         bb = Blackboard(trip_id=trip_id, conversation=[ConversationTurn(role="user", content=first_message)])
         ctx = _make_context(session_factory, bus, gateway, http_client_factory)
@@ -341,6 +402,14 @@ async def submit_message(
             # precise plan_delta is published); wide intents transition bb
             # to the correct upstream state for run_until_wait, below, to
             # pick up exactly like a fresh run would.
+            # §12 "regeneration_requested" fires HERE, not inside
+            # handle_revision -- the wide-intent path there is unit-tested
+            # to never open a DB session of its own (test_p5_revision_reentry
+            # .py), since it only mutates `bb` and lets run_until_wait's own
+            # checkpoint do the persisting.
+            from app.metrics import record_event
+
+            await record_event(session_factory, "regeneration_requested", trip_id=bb.trip_id)
             await handle_revision(bb, ctx, message)
         elif bb.state in TERMINAL_STATES:
             # A message to a FAILED trip (or DONE with no plan) rebuilds the

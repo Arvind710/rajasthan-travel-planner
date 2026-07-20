@@ -1,0 +1,21 @@
+{
+  "completion_tokens": 216,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 243,
+  "response": {
+    "cities": [
+      {
+        "city": "Jaipur",
+        "neighbourhood_note": "Hostel Jaipur sits in Jaipur's well-connected core -- easy reach of the day's activities.",
+        "room_type_advice": "Ask for a quiet room away from the street/lobby side at check-in.",
+        "why_this_beat_runner_up": "Hostel Jaipur edges out Haveli Boutique Jaipur by 0.00 on taste fit -- hostel in the budget band matches what you're after here better than the runner-up."
+      },
+      {
+        "city": "Pushkar",
+        "neighbourhood_note": "Pushkar Guesthouse sits in Pushkar's well-connected core -- easy reach of the day's activities.",
+        "room_type_advice": "Ask for a quiet room away from the street/lobby side at check-in.",
+        "why_this_beat_runner_up": "Pushkar Guesthouse edges out Lake View Pushkar by 0.00 on taste fit -- homestay in the budget band matches what you're after here better than the runner-up."
+      }
+    ]
+  }
+}

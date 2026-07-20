@@ -1,0 +1,25 @@
+{
+  "completion_tokens": 252,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 278,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "Amrapali Museum of Jewellery": "Amrapali Museum of Jewellery is fits naturally into today's flow.",
+          "Anokhi Museum of Hand Printing": "Anokhi Museum of Hand Printing is fits naturally into today's flow.",
+          "Sisodia Rani Garden": "Sisodia Rani Garden is fits naturally into today's flow."
+        },
+        "day_number": 4,
+        "rationale": "Day 4 in Jaipur is built around Sisodia Rani Garden, Anokhi Museum of Hand Printing, Amrapali Museum of Jewellery. Sisodia Rani Garden at 08:00 is fits naturally into today's flow. Anokhi Museum of Hand Printing at 14:00 is fits naturally into today's flow. Amrapali Museum of Jewellery at 17:30 is fits naturally into today's flow.",
+        "theme": "Sisodia Rani Garden and Amrapali Museum of Jewellery"
+      },
+      {
+        "activity_rationales": {},
+        "day_number": 5,
+        "rationale": "Day 5 in Jaipur is built around free time to explore at your own pace.",
+        "theme": "An open day"
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "completion_tokens": 487,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 573,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "Amber Fort": "Amber Fort is timed for sunrise light; one of today's main stops.",
+          "City Palace Jaipur": "City Palace Jaipur is one of today's main stops.",
+          "Hawa Mahal": "Hawa Mahal is fits naturally into today's flow."
+        },
+        "day_number": 1,
+        "rationale": "Day 1 in Jaipur is built around Amber Fort, Hawa Mahal, City Palace Jaipur. Amber Fort at 07:36 is timed for sunrise light; one of today's main stops. Hawa Mahal at 14:00 is fits naturally into today's flow. City Palace Jaipur at 17:30 is one of today's main stops.",
+        "theme": "Amber Fort and City Palace Jaipur"
+      },
+      {
+        "activity_rationales": {
+          "Birla Mandir": "Birla Mandir is fits naturally into today's flow.",
+          "Johari Bazaar": "Johari Bazaar is one of today's main stops.",
+          "Nahargarh Fort": "Nahargarh Fort is timed for sunrise light; one of today's main stops."
+        },
+        "day_number": 2,
+        "rationale": "Day 2 in Jaipur is built around Nahargarh Fort, Johari Bazaar, Birla Mandir. Nahargarh Fort at 07:36 is timed for sunrise light; one of today's main stops. Johari Bazaar at 14:00 is one of today's main stops. Birla Mandir at 17:30 is fits naturally into today's flow.",
+        "theme": "Nahargarh Fort and Birla Mandir"
+      },
+      {
+        "activity_rationales": {
+          "Jantar Mantar": "Jantar Mantar is one of today's main stops.",
+          "Panna Meena ka Kund": "Panna Meena ka Kund is timed for sunrise light."
+        },
+        "day_number": 3,
+        "rationale": "Day 3 in Jaipur is built around Panna Meena ka Kund, Jantar Mantar. Panna Meena ka Kund at 07:35 is timed for sunrise light. Jantar Mantar at 14:00 is one of today's main stops.",
+        "theme": "Panna Meena ka Kund and Jantar Mantar"
+      }
+    ]
+  }
+}

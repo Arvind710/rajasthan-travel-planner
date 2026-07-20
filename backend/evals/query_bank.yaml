@@ -39,3 +39,141 @@ queries:
   - { id: q38, text: "Patwon ki Haveli Jaisalmer", expected_entities_min: 3 }
   - { id: q39, text: "Gadsisar lake sunset point", expected_entities_min: 3 }
   - { id: q40, text: "Kuldhara abandoned village", expected_entities_min: 3 }
+  - { id: q41, text: "Junagarh fort Bikaner camel research farm", expected_entities_min: 3 }
+  - { id: q42, text: "Bikaneri bhujia food trail", expected_entities_min: 3 }
+  - { id: q43, text: "Karni Mata rat temple Bikaner", expected_entities_min: 3 }
+  - { id: q44, text: "Rani Padmini palace Chittorgarh jauhar story", expected_entities_min: 3 }
+  - { id: q45, text: "Vijay Stambh victory tower Chittorgarh", expected_entities_min: 3 }
+  - { id: q46, text: "Meera Bai temple Chittorgarh", expected_entities_min: 3 }
+  - { id: q47, text: "Kumbhalgarh wildlife sanctuary wolves", expected_entities_min: 3 }
+  - { id: q48, text: "Kumbhalgarh festival cultural evening", expected_entities_min: 3 }
+  - { id: q49, text: "Ranakpur to Kumbhalgarh day trip", expected_entities_min: 3 }
+  - { id: q50, text: "Dilwara temples marble carving Mount Abu", expected_entities_min: 3 }
+  - { id: q51, text: "Mount Abu hill station trekking trails", expected_entities_min: 3 }
+  - { id: q52, text: "Mount Abu sunset point Guru Shikhar", expected_entities_min: 3 }
+  - { id: q53, text: "Bharatpur wetland cycle safari", expected_entities_min: 3 }
+  - { id: q54, text: "Keoladeo national park birdwatching season", expected_entities_min: 3 }
+  - { id: q55, text: "Alwar Bala Quila fort views", expected_entities_min: 3 }
+  - { id: q56, text: "Sariska tiger safari zone booking", expected_entities_min: 3 }
+  - { id: q57, text: "Bhangarh fort curse legend sunset rules", expected_entities_min: 3 }
+  - { id: q58, text: "Ajmer Ana Sagar lake garden", expected_entities_min: 3 }
+  - { id: q59, text: "Ajmer Urs festival dargah", expected_entities_min: 3 }
+  - { id: q60, text: "Jawai leopard safari community conservancy", expected_entities_min: 3 }
+  - { id: q61, text: "Jawai dam sunset granite hills", expected_entities_min: 3 }
+  - { id: q62, text: "Osian temple cluster desert Jodhpur day trip", expected_entities_min: 3 }
+  - { id: q63, text: "Osian camel safari sand dunes", expected_entities_min: 3 }
+  - { id: q64, text: "Khichan demoiselle crane feeding morning", expected_entities_min: 3 }
+  - { id: q65, text: "Khichan pigeon feeding havelis village", expected_entities_min: 3 }
+  - { id: q66, text: "Kiradu cursed temples Barmer", expected_entities_min: 3 }
+  - { id: q67, text: "Barmer applique embroidery craft village", expected_entities_min: 3 }
+  - { id: q68, text: "Sambhar salt lake flamingos", expected_entities_min: 3 }
+  - { id: q69, text: "Sambhar abandoned railway salt works", expected_entities_min: 3 }
+  - { id: q70, text: "Kota Chambal river garden", expected_entities_min: 3 }
+  - { id: q71, text: "Kota Doria saree weaving craft", expected_entities_min: 3 }
+  - { id: q72, text: "Chand Baori stepwell Abhaneri", expected_entities_min: 3 }
+  - { id: q73, text: "Abhaneri Harshat Mata temple", expected_entities_min: 3 }
+  - { id: q74, text: "Shekhawati open air fresco havelis Mandawa", expected_entities_min: 3 }
+  - { id: q75, text: "Nawalgarh haveli painted walls", expected_entities_min: 3 }
+  - { id: q76, text: "Fatehpur Shekhawati murals", expected_entities_min: 3 }
+  - { id: q77, text: "Marwar desert austerity Jodhpur vibe", expected_entities_min: 3 }
+  - { id: q78, text: "Hadoti river canyon Bundi Kota", expected_entities_min: 3 }
+  - { id: q79, text: "Dhundhar region Jaipur identity", expected_entities_min: 3 }
+  - { id: q80, text: "Sisodia dynasty Udaipur history", expected_entities_min: 3 }
+  - { id: q81, text: "Amber fort Kachwaha dynasty history", expected_entities_min: 3 }
+  - { id: q82, text: "Rathore dynasty Jodhpur fort history", expected_entities_min: 3 }
+  - { id: q83, text: "Bhati dynasty Jaisalmer fort history", expected_entities_min: 3 }
+  - { id: q84, text: "Haldighati battle site Udaipur", expected_entities_min: 3 }
+  - { id: q85, text: "Kalbeliya dance authentic performance not staged", expected_entities_min: 3 }
+  - { id: q86, text: "Mehrangarh sunset concert World Sacred Spirit Festival", expected_entities_min: 3 }
+  - { id: q87, text: "Bishnoi village opium ceremony etiquette", expected_entities_min: 3 }
+  - { id: q88, text: "Manganiyar musicians Jaisalmer Barmer", expected_entities_min: 3 }
+  - { id: q89, text: "Phad scroll painting storyteller", expected_entities_min: 3 }
+  - { id: q90, text: "dal baati churma legendary place Jaipur", expected_entities_min: 3 }
+  - { id: q91, text: "Pushkar malpua sweet shop", expected_entities_min: 3 }
+  - { id: q92, text: "Jodhpur mawa kachori breakfast spot", expected_entities_min: 3 }
+  - { id: q93, text: "Rawat kachori Jaipur", expected_entities_min: 3 }
+  - { id: q94, text: "doodh jalebi breakfast Jodhpur", expected_entities_min: 3 }
+  - { id: q95, text: "Bikaneri bhujia shop old city", expected_entities_min: 3 }
+  - { id: q96, text: "Hadoti kachori Kota Bundi", expected_entities_min: 3 }
+  - { id: q97, text: "Jaisalmer Desert Festival dates", expected_entities_min: 3 }
+  - { id: q98, text: "Teej Gangaur procession Jaipur", expected_entities_min: 3 }
+  - { id: q99, text: "Marwar Festival Jodhpur dates", expected_entities_min: 3 }
+  - { id: q100, text: "Makar Sankranti kite festival Jaipur", expected_entities_min: 3 }
+  - { id: q101, text: "Elephant Festival Jaipur March", expected_entities_min: 3 }
+  - { id: q102, text: "Bundi Utsav festival", expected_entities_min: 3 }
+  - { id: q103, text: "Kumbhalgarh Festival dates", expected_entities_min: 3 }
+  - { id: q104, text: "Shekhawati Festival Mandawa", expected_entities_min: 3 }
+  - { id: q105, text: "Braj Holi Bharatpur", expected_entities_min: 3 }
+  - { id: q106, text: "Jaipur Literature Festival January", expected_entities_min: 3 }
+  - { id: q107, text: "Magnetic Fields Alsisar December", expected_entities_min: 3 }
+  - { id: q108, text: "Udaipur World Music Festival", expected_entities_min: 3 }
+  - { id: q109, text: "stepwell near Jaipur old city Panna Meena", expected_entities_min: 3 }
+  - { id: q110, text: "cenotaph garden Jaswant Thada Jodhpur", expected_entities_min: 3 }
+  - { id: q111, text: "haveli town Nawalgarh Shekhawati", expected_entities_min: 3 }
+  - { id: q112, text: "night light and sound show Amber Fort", expected_entities_min: 3 }
+  - { id: q113, text: "Taragarh fort Bundi hilltop", expected_entities_min: 3 }
+  - { id: q114, text: "Gagron water fort Jhalawar", expected_entities_min: 3 }
+  - { id: q115, text: "Junagarh fort Bikaner architecture", expected_entities_min: 3 }
+  - { id: q116, text: "blue city view Mehrangarh ramparts Jodhpur", expected_entities_min: 3 }
+  - { id: q117, text: "Amber fort view from Jaigarh fort", expected_entities_min: 3 }
+  - { id: q118, text: "Gadisar Lake sunrise Jaisalmer", expected_entities_min: 3 }
+  - { id: q119, text: "Ambrai Ghat Udaipur sunset view", expected_entities_min: 3 }
+  - { id: q120, text: "Kishangarh marble slurry moonscape", expected_entities_min: 3 }
+  - { id: q121, text: "Garadia Mahadev Chambal canyon view", expected_entities_min: 3 }
+  - { id: q122, text: "Vyas Chhatri sunset Jaisalmer viewpoint", expected_entities_min: 3 }
+  - { id: q123, text: "Monsoon Palace Udaipur viewpoint", expected_entities_min: 3 }
+  - { id: q124, text: "camel safari Sam dunes versus Khuri quieter", expected_entities_min: 3 }
+  - { id: q125, text: "hot air balloon sunrise Pushkar Jaipur", expected_entities_min: 3 }
+  - { id: q126, text: "zipline Mehrangarh fort ramparts", expected_entities_min: 3 }
+  - { id: q127, text: "Aravalli trek Mount Abu trails", expected_entities_min: 3 }
+  - { id: q128, text: "cycling tour Jaipur old city dawn ride", expected_entities_min: 3 }
+  - { id: q129, text: "block printing workshop Bagru village", expected_entities_min: 3 }
+  - { id: q130, text: "blue pottery class Jaipur", expected_entities_min: 3 }
+  - { id: q131, text: "miniature painting workshop Udaipur", expected_entities_min: 3 }
+  - { id: q132, text: "Chambal river safari gharial", expected_entities_min: 3 }
+  - { id: q133, text: "horse safari Marwari horses Jodhpur", expected_entities_min: 3 }
+  - { id: q134, text: "farm homestay day rural Udaipur", expected_entities_min: 3 }
+  - { id: q135, text: "Ranthambore tiger safari zone booking window", expected_entities_min: 3 }
+  - { id: q136, text: "Tal Chhapar blackbuck sanctuary", expected_entities_min: 3 }
+  - { id: q137, text: "Desert National Park Great Indian Bustard Jaisalmer", expected_entities_min: 3 }
+  - { id: q138, text: "National Chambal gharial sanctuary", expected_entities_min: 3 }
+  - { id: q139, text: "heritage owner hosted haveli Rohet Garh Pali", expected_entities_min: 3 }
+  - { id: q140, text: "desert camp luxury tier Jaisalmer", expected_entities_min: 3 }
+  - { id: q141, text: "eco rural stay dam tents Pali", expected_entities_min: 3 }
+  - { id: q142, text: "quirky treehouse stay Rajasthan", expected_entities_min: 3 }
+  - { id: q143, text: "palace hotel Udaipur lake view", expected_entities_min: 3 }
+  - { id: q144, text: "boutique heritage haveli Jodhpur fort view", expected_entities_min: 3 }
+  - { id: q145, text: "train Jaipur to Udaipur options", expected_entities_min: 3 }
+  - { id: q146, text: "car with driver Jodhpur to Jaisalmer desert stretch", expected_entities_min: 3 }
+  - { id: q147, text: "Johari bazaar jewellery Jaipur", expected_entities_min: 3 }
+  - { id: q148, text: "Sadar market clock tower Jodhpur", expected_entities_min: 3 }
+  - { id: q149, text: "Bapu bazaar textiles mojris Jaipur", expected_entities_min: 3 }
+  - { id: q150, text: "Hathi Pol miniature paintings market Udaipur", expected_entities_min: 3 }
+  - { id: q151, text: "GI tag Sanganeri block print Jaipur", expected_entities_min: 3 }
+  - { id: q152, text: "Kota Doria weaving market", expected_entities_min: 3 }
+  - { id: q153, text: "scam pattern gem investment Jaipur", expected_entities_min: 3 }
+  - { id: q154, text: "Octopussy filming location Lake Palace Udaipur", expected_entities_min: 3 }
+  - { id: q155, text: "Dark Knight Rises filming Mehrangarh", expected_entities_min: 3 }
+  - { id: q156, text: "Jodhaa Akbar filming Amber fort", expected_entities_min: 3 }
+  - { id: q157, text: "Best Exotic Marigold Hotel filming location", expected_entities_min: 3 }
+  - { id: q158, text: "abandoned Shekhawati havelis offbeat", expected_entities_min: 3 }
+  - { id: q159, text: "Longewala war memorial Tanot Mata border", expected_entities_min: 3 }
+  - { id: q160, text: "solo female safety notes Jodhpur old city", expected_entities_min: 3 }
+  - { id: q161, text: "monument dress code temples Rajasthan", expected_entities_min: 3 }
+  - { id: q162, text: "heat protocol indoor rule April June Rajasthan", expected_entities_min: 3 }
+  - { id: q163, text: "Jaisalmer fort embroidery lanes shopping", expected_entities_min: 3 }
+  - { id: q164, text: "Pushkar boho bazaar bargaining", expected_entities_min: 3 }
+  - { id: q165, text: "Nathdwara Shrinathji temple Udaipur region", expected_entities_min: 3 }
+  - { id: q166, text: "Eklingji temple complex Udaipur", expected_entities_min: 3 }
+  - { id: q167, text: "Khatu Shyamji temple pilgrimage", expected_entities_min: 3 }
+  - { id: q168, text: "Karni Mata Deshnok fair pilgrimage", expected_entities_min: 3 }
+  - { id: q169, text: "Ramdevra fair Jaisalmer", expected_entities_min: 3 }
+  - { id: q170, text: "Baneshwar tribal fair Dungarpur", expected_entities_min: 3 }
+  - { id: q171, text: "World Animal Protection welfare camel operator Jaisalmer", expected_entities_min: 3 }
+  - { id: q172, text: "Jag Mandir island private dinner Udaipur", expected_entities_min: 3 }
+  - { id: q173, text: "Rambagh Palace high tea veranda Jaipur", expected_entities_min: 3 }
+  - { id: q174, text: "polo season Jaipur winter", expected_entities_min: 3 }
+  - { id: q175, text: "vintage car museum Udaipur", expected_entities_min: 3 }
+  - { id: q176, text: "Salim Singh ki Haveli Jaisalmer", expected_entities_min: 3 }
+  - { id: q177, text: "Toorji ka Jhalra stepwell Jodhpur", expected_entities_min: 3 }
+  - { id: q178, text: "Raniji ki Baori Bundi stepwell", expected_entities_min: 3 }

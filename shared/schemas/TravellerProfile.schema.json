@@ -667,7 +667,8 @@
         "hostel",
         "homestay",
         "desert_camp",
-        "eco_lodge"
+        "eco_lodge",
+        "heritage"
       ],
       "title": "StayCharacter",
       "type": "string"

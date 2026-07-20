@@ -18,6 +18,13 @@ from fixtures.mock_http import MockHttpRouter  # noqa: E402
 TEST_DB_URL = os.environ.get("TEST_DATABASE_URL", "postgresql+asyncpg://postgres:postgres@localhost:5432/travel_planner_test")
 os.environ["DATABASE_URL"] = TEST_DB_URL  # Override for app settings
 os.environ["LLM_MODE"] = "replay"
+# Phase 8 §4.5 (EC-I-11): traveller_profiles encryption has no plaintext
+# fallback -- a fixed, test-only Fernet key so the suite can exercise the
+# real encrypt/decrypt path without a real secret ever living in the repo.
+os.environ.setdefault("PII_ENCRYPTION_KEY", "7NJX_iQ5TuTFtWBTAKJBzUW-aTCvVAQRd8x7Hgk71tc=")
+os.environ.setdefault("GUEST_COOKIE_SECRET", "test-only-guest-cookie-secret")
+os.environ.setdefault("ADMIN_BASIC_PASSWORD", "test-only-admin-password")
+os.environ.setdefault("SUPABASE_JWT_SECRET", "test-only-supabase-jwt-secret-32-bytes-min")
 
 @pytest_asyncio.fixture(scope="session")
 def event_loop():

@@ -114,6 +114,18 @@ async def test_p5_x02_make_day_4_lazier_only_touches_day_4(golden_kb, async_sess
     freed = [a for a in day4_after.activities if a.name == "Free time" and a.protected]
     assert freed
 
+    # Regression: the narrow path never re-enters run_until_wait (state stays
+    # DONE), so it must checkpoint for itself -- without that, the in-memory
+    # `bb_after` above looks right while GET /plan, exports and any later
+    # revision all reload the PRE-revision plan from the DB.
+    from app.orchestrator.persistence import load_checkpoint
+
+    bb_reloaded = await load_checkpoint(async_session_maker, bb.trip_id)
+    assert bb_reloaded is not None
+    assert bb_reloaded.draft_plan.plan_version == old_version + 1
+    day4_reloaded = next(d for d in bb_reloaded.draft_plan.days if d.day_number == 4)
+    assert day4_reloaded.model_dump(mode="json") == day4_after.model_dump(mode="json")
+
 
 # --- EV-P5-X03: backend sanitizer (EC-H-06 server side) ---------------------------
 

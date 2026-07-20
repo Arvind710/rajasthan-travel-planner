@@ -1,0 +1,26 @@
+{
+  "completion_tokens": 213,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 315,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "Brahma Temple": "Brahma Temple is fits naturally into today's flow.",
+          "Merta Road Stepwell": "Merta Road Stepwell is fits naturally into today's flow."
+        },
+        "day_number": 7,
+        "rationale": "Day 7 in Pushkar is built around Merta Road Stepwell, Brahma Temple. Merta Road Stepwell at 08:00 is fits naturally into today's flow. Brahma Temple at 14:00 is fits naturally into today's flow.",
+        "theme": "Merta Road Stepwell and Brahma Temple"
+      },
+      {
+        "activity_rationales": {
+          "Pushkar Lake Ghats": "Pushkar Lake Ghats is fits naturally into today's flow."
+        },
+        "day_number": 8,
+        "rationale": "Day 8 in Pushkar is built around Pushkar Lake Ghats. Pushkar Lake Ghats at 08:00 is fits naturally into today's flow.",
+        "theme": "Pushkar Lake Ghats"
+      }
+    ]
+  }
+}

@@ -3,7 +3,15 @@ from datetime import datetime, timezone
 from typing import Any
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    LargeBinary,
+    String,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -217,12 +225,23 @@ class Trip(Base):
     __tablename__ = "trips"
     id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    # Phase 8 §4.3: guest-first auth. `guest_id` is the anonymous UUID minted
+    # into the signed httpOnly cookie at first visit -- it's how a later
+    # login knows which pre-login trips to adopt. `owner_id` is the Supabase
+    # user id once claimed (null forever for a trip nobody ever logs in for).
+    guest_id: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    owner_id: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    # Phase 8 §4.5/EC-I-07: set the instant `DELETE /me` (or the guest
+    # equivalent) asks to cancel a trip whose generation is still running --
+    # the engine's state loop checks this at the next state boundary and
+    # stops there rather than mid-state, before the row itself is deleted.
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class TravellerProfileRecord(Base):
     __tablename__ = "traveller_profiles"
     id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    trip_id: Mapped[str] = mapped_column(String, ForeignKey("trips.id"))
+    trip_id: Mapped[str] = mapped_column(String, ForeignKey("trips.id", ondelete="CASCADE"))
     profile: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     schema_version: Mapped[str] = mapped_column(String, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
@@ -231,17 +250,27 @@ class TravellerProfileRecord(Base):
 class PlanRecord(Base):
     __tablename__ = "plans"
     id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    trip_id: Mapped[str] = mapped_column(String, ForeignKey("trips.id"))
+    trip_id: Mapped[str] = mapped_column(String, ForeignKey("trips.id", ondelete="CASCADE"))
     version: Mapped[int] = mapped_column(Integer, nullable=False)
     document: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     blackboard_checkpoint: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    # Phase 8 §4.1: PDF is cached per plan_version (rendering a WeasyPrint
+    # doc is not free) -- keyed off this row since it's already versioned
+    # per-plan. NULL until the first PDF request for this version.
+    pdf_cache: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
+    pdf_cached_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Phase 8 §4.9 (nightly link re-check for saved plans, EC-G-07/EC-E-05
+    # ops side): set when a scheduled job finds a tombstoned/dead entity in
+    # an already-DONE plan -- surfaced as an in-app notice on next load, with
+    # a one-tap "re-run stays for this city" affordance.
+    stale_entity_flags: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
 
 
 class AgentTrace(Base):
     __tablename__ = "agent_traces"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    trip_id: Mapped[str] = mapped_column(String, ForeignKey("trips.id"))
+    trip_id: Mapped[str] = mapped_column(String, ForeignKey("trips.id", ondelete="CASCADE"))
     agent_name: Mapped[str] = mapped_column(String, nullable=False)
     status: Mapped[str] = mapped_column(String, nullable=False)
     payload: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
@@ -251,7 +280,7 @@ class AgentTrace(Base):
 class LLMCall(Base):
     __tablename__ = "llm_calls"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    trip_id: Mapped[str | None] = mapped_column(String, ForeignKey("trips.id"), nullable=True)
+    trip_id: Mapped[str | None] = mapped_column(String, ForeignKey("trips.id", ondelete="CASCADE"), nullable=True)
     agent_name: Mapped[str] = mapped_column(String, nullable=False)
     prompt_id: Mapped[str | None] = mapped_column(String, nullable=True)
     prompt_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
@@ -291,3 +320,60 @@ class IngestionLog(Base):
     failures: Mapped[int] = mapped_column(Integer, default=0)
     timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
     message: Mapped[str | None] = mapped_column(String, nullable=True)
+
+
+# Phase 8 tables
+
+
+class ShareToken(Base):
+    """§4.2: `POST /trips/{id}/share` mints one of these (32-byte urlsafe
+    token); `GET /shared/{token}` resolves it. `revoked_at` makes revocation
+    immediate (checked on every read, not cached); `expires_at` is optional
+    (None = no expiry)."""
+
+    __tablename__ = "share_tokens"
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    trip_id: Mapped[str] = mapped_column(String, ForeignKey("trips.id", ondelete="CASCADE"), index=True)
+    token: Mapped[str] = mapped_column(String, nullable=False, unique=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Feedback(Base):
+    """§4.4 admin panel's "plan-quality telemetry hooks": one row per
+    thumbs-up/down a user gives a plan section, via `POST /feedback`."""
+
+    __tablename__ = "feedback"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    trip_id: Mapped[str] = mapped_column(String, ForeignKey("trips.id", ondelete="CASCADE"), index=True)
+    section: Mapped[str] = mapped_column(String, nullable=False)
+    rating: Mapped[str] = mapped_column(String, nullable=False)  # "up" | "down"
+    comment: Mapped[str | None] = mapped_column(String, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+
+
+# Phase 9 tables
+
+
+class ProductEvent(Base):
+    """Problem-statement §12 success-metrics instrumentation, via a
+    lightweight `POST /events` -- first-party only, no third-party
+    analytics SaaS (privacy posture). One row per event; `section_thumbs`
+    reuses the existing `Feedback` table above rather than duplicating it,
+    and "edit depth" is computed by counting `regeneration_requested` rows
+    per trip rather than stored as its own event. `trip_id` is nullable
+    (some events -- felt_personal_survey, return_visit -- are meaningful
+    without one still tying to owner_id) but has no FK/CASCADE: an event
+    row is an append-only fact log, and must survive a trip's deletion
+    (EC-I-07 cascade) so aggregate metrics stay accurate across the
+    lifetime of the product, not just currently-live trips."""
+
+    __tablename__ = "product_events"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    trip_id: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    owner_id: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    guest_id: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    properties: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, index=True)

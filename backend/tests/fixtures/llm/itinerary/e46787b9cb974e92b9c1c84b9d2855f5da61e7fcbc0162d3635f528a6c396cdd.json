@@ -1,0 +1,38 @@
+{
+  "completion_tokens": 487,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 572,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "City Palace Jaipur": "City Palace Jaipur is one of today's main stops.",
+          "Johari Bazaar": "Johari Bazaar is one of today's main stops.",
+          "Nahargarh Fort": "Nahargarh Fort is timed for sunrise light; one of today's main stops."
+        },
+        "day_number": 1,
+        "rationale": "Day 1 in Jaipur is built around Nahargarh Fort, City Palace Jaipur, Johari Bazaar. Nahargarh Fort at 07:23 is timed for sunrise light; one of today's main stops. City Palace Jaipur at 14:00 is one of today's main stops. Johari Bazaar at 17:30 is one of today's main stops.",
+        "theme": "Nahargarh Fort and Johari Bazaar"
+      },
+      {
+        "activity_rationales": {
+          "Hawa Mahal": "Hawa Mahal is fits naturally into today's flow.",
+          "Jantar Mantar": "Jantar Mantar is one of today's main stops.",
+          "Panna Meena ka Kund": "Panna Meena ka Kund is timed for sunset light."
+        },
+        "day_number": 2,
+        "rationale": "Day 2 in Jaipur is built around Hawa Mahal, Jantar Mantar, Panna Meena ka Kund. Hawa Mahal at 08:00 is fits naturally into today's flow. Jantar Mantar at 14:00 is one of today's main stops. Panna Meena ka Kund at 17:34 is timed for sunset light.",
+        "theme": "Hawa Mahal and Panna Meena ka Kund"
+      },
+      {
+        "activity_rationales": {
+          "Amber Fort": "Amber Fort is timed for sunrise light; one of today's main stops.",
+          "Birla Mandir": "Birla Mandir is fits naturally into today's flow."
+        },
+        "day_number": 3,
+        "rationale": "Day 3 in Jaipur is built around Amber Fort, Birla Mandir. Amber Fort at 07:22 is timed for sunrise light; one of today's main stops. Birla Mandir at 14:00 is fits naturally into today's flow.",
+        "theme": "Amber Fort and Birla Mandir"
+      }
+    ]
+  }
+}

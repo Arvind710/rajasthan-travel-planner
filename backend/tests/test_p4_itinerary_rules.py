@@ -5,6 +5,7 @@ fatigue-triggered recovery morning. Also covers golden-hour scheduling
 side). All against the deterministic `golden_kb` fixture (evals/golden_trips/).
 """
 
+from collections import Counter
 from datetime import date
 
 import pytest
@@ -122,9 +123,24 @@ async def test_p4_no_two_consecutive_fort_dominated_days(golden_kb):
     )
     dominants = []
     for day in packed:
-        major = [a for a in day.activities if not a.is_free_block and a.duration_minutes >= 90]
-        cats = [a.category for a in major]
-        dominants.append(max(set(cats), key=cats.count) if cats else None)
+        # Match app/agents/itinerary.py's OWN dominant-category computation
+        # exactly (all non-free activities, not just >=90-min ones -- see
+        # `categories_today`/`prev_day_category` in pack_days): the previous
+        # version of this test filtered to >=90-min activities first, which
+        # (a) silently disagreed with what the production dedup rule actually
+        # tracks, and (b) left count ties whose break depended on Python's
+        # per-process string-hash-randomized `set()` iteration order --
+        # non-deterministic (INV-4) and, on this exact fixture, sometimes
+        # flagged a false violation. Both bugs are fixed by using the same
+        # data and the same deterministic first-occurrence tie-break as the
+        # real algorithm.
+        cats = [a.category for a in day.activities if not a.is_free_block]
+        if cats:
+            counts = Counter(cats)
+            top_count = max(counts.values())
+            dominants.append(next(c for c in cats if counts[c] == top_count))
+        else:
+            dominants.append(None)
     violations = [(i, i + 1) for i in range(len(dominants) - 1) if dominants[i] == "fort" and dominants[i + 1] == "fort"]
     assert not violations, f"consecutive fort-dominated days at {violations}: {dominants}"
 

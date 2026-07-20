@@ -1,0 +1,1251 @@
+{
+  "plan": {
+    "plan_version": 1,
+    "at_a_glance": {
+      "rationale": null,
+      "links": [],
+      "confidence": null,
+      "verification": null,
+      "kb_ids": [
+        "attr-amber-fort",
+        "attr-birla-mandir",
+        "attr-city-palace-jaipur",
+        "attr-clock-tower-market",
+        "attr-hawa-mahal",
+        "attr-jantar-mantar",
+        "attr-jaswant-thada",
+        "attr-johari-bazaar",
+        "attr-mehrangarh-fort",
+        "attr-nahargarh-fort",
+        "attr-panna-meena-kund",
+        "attr-rao-jodha-park",
+        "attr-umaid-bhawan"
+      ],
+      "route_map_url": null,
+      "city_sequence": [
+        "Jaipur",
+        "Jodhpur"
+      ],
+      "nights_per_city": [
+        7,
+        2
+      ],
+      "trip_theme": "A 9-day journey through Jaipur, Jodhpur, paced around 7 nights in Jaipur, 2 nights in Jodhpur.",
+      "total_budget_estimate": "\u20b943,585 estimated",
+      "best_single_decision": "Sequencing Jaipur then Jodhpur in this order"
+    },
+    "reasoning": {
+      "rationale": null,
+      "links": [],
+      "confidence": null,
+      "verification": null,
+      "kb_ids": [],
+      "city_sequence_rationale": "Here's the thinking behind this route -- 2 cities, 9 days, each one shaped by what you told us matters most.\n\nThis circuit -- Jaipur then Jodhpur -- came out on top with a taste-fit score of 0.29 against 5.0 total hours on the road (backtrack penalty 0.00, fatigue penalty 1.50). The nights break down as 7 nights in Jaipur, 2 nights in Jodhpur, giving each city enough time to breathe without wasting days on the highway.",
+      "rejected_options": [
+        {
+          "option_name": "Jaisalmer",
+          "reason": "low taste fit for this trip's weighted interests (fit=0.03)"
+        },
+        {
+          "option_name": "Pushkar",
+          "reason": "low taste fit for this trip's weighted interests (fit=0.01)"
+        },
+        {
+          "option_name": "Udaipur",
+          "reason": "low taste fit for this trip's weighted interests (fit=0.04)"
+        }
+      ],
+      "date_timing_rationale": null,
+      "budget_pace_tradeoffs": "Your estimated total comes to ~\u20b943,585, comfortably within your ~\u20b9150,000 budget. Breakdown: Stay: ~\u20b913,500; Transport: ~\u20b92,500; Food: ~\u20b916,200; Activities: ~\u20b95,700; Shopping buffer: ~\u20b91,895; Contingency (10%): ~\u20b93,790. Estimated total: \u20b943,585 against a stated budget of \u20b9150,000."
+    },
+    "days": [
+      {
+        "rationale": "Day 1 in Jaipur is built around Nahargarh Fort, Hawa Mahal, Johari Bazaar. Nahargarh Fort at 07:10 is timed for sunrise light; one of today's main stops. Hawa Mahal at 14:00 is fits naturally into today's flow. Johari Bazaar at 17:30 is one of today's main stops.",
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [
+          "attr-nahargarh-fort",
+          "attr-hawa-mahal",
+          "attr-johari-bazaar"
+        ],
+        "day_number": 1,
+        "city_id": "jaipur",
+        "theme": "Nahargarh Fort and Johari Bazaar",
+        "activities": [
+          {
+            "rationale": "Nahargarh Fort is timed for sunrise light; one of today's main stops.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-nahargarh-fort"
+            ],
+            "name": "Nahargarh Fort",
+            "time_block": "morning 07:10",
+            "duration": "120 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "Hawa Mahal is fits naturally into today's flow.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-hawa-mahal"
+            ],
+            "name": "Hawa Mahal",
+            "time_block": "afternoon 14:00",
+            "duration": "45 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "Johari Bazaar is one of today's main stops.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-johari-bazaar"
+            ],
+            "name": "Johari Bazaar",
+            "time_block": "evening 17:30",
+            "duration": "90 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          }
+        ],
+        "meals": [
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "breakfast",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "lunch",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "dinner",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          }
+        ]
+      },
+      {
+        "rationale": "Day 2 in Jaipur is built around City Palace Jaipur, Jantar Mantar, Panna Meena ka Kund. City Palace Jaipur at 08:00 is one of today's main stops. Jantar Mantar at 14:00 is one of today's main stops. Panna Meena ka Kund at 16:48 is timed for sunset light.",
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [
+          "attr-city-palace-jaipur",
+          "attr-jantar-mantar",
+          "attr-panna-meena-kund"
+        ],
+        "day_number": 2,
+        "city_id": "jaipur",
+        "theme": "City Palace Jaipur and Panna Meena ka Kund",
+        "activities": [
+          {
+            "rationale": "City Palace Jaipur is one of today's main stops.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-city-palace-jaipur"
+            ],
+            "name": "City Palace Jaipur",
+            "time_block": "morning 08:00",
+            "duration": "120 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "Jantar Mantar is one of today's main stops.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-jantar-mantar"
+            ],
+            "name": "Jantar Mantar",
+            "time_block": "afternoon 14:00",
+            "duration": "90 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "Panna Meena ka Kund is timed for sunset light.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-panna-meena-kund"
+            ],
+            "name": "Panna Meena ka Kund",
+            "time_block": "evening 16:48",
+            "duration": "30 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          }
+        ],
+        "meals": [
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "breakfast",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "lunch",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "dinner",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          }
+        ]
+      },
+      {
+        "rationale": "Day 3 in Jaipur is built around Amber Fort, Birla Mandir. Amber Fort at 07:11 is timed for sunrise light; one of today's main stops. Birla Mandir at 14:00 is fits naturally into today's flow.",
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [
+          "attr-amber-fort",
+          "attr-birla-mandir"
+        ],
+        "day_number": 3,
+        "city_id": "jaipur",
+        "theme": "Amber Fort and Birla Mandir",
+        "activities": [
+          {
+            "rationale": "Amber Fort is timed for sunrise light; one of today's main stops.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-amber-fort"
+            ],
+            "name": "Amber Fort",
+            "time_block": "morning 07:11",
+            "duration": "150 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "Birla Mandir is fits naturally into today's flow.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-birla-mandir"
+            ],
+            "name": "Birla Mandir",
+            "time_block": "afternoon 14:00",
+            "duration": "45 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "Filled from your taste profile (Jeep Ride to Amber Fort). Substituted for an elephant-ride option we don't offer on welfare grounds.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "exp-jaipur-jeep"
+            ],
+            "name": "Jeep Ride to Amber Fort",
+            "time_block": "evening 17:30",
+            "duration": null,
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          }
+        ],
+        "meals": [
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "breakfast",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "lunch",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "dinner",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          }
+        ]
+      },
+      {
+        "rationale": "Day 4 in Jaipur is built around free time to explore at your own pace.",
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [],
+        "day_number": 4,
+        "city_id": "jaipur",
+        "theme": "An open day",
+        "activities": [
+          {
+            "rationale": "Filled from your taste profile (City Palace Royal Reception). Substituted for an elephant-ride option we don't offer on welfare grounds.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "royal-jaipur-reception"
+            ],
+            "name": "City Palace Royal Reception",
+            "time_block": "morning 08:00",
+            "duration": null,
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          }
+        ],
+        "meals": [
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "breakfast",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "lunch",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "dinner",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          }
+        ]
+      },
+      {
+        "rationale": "Day 5 in Jaipur is built around free time to explore at your own pace.",
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [],
+        "day_number": 5,
+        "city_id": "jaipur",
+        "theme": "An open day",
+        "activities": [
+          {
+            "rationale": "Filled from your taste profile (Hot Air Balloon Jaipur). Substituted for an elephant-ride option we don't offer on welfare grounds.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "exp-jaipur-balloon"
+            ],
+            "name": "Hot Air Balloon Jaipur",
+            "time_block": "morning 08:00",
+            "duration": null,
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          }
+        ],
+        "meals": [
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "breakfast",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "lunch",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "dinner",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          }
+        ]
+      },
+      {
+        "rationale": "Day 6 in Jaipur is built around free time to explore at your own pace.",
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [],
+        "day_number": 6,
+        "city_id": "jaipur",
+        "theme": "An open day",
+        "activities": [
+          {
+            "rationale": "Filled from your taste profile (Rural Village Walking Tour near Jaipur). Substituted for an elephant-ride option we don't offer on welfare grounds.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "exp-jaipur-villagewalk"
+            ],
+            "name": "Rural Village Walking Tour near Jaipur",
+            "time_block": "morning 08:00",
+            "duration": null,
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          }
+        ],
+        "meals": [
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "breakfast",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "lunch",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "dinner",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          }
+        ]
+      },
+      {
+        "rationale": "Day 7 in Jaipur is built around free time to explore at your own pace.",
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [],
+        "day_number": 7,
+        "city_id": "jaipur",
+        "theme": "An open day",
+        "activities": [
+          {
+            "rationale": "Filled from your taste profile (Nahargarh Sunset Point). Substituted for an elephant-ride option we don't offer on welfare grounds.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "view-jaipur-nahargarh"
+            ],
+            "name": "Nahargarh Sunset Point",
+            "time_block": "morning 08:00",
+            "duration": null,
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          }
+        ],
+        "meals": [
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "breakfast",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "lunch",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          },
+          {
+            "rationale": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jaipur-nonveg"
+            ],
+            "meal_slot": "dinner",
+            "restaurant_name": "Handi Restaurant",
+            "cuisine": "Mughlai",
+            "price_band": "mid_range",
+            "signature_dishes": [
+              "Ghevar",
+              "Laal Maas"
+            ],
+            "dietary_confirmed": true,
+            "is_legendary_institution": false
+          }
+        ]
+      },
+      {
+        "rationale": "Day 8 in Jodhpur is built around Mehrangarh Fort, Clock Tower Market, Umaid Bhawan Palace Museum. Mehrangarh Fort at 07:25 is timed for sunrise light; one of today's main stops. Clock Tower Market at 14:00 is fits naturally into today's flow. Umaid Bhawan Palace Museum at 17:30 is fits naturally into today's flow.",
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [
+          "attr-mehrangarh-fort",
+          "attr-clock-tower-market",
+          "attr-umaid-bhawan"
+        ],
+        "day_number": 8,
+        "city_id": "jodhpur",
+        "theme": "Mehrangarh Fort and Umaid Bhawan Palace Museum",
+        "activities": [
+          {
+            "rationale": "Mehrangarh Fort is timed for sunrise light; one of today's main stops.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-mehrangarh-fort"
+            ],
+            "name": "Mehrangarh Fort",
+            "time_block": "morning 07:25",
+            "duration": "150 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "Clock Tower Market is fits naturally into today's flow.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-clock-tower-market"
+            ],
+            "name": "Clock Tower Market",
+            "time_block": "afternoon 14:00",
+            "duration": "60 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "Umaid Bhawan Palace Museum is fits naturally into today's flow.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-umaid-bhawan"
+            ],
+            "name": "Umaid Bhawan Palace Museum",
+            "time_block": "evening 17:30",
+            "duration": "60 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          }
+        ],
+        "meals": [
+          {
+            "rationale": "Omelette Shop Jodhpur (Street Food, budget band) -- Famous street breakfast institution near the clock tower..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jodhpur-legend"
+            ],
+            "meal_slot": "breakfast",
+            "restaurant_name": "Omelette Shop Jodhpur",
+            "cuisine": "Street Food",
+            "price_band": "budget",
+            "signature_dishes": [],
+            "dietary_confirmed": true,
+            "is_legendary_institution": true
+          },
+          {
+            "rationale": "Omelette Shop Jodhpur (Street Food, budget band) -- Famous street breakfast institution near the clock tower..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jodhpur-legend"
+            ],
+            "meal_slot": "lunch",
+            "restaurant_name": "Omelette Shop Jodhpur",
+            "cuisine": "Street Food",
+            "price_band": "budget",
+            "signature_dishes": [
+              "Mirchi Bada"
+            ],
+            "dietary_confirmed": true,
+            "is_legendary_institution": true
+          },
+          {
+            "rationale": "Omelette Shop Jodhpur (Street Food, budget band) -- Famous street breakfast institution near the clock tower..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jodhpur-legend"
+            ],
+            "meal_slot": "dinner",
+            "restaurant_name": "Omelette Shop Jodhpur",
+            "cuisine": "Street Food",
+            "price_band": "budget",
+            "signature_dishes": [
+              "Mirchi Bada"
+            ],
+            "dietary_confirmed": true,
+            "is_legendary_institution": true
+          }
+        ]
+      },
+      {
+        "rationale": "Day 9 in Jodhpur is built around Rao Jodha Desert Rock Park, Jaswant Thada. Rao Jodha Desert Rock Park at 07:26 is timed for sunrise light. Jaswant Thada at 14:00 is fits naturally into today's flow.",
+        "links": [],
+        "confidence": null,
+        "verification": null,
+        "kb_ids": [
+          "attr-rao-jodha-park",
+          "attr-jaswant-thada"
+        ],
+        "day_number": 9,
+        "city_id": "jodhpur",
+        "theme": "Rao Jodha Desert Rock Park and Jaswant Thada",
+        "activities": [
+          {
+            "rationale": "Rao Jodha Desert Rock Park is timed for sunrise light.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-rao-jodha-park"
+            ],
+            "name": "Rao Jodha Desert Rock Park",
+            "time_block": "morning 07:26",
+            "duration": "60 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "Jaswant Thada is fits naturally into today's flow.",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "attr-jaswant-thada"
+            ],
+            "name": "Jaswant Thada",
+            "time_block": "afternoon 14:00",
+            "duration": "45 min",
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          },
+          {
+            "rationale": "Filled from your taste profile (Mehrangarh Zipline).",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "exp-jodhpur-zipline"
+            ],
+            "name": "Mehrangarh Zipline",
+            "time_block": "evening 17:30",
+            "duration": null,
+            "ticket_price": null,
+            "accessibility_notes": null,
+            "meal_slots": [],
+            "fatigue_score": null,
+            "is_free_block": false,
+            "protected": false
+          }
+        ],
+        "meals": [
+          {
+            "rationale": "Omelette Shop Jodhpur (Street Food, budget band) -- Famous street breakfast institution near the clock tower..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jodhpur-legend"
+            ],
+            "meal_slot": "breakfast",
+            "restaurant_name": "Omelette Shop Jodhpur",
+            "cuisine": "Street Food",
+            "price_band": "budget",
+            "signature_dishes": [],
+            "dietary_confirmed": true,
+            "is_legendary_institution": true
+          },
+          {
+            "rationale": "Omelette Shop Jodhpur (Street Food, budget band) -- Famous street breakfast institution near the clock tower..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jodhpur-legend"
+            ],
+            "meal_slot": "lunch",
+            "restaurant_name": "Omelette Shop Jodhpur",
+            "cuisine": "Street Food",
+            "price_band": "budget",
+            "signature_dishes": [
+              "Mirchi Bada"
+            ],
+            "dietary_confirmed": true,
+            "is_legendary_institution": true
+          },
+          {
+            "rationale": "Omelette Shop Jodhpur (Street Food, budget band) -- Famous street breakfast institution near the clock tower..",
+            "links": [],
+            "confidence": null,
+            "verification": null,
+            "kb_ids": [
+              "rest-jodhpur-legend"
+            ],
+            "meal_slot": "dinner",
+            "restaurant_name": "Omelette Shop Jodhpur",
+            "cuisine": "Street Food",
+            "price_band": "budget",
+            "signature_dishes": [
+              "Mirchi Bada"
+            ],
+            "dietary_confirmed": true,
+            "is_legendary_institution": true
+          }
+        ]
+      }
+    ],
+    "stays": [
+      {
+        "rationale": "Hostel Jaipur edges out Haveli Boutique Jaipur by 0.00 on taste fit -- hostel in the budget band matches what you're after here better than the runner-up.",
+        "links": [
+          {
+            "label": "Official / direct site",
+            "url": "http://mock/golden-trips"
+          },
+          {
+            "label": "Search on Booking.com",
+            "url": "https://www.booking.com/searchresults.html?ss=Hostel+Jaipur+jaipur"
+          }
+        ],
+        "confidence": 0.9,
+        "verification": {
+          "status": "verified",
+          "checked_at": "2026-07-20T09:55:48.031763Z"
+        },
+        "kb_ids": [
+          "stay-jaipur-budget"
+        ],
+        "city": "Jaipur",
+        "primary_stay": "Hostel Jaipur",
+        "nightly_rate": "budget band (KB snapshot as of 01 Jan 2026)",
+        "cancellation_terms": "Typically free cancellation up to 24-48h before check-in -- confirm exact terms at booking.",
+        "room_type_advice": "Ask for a quiet room away from the street/lobby side at check-in.",
+        "runner_up": "Haveli Boutique Jaipur",
+        "cheaper_alternative": null,
+        "splurge_alternative": "Haveli Boutique Jaipur",
+        "neighbourhood_note": "Hostel Jaipur sits in Jaipur's well-connected core -- easy reach of the day's activities.",
+        "check_in_logistics": null
+      },
+      {
+        "rationale": "Blue City Hostel edges out Fort View Haveli by 0.00 on taste fit -- hostel in the budget band matches what you're after here better than the runner-up.",
+        "links": [
+          {
+            "label": "Official / direct site",
+            "url": "http://mock/golden-trips"
+          },
+          {
+            "label": "Search on Booking.com",
+            "url": "https://www.booking.com/searchresults.html?ss=Blue+City+Hostel+jodhpur"
+          }
+        ],
+        "confidence": 0.9,
+        "verification": {
+          "status": "verified",
+          "checked_at": "2026-07-20T09:55:48.033068Z"
+        },
+        "kb_ids": [
+          "stay-jodhpur-budget"
+        ],
+        "city": "Jodhpur",
+        "primary_stay": "Blue City Hostel",
+        "nightly_rate": "budget band (KB snapshot as of 01 Jan 2026)",
+        "cancellation_terms": "Typically free cancellation up to 24-48h before check-in -- confirm exact terms at booking.",
+        "room_type_advice": "Ask for a quiet room away from the street/lobby side at check-in.",
+        "runner_up": "Fort View Haveli",
+        "cheaper_alternative": null,
+        "splurge_alternative": "Fort View Haveli",
+        "neighbourhood_note": "Blue City Hostel sits in Jodhpur's well-connected core -- easy reach of the day's activities.",
+        "check_in_logistics": null
+      }
+    ],
+    "logistics": {
+      "rationale": null,
+      "links": [],
+      "confidence": null,
+      "verification": null,
+      "kb_ids": [],
+      "legs": [
+        {
+          "rationale": "car with driver is the pick for Jaipur -> Jodhpur, roughly 5.0h on the road: the deterministic mode matrix favours it for this leg.",
+          "links": [
+            {
+              "label": "Search car-with-driver operators",
+              "url": "https://www.google.com/search?q=car+with+driver+Jaipur+to+Jodhpur+Rajasthan"
+            }
+          ],
+          "confidence": null,
+          "verification": {
+            "status": "verified",
+            "checked_at": "2026-07-20T09:55:48.033692Z"
+          },
+          "kb_ids": [],
+          "mode": "car_with_driver",
+          "operator": null,
+          "travel_class": null,
+          "duration": "5.0h by road",
+          "cost": "No verified car-with-driver rate in our knowledge base for this leg yet -- typical Rajasthan day-rates run \u20b92,500-4,000/day (unverified estimate; get 2-3 local quotes before booking).",
+          "booking_window_warning": null
+        }
+      ],
+      "booking_checklist": [
+        {
+          "rationale": null,
+          "links": [],
+          "confidence": null,
+          "verification": null,
+          "kb_ids": [],
+          "task": "Book Hot Air Balloon Jaipur (Jaipur)",
+          "deadline": "2026-11-17T00:00:00Z"
+        },
+        {
+          "rationale": null,
+          "links": [],
+          "confidence": null,
+          "verification": null,
+          "kb_ids": [],
+          "task": "Confirm car-with-driver: Jaipur -> Jodhpur",
+          "deadline": "2026-11-20T00:00:00Z"
+        }
+      ],
+      "car_with_driver_guidance": "Build in a 2-3h buffer before onward connections (flights/trains) and 30-45min for intra-city transfers to/from stations. Avoid booking red-eye (post-10pm / pre-5am) flights or trains where possible -- fatigue compounds with the next day's plans. If one is unavoidable, we treat the following morning as a lighter/recovery slot. Typical car-with-driver day rates include the car, fuel and the driver's day allowance -- tipping (~\u20b9200-300/day) is customary but not included; verified operators are preferred over roadside touts.",
+      "intracity_defaults": {
+        "Jaipur": "Metro (Pink Line) covers the old-city spine; autos and Uber/Ola are widely available.",
+        "Jodhpur": "No metro; autos are the main mode, Uber/Ola coverage is patchy near the old city."
+      }
+    },
+    "ledger": {
+      "rationale": "Your estimated total comes to ~\u20b943,585, comfortably within your ~\u20b9150,000 budget. Breakdown: Stay: ~\u20b913,500; Transport: ~\u20b92,500; Food: ~\u20b916,200; Activities: ~\u20b95,700; Shopping buffer: ~\u20b91,895; Contingency (10%): ~\u20b93,790. Estimated total: \u20b943,585 against a stated budget of \u20b9150,000.",
+      "links": [],
+      "confidence": 0.85,
+      "verification": null,
+      "kb_ids": [],
+      "categories": [
+        {
+          "category": "Stay",
+          "amount": 13500.0,
+          "notes": null
+        },
+        {
+          "category": "Transport",
+          "amount": 2500.0,
+          "notes": null
+        },
+        {
+          "category": "Food",
+          "amount": 16200.0,
+          "notes": null
+        },
+        {
+          "category": "Activities",
+          "amount": 5700.0,
+          "notes": null
+        },
+        {
+          "category": "Shopping buffer",
+          "amount": 1895.0,
+          "notes": null
+        },
+        {
+          "category": "Contingency (10%)",
+          "amount": 3790.0,
+          "notes": null
+        }
+      ],
+      "total_estimated": 43585.0,
+      "cash_vs_card_guidance": "Carry cash for rural/intercity car legs, roadside stops, and small vendors -- card/UPI acceptance drops off outside city centres. Cards and UPI are fine for hotels, restaurants, and shops in town.",
+      "levers_to_cut_or_upgrade": [
+        "Upgrade Jaipur to the splurge pick (Haveli Boutique Jaipur) for one memorable night.",
+        "Upgrade Jodhpur to the splurge pick (Fort View Haveli) for one memorable night.",
+        "Add a private car-with-driver for the whole circuit instead of trains/buses, for door-to-door comfort."
+      ]
+    },
+    "practical": {
+      "rationale": "Weather/scam/safety notes are route-specific (Local Intelligence Agent); packing/etiquette/emergency/phrase content is stable, non-entity-specific domain guidance.",
+      "links": [],
+      "confidence": null,
+      "verification": null,
+      "kb_ids": [],
+      "packing_list": [
+        "Comfortable, broken-in walking shoes",
+        "Reusable water bottle",
+        "Sunscreen (SPF 30+) and sunglasses",
+        "Light layers -- desert-region temperature swings are large morning to midday",
+        "A basic first-aid kit and any personal medication",
+        "Modest clothing covering shoulders and knees, for temple visits",
+        "A scarf or bandana for dust",
+        "Closed-toe shoes for camel/desert-safari walks"
+      ],
+      "weather_outlook": "No unusual seasonal advisories for this window.",
+      "sim_atms_tipping": "Prepaid Indian SIMs (Airtel/Jio/Vodafone) need passport + photo at any authorized outlet, or an eSIM booked online before arrival; airport counters are the easiest first stop. ATMs are widely available in every city on this route; card/UPI (Google Pay-style QR) is common in town, cash is safer for autos, tips, and rural stops. Tipping ~10% at sit-down restaurants if service isn't already included; \u20b950-100/day is customary for a dedicated driver or guide.",
+      "cultural_etiquette": "Dress modestly (shoulders/knees covered) at temples and forts with active shrines; remove shoes before entering temple interiors; ask before photographing people, and expect some monuments to charge a separate camera fee; use your right hand for eating/giving-receiving where possible; a namaste (palms together) is a warm, safe greeting.",
+      "scam_warnings": [
+        "Touts lure tourists into fake 'gem export' investment schemes near the markets.",
+        "Auto drivers detour to commission shops, falsely claiming attractions are closed."
+      ],
+      "safety_notes": "Keep a photo/scan of your passport and any visa separate from the original.",
+      "emergency_contacts": [
+        "All-in-one emergency (police/fire/medical): 112",
+        "Police: 100",
+        "Tourist helpline (Ministry of Tourism, 24x7, multilingual): 1363",
+        "Women's helpline: 1091"
+      ],
+      "visa_steps": "Most nationalities can apply for an Indian e-Visa online (indianvisaonline.gov.in) at least a few days before arrival -- check your specific nationality's eligibility and processing time well ahead.",
+      "key_phrases": [
+        "Namaste -- hello / greetings",
+        "Dhanyavaad / Shukriya -- thank you",
+        "Kitna hai? -- how much is this?",
+        "Paani -- water",
+        "Kripya -- please",
+        "Haan / Nahi -- yes / no"
+      ]
+    },
+    "contingencies": {
+      "rationale": "Park-closure/festival-conflict content is route-specific (Local Intelligence Agent); delay/heat/sick-day guidance is stable domain guidance applied to this itinerary's actual legs/dates.",
+      "links": [],
+      "confidence": null,
+      "verification": null,
+      "kb_ids": [],
+      "rain_day_alternates": [],
+      "delay_fallbacks": [
+        "If a site turns out closed on arrival (holiday closures aren't always predictable), ask your hotel concierge for a same-day alternate nearby -- don't let it eat the rest of the day."
+      ],
+      "sick_day_slack": "This itinerary has no dedicated recovery day -- if you need to rest a day, the last day in any city is the easiest one to trim (fewest downstream dependencies)."
+    }
+  },
+  "title": "9 Days in Rajasthan: Forts, Palaces & Royal Romance",
+  "description": "A first-timer's classic Rajasthan circuit -- forts, palaces, and boutique heritage stays, paced for a couple with a splurge night built in."
+}

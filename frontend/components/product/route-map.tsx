@@ -22,6 +22,11 @@ export interface RouteMapProps {
   citySequence: string[];
   days?: RouteMapDay[];
   className?: string;
+  /** Controlled active-day filter (e.g. driven by the plan document's scroll-spy). Falls back to internal state when omitted — fully backward-compatible with Phase 6 gallery usage. */
+  activeDay?: "all" | number;
+  onActiveDayChange?: (day: "all" | number) => void;
+  /** Fired when a numbered city pin is tapped — the plan document uses this to scroll to that city's day (phase-7 §4.4 "tapping a pin scrolls to the activity"). */
+  onCityClick?: (cityName: string) => void;
 }
 
 function arcPoints(a: [number, number], b: [number, number], segments = 24): [number, number][] {
@@ -44,11 +49,23 @@ function arcPoints(a: [number, number], b: [number, number], segments = 24): [nu
 }
 
 /** Numbered city pins, arc polylines between consecutive stops, and a day-layer toggle. */
-export function RouteMap({ citySequence, days = [], className }: RouteMapProps) {
+export function RouteMap({ citySequence, days = [], className, activeDay: activeDayProp, onActiveDayChange, onCityClick }: RouteMapProps) {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const mapRef = React.useRef<maplibregl.Map | null>(null);
   const [status, setStatus] = React.useState<"loading" | "ready" | "fallback">("loading");
-  const [activeDay, setActiveDay] = React.useState<"all" | number>("all");
+  const [internalActiveDay, setInternalActiveDay] = React.useState<"all" | number>("all");
+  const activeDay = activeDayProp ?? internalActiveDay;
+  const setActiveDay = React.useCallback(
+    (day: "all" | number) => {
+      if (activeDayProp === undefined) setInternalActiveDay(day);
+      onActiveDayChange?.(day);
+    },
+    [activeDayProp, onActiveDayChange],
+  );
+  const onCityClickRef = React.useRef(onCityClick);
+  React.useEffect(() => {
+    onCityClickRef.current = onCityClick;
+  }, [onCityClick]);
   const reducedMotion = usePrefersReducedMotion();
 
   const cities = React.useMemo(
@@ -98,9 +115,19 @@ export function RouteMap({ citySequence, days = [], className }: RouteMapProps) 
       cities.forEach((c) => {
         const el = document.createElement("div");
         el.className = "route-map-pin";
-        el.setAttribute("role", "img");
-        el.setAttribute("aria-label", `Stop ${c.order}: ${c.name}`);
+        el.setAttribute("role", "button");
+        el.setAttribute("tabindex", "0");
+        el.style.cursor = "pointer";
+        el.setAttribute("aria-label", `Stop ${c.order}: ${c.name} — jump to this day`);
         el.textContent = String(c.order);
+        const activate = () => onCityClickRef.current?.(c.name);
+        el.addEventListener("click", activate);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            activate();
+          }
+        });
         new maplibregl.Marker({ element: el }).setLngLat(c.coords).addTo(map);
       });
 

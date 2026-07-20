@@ -1,0 +1,15 @@
+{
+  "completion_tokens": 50,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 99,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {},
+        "day_number": 7,
+        "rationale": "Day 7 in Jaipur is built around free time to explore at your own pace.",
+        "theme": "An open day"
+      }
+    ]
+  }
+}

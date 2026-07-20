@@ -10,11 +10,12 @@ load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file_
 
 import importlib  # noqa: E402 - must follow load_dotenv() above
 
+from app.db.models import IngestionLog  # noqa: E402
 from app.db.session import async_session_maker  # noqa: E402
 
 from .core.client import PoliteClient  # noqa: E402
 from .core.loader import Loader  # noqa: E402
-from .core.raw_store import RawStore  # noqa: E402
+from .core.raw_store import DiskPressureError, RawStore  # noqa: E402
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -40,6 +41,20 @@ async def run_source(source_name: str, offline: bool, limit: int | None):
                 raw_rec = await source.fetch(task, client)
                 raw_store.save(raw_rec)
                 count += 1
+            except DiskPressureError as e:
+                # EC-E-14/EV-P8-10: halt cleanly (don't keep attempting more
+                # saves that will fail identically), file a visible alarm
+                # (surfaced in /admin's KB-freshness panel), and stop --
+                # never a partial/silent failure.
+                alarm_msg = f"ALARM: ingestion halted for {source.name} -- {e}"
+                logger.error(alarm_msg)
+                async with async_session_maker() as session:
+                    session.add(
+                        IngestionLog(source=source.name, records_added=0, records_updated=0, failures=1, message=alarm_msg)
+                    )
+                    await session.commit()
+                await client.close()
+                return
             except Exception as e:
                 logger.error(f"Fetch failed for {task.url}: {e}", exc_info=True)
         await client.close()

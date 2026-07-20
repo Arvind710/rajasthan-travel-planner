@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Clock, Accessibility, Link2, ShieldHalf, UtensilsCrossed } from "lucide-react";
+import { trackProductEvent } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { Day, Activity, MealPick } from "@/lib/types/plan";
 import { WhyExpandable } from "@/components/product/why-expandable";
@@ -69,6 +70,12 @@ function ActivityRow({ activity, index }: { activity: Activity; index: number })
                 href={activity.links[0].url}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackProductEvent("link_clicked", null, {
+                    link_type: "activity",
+                    label: activity.links?.[0]?.label,
+                  })
+                }
                 className="inline-flex items-center gap-1 text-fg-link underline underline-offset-2 hover:no-underline"
               >
                 <Link2 className="h-3.5 w-3.5" aria-hidden="true" />

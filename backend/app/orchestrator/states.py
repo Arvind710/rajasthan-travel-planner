@@ -118,6 +118,11 @@ class ClarifyHandler:
     name = "CLARIFY"
 
     async def _process_answer(self, bb: Blackboard, ctx: EngineContext, message: str) -> None:
+        from app.metrics import record_event
+
+        assert ctx.session_factory is not None
+        await record_event(ctx.session_factory, "clarify_questions_answered", trip_id=bb.trip_id, properties={"round": bb.clarify_round})
+
         last_round_paths = bb.clarify_last_round_slots
         if clarify.is_you_decide(message):
             selected = clarify.selected_from_paths(bb.profile, bb.tensions, last_round_paths)
@@ -188,6 +193,13 @@ class ClarifyHandler:
                     QuestionItem(id=q.id, text=q.text, quick_options=q.quick_options) for q in questions
                 ],
             ),
+        )
+        from app.metrics import record_event
+
+        assert ctx.session_factory is not None
+        await record_event(
+            ctx.session_factory, "clarify_questions_shown", trip_id=bb.trip_id,
+            properties={"round": next_round, "count": len(questions)},
         )
         return StateResult(wait=True)
 

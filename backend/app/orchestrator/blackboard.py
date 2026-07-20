@@ -21,7 +21,7 @@ STATES = (
     "FAILED",
 )
 
-TERMINAL_STATES = ("DONE", "FAILED")
+TERMINAL_STATES = ("DONE", "FAILED", "CANCELLED")
 
 SECTION_BUILD_DOMAINS = ("local_intel", "itinerary", "stays", "transport", "food", "experiences")
 

@@ -34,7 +34,7 @@ export type Provenance7 = "explicit" | "inferred" | "unknown";
 export type Confidence7 = number | null;
 export type Value6 = StayCharacter[] | null;
 export type StayCharacter =
-  "haveli" | "palace" | "boutique" | "chain" | "hostel" | "homestay" | "desert_camp" | "eco_lodge";
+  "haveli" | "palace" | "boutique" | "chain" | "hostel" | "homestay" | "desert_camp" | "eco_lodge" | "heritage";
 export type Provenance8 = "explicit" | "inferred" | "unknown";
 export type Confidence8 = number | null;
 export type Value7 = IntercityMode[] | null;

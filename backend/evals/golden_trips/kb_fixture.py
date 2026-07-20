@@ -86,16 +86,22 @@ _ATTRACTIONS = [
     ("attr-city-palace-jaipur", "City Palace Jaipur", "jaipur", "palace", False, "normal", True, 120, False, None,
      {"forts_palaces": 7, "architecture_stepwells": 3}),
     ("attr-jantar-mantar", "Jantar Mantar", "jaipur", "observatory", False, "normal", True, 90, False, None,
-     {"architecture_stepwells": 8, "photography": 5}),
+     # Phase 9 (EV-P9-02): a real, non-classic-circuit UNESCO site relative
+     # to Amber/Hawa Mahal/City Palace's tourist-trail dominance -- tagging
+     # an EXISTING row (rather than adding a new competing attraction) so
+     # the repeat-visitor offbeat-weighting proof has real supply without
+     # perturbing the free-slot economy other golden personas' ethics/royal-
+     # experience assertions depend on (see PROGRESS.md for the incident).
+     {"architecture_stepwells": 8, "photography": 5, "offbeat": 1}),
     ("attr-nahargarh-fort", "Nahargarh Fort", "jaipur", "fort", False, "normal", False, 120, True, None,
      {"forts_palaces": 8, "photography": 7}),
     ("attr-hawa-mahal", "Hawa Mahal", "jaipur", "palace", False, "iconic", True, 45, False,
      ["tue", "wed", "thu", "fri", "sat", "sun"],  # closed Monday
      {"forts_palaces": 6, "iconic": 6, "crowded": 6, "photography": 6}),
     ("attr-birla-mandir", "Birla Mandir", "jaipur", "temple", True, "normal", True, 45, False, None,
-     {"spirituality_temples": 8}),
+     {"spirituality_temples": 8, "offbeat": 1}),
     ("attr-johari-bazaar", "Johari Bazaar", "jaipur", "market", False, "normal", True, 90, False, None,
-     {"crafts_textiles": 7, "food": 5}),
+     {"crafts_textiles": 7, "food": 5, "offbeat": 1}),
 
     ("attr-city-palace-udaipur", "City Palace Udaipur", "udaipur", "palace", False, "iconic", True, 150, False, None,
      {"forts_palaces": 9, "architecture_stepwells": 5}),
@@ -136,6 +142,23 @@ _ATTRACTIONS = [
      {"spirituality_temples": 6}),
     ("attr-brahma-temple", "Brahma Temple", "pushkar", "temple", True, "normal", False, 30, False, None,
      {"spirituality_temples": 8}),
+
+    # --- Phase 9 (EV-P9-02): "offbeat"-structural-tagged sites, additive,
+    # one to two per city -- proves the repeat-visitor golden persona's
+    # iconic_offbeat_dial>=7 boost (app/dal/scoring.taste_score) actually has
+    # real offbeat supply to surface, not just a dial with nothing to pull
+    # toward. Real, well-known-to-locals (if not to first-timers) places, in
+    # keeping with this file's "invent nothing, use real names" convention.
+    ("attr-panna-meena-kund", "Panna Meena ka Kund", "jaipur", "stepwell", False, "normal", False, 30, True, None,
+     {"architecture_stepwells": 8, "offbeat": 2, "photography": 5}),
+    ("attr-ahar-cenotaphs", "Ahar Cenotaphs", "udaipur", "cenotaph", False, "normal", True, 30, False, None,
+     {"rural_life": 5, "offbeat": 2, "architecture_stepwells": 3}),
+    ("attr-rao-jodha-park", "Rao Jodha Desert Rock Park", "jodhpur", "nature_park", False, "normal", True, 60, True, None,
+     {"desert_dunes": 5, "offbeat": 2, "rural_life": 3}),
+    ("attr-kuldhara-village", "Kuldhara Abandoned Village", "jaisalmer", "ghost_village", False, "normal", True, 45, True, None,
+     {"offbeat": 3, "rural_life": 6}),
+    ("attr-merta-road-stepwell", "Merta Road Stepwell", "pushkar", "stepwell", False, "normal", True, 30, False, None,
+     {"architecture_stepwells": 6, "offbeat": 2, "rural_life": 4}),
 ]
 
 # --- Phase 5: stays / restaurants / dishes / experiences / viewpoints /
@@ -174,7 +197,7 @@ _RESTAURANTS = [
     ("rest-jaipur-streetstall", "Street Chaat Corner", "jaipur", "Street Food", "budget",
      "Popular roadside chaat stall near the old city.", {"street_stall": 1, "dietary_veg": 1, "food": 6}),
     ("rest-jaipur-nonveg", "Handi Restaurant", "jaipur", "Mughlai", "mid_range",
-     "Popular non-veg Mughlai spot.", {"dietary_non_veg": 1, "food": 5}),
+     "Popular non-veg Mughlai spot, known for its laal maas.", {"dietary_non_veg": 1, "food": 5}),
     ("rest-udaipur-legend", "Ambrai Restaurant", "udaipur", "Multi-cuisine", "premium",
      "Lakeside dining with a classic palace view.", {"legendary_institution": 1, "dietary_veg": 1, "dietary_non_veg": 1, "food": 7}),
     ("rest-udaipur-vegan", "Millets of Mewar", "udaipur", "Healthy/Vegan", "mid_range",
@@ -213,6 +236,13 @@ _EXPERIENCES = [
     ("exp-jaisalmer-camel-good", "Welfare-Certified Camel Safari", "jaisalmer", ["animal_operator", "welfare_certified"], 90, "Camel safari with a welfare-certified operator.", {"desert_dunes": 7}),
     ("exp-jaisalmer-camel-bad", "Budget Camel Safari", "jaisalmer", ["animal_operator"], None, "Camel safari; no welfare certification on file.", {"desert_dunes": 6}),
     ("exp-jodhpur-zipline", "Mehrangarh Zipline", "jodhpur", [], None, "Zipline across the fort ramparts.", {"forts_palaces": 4}),
+    # Phase 9 (EV-P9-02): more offbeat supply, matching the repeat-visitor
+    # golden persona's rural_life/crafts_textiles interest weights.
+    ("exp-jaipur-villagewalk", "Rural Village Walking Tour near Jaipur", "jaipur", [], None,
+     "A guided walk through a village outside the tourist core, meeting local block-printing artisans.",
+     {"rural_life": 7, "offbeat": 2, "crafts_textiles": 4}),
+    ("exp-pushkar-villagewalk", "Off-the-Path Village Walk near Pushkar", "pushkar", [], None,
+     "A walk through farmland and a village rarely visited by tourists.", {"rural_life": 7, "offbeat": 2}),
 ]
 
 _ROYAL_EXPERIENCES = [

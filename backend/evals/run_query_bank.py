@@ -1,5 +1,6 @@
 import asyncio
 import os
+from datetime import date, datetime, timezone
 
 import yaml
 from dotenv import load_dotenv
@@ -41,12 +42,49 @@ async def run_evals():
                 print(f"❌ {text} (Found: {len(results)}, Expected: {min_ent})")
 
     print("-" * 50)
-    print(f"Evaluation Complete: {passed}/{len(queries)} Passed ({(passed/len(queries))*100:.1f}%)")
+    pass_rate = passed / len(queries) if queries else 1.0
+    print(f"Evaluation Complete: {passed}/{len(queries)} Passed ({pass_rate*100:.1f}%)")
 
     if failed:
         print("\nFailed Queries:")
         for t, f_count, e_count in failed:
             print(f" - '{t}': got {f_count}, wanted {e_count}")
+        _file_backlog(failed)
+
+    return pass_rate
+
+
+def _file_backlog(failed: list[tuple[str, int, int]]) -> None:
+    """Phase 9 §4.1: "failures auto-append to an ingestion backlog file" --
+    each query that didn't clear its `expected_entities_min` bar becomes a
+    row an ingestion sprint can pick up (what's missing, and roughly which
+    KB domain it implies), never silently dropped. Appends (idempotent per
+    run date -- reruns the same day update in place rather than duplicate)."""
+    backlog_path = os.path.join(os.path.dirname(__file__), "ingestion_backlog.yaml")
+    today = date.today().isoformat()
+
+    existing: dict = {"runs": []}
+    if os.path.exists(backlog_path):
+        with open(backlog_path) as f:
+            existing = yaml.safe_load(f) or {"runs": []}
+
+    existing["runs"] = [r for r in existing.get("runs", []) if r.get("date") != today]
+    existing["runs"].append(
+        {
+            "date": today,
+            "recorded_at": datetime.now(timezone.utc).isoformat(),
+            "failures": [
+                {"text": t, "found": f_count, "expected_min": e_count, "status": "open"}
+                for t, f_count, e_count in failed
+            ],
+        }
+    )
+    with open(backlog_path, "w") as f:
+        yaml.safe_dump(existing, f, sort_keys=False, allow_unicode=True)
+    print(f"\n{len(failed)} failing quer{'y' if len(failed) == 1 else 'ies'} filed to {backlog_path}")
+
 
 if __name__ == "__main__":
-    asyncio.run(run_evals())
+    rate = asyncio.run(run_evals())
+    if rate < 0.95:
+        raise SystemExit(f"query bank pass rate {rate*100:.1f}% below the 95% CI gate")

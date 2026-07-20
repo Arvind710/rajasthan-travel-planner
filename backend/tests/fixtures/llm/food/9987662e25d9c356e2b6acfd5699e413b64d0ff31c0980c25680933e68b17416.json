@@ -1,0 +1,14 @@
+{
+  "completion_tokens": 64,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 66,
+  "response": {
+    "restaurants": [
+      {
+        "curation_note": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+        "dish_descriptions": {},
+        "restaurant_id": "rest-jaipur-nonveg"
+      }
+    ]
+  }
+}

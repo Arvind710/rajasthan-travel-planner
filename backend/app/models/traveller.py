@@ -54,6 +54,18 @@ class StayCharacter(str, Enum):
     homestay = "homestay"
     desert_camp = "desert_camp"
     eco_lodge = "eco_lodge"
+    # extension: found live (EV-P9-04 live eval, 2026-07-20) -- a real user
+    # phrase ("boutique or heritage hotel") made the real Groq model return
+    # "heritage" for `property_character`, which isn't `haveli` and isn't
+    # any other existing value either; the JSON-repair retry didn't fix it
+    # (same invalid value both attempts), so the trip FAILED on a schema
+    # error a live user would actually hit. "Heritage hotel" is also a real,
+    # architecture.md §3.1 D11-named category (IHHA -- Indian Heritage
+    # Hotels Association) distinct from a haveli specifically, so this is a
+    # genuine taxonomy gap, not a prompt-wording accident. Purely additive
+    # (existing fixtures never used this value, so their recorded responses
+    # are unaffected).
+    heritage = "heritage"
 
 class DietaryProfile(str, Enum):
     veg = "veg"

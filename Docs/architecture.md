@@ -332,15 +332,31 @@ The critical design move: **most "agents" are deterministic code with an optiona
 ### 4.5 API surface (the frontend contract)
 
 ```
-POST /api/v1/trips                       → create trip from first NL message
+POST /api/v1/trips                       → create trip from first NL message (5/hour/IP rate-limited)
 GET  /api/v1/trips/{id}/stream           → SSE: agent_status | question | section_ready | plan_delta | done | error
-POST /api/v1/trips/{id}/messages        → answer questions / request revisions
+POST /api/v1/trips/{id}/messages        → answer questions / request revisions (30/hour/trip, idempotency_key)
 PUT  /api/v1/trips/{id}/profile         → structured-panel merge (partial Section-5 JSON)
 GET  /api/v1/trips/{id}/plan            → current plan document (versioned JSON)
-GET  /api/v1/trips/{id}/plan.pdf        → server-rendered PDF export
-GET  /api/v1/trips/{id}/plan.ics        → calendar export
-POST /api/v1/trips/{id}/share           → read-only share token
+GET  /api/v1/trips/{id}/plan.pdf        → server-rendered PDF export (cached per plan_version)
+GET  /api/v1/trips/{id}/plan.ics        → calendar export (Asia/Kolkata)
+GET  /api/v1/trips/{id}/maps            → Google Maps multi-stop directions links, per day
+POST /api/v1/trips/{id}/share           → read-only share token (optional expiry)
+POST /api/v1/trips/{id}/share/revoke    → revoke a share token immediately
+GET  /api/v1/shared/{token}             → PII-stripped read-only plan snapshot (rate-limited, 410 if revoked/expired)
 GET  /api/v1/meta/schema                → Section-5 JSON Schema (drives the detail panel — the form is schema-generated, so backend schema evolution never breaks the panel)
+
+# Phase 8: auth (guest cookie always implicit; these only matter once logged in)
+GET    /api/v1/trips                     → "My Trips" (owner-scoped, requires Supabase JWT)
+POST   /api/v1/auth/adopt                → atomically claims the guest cookie's trips for the logged-in account
+DELETE /api/v1/me                        → cascades every trip an account owns (auth required)
+DELETE /api/v1/trips/{id}                → guest-scoped single-trip delete (trip_id itself is the capability)
+POST   /api/v1/feedback                  → thumbs-per-section plan-quality telemetry
+
+# Phase 8: ops (nightly job's user-facing half — see app/jobs/nightly.py for the scheduled side)
+GET  /api/v1/trips/{id}/stale-flags      → tombstoned-entity flags for a saved plan
+POST /api/v1/trips/{id}/stays/refresh    → one-tap "find replacement" — re-runs the stays agent for one city only
+
+GET  /admin                              → HTTP-basic-gated observability page (cost/latency/KB-freshness/budget)
 ```
 
 The **plan document** is one versioned JSON tree mirroring problem-statement §8 (at-a-glance, reasoning layer, days[], stays[], logistics, ledger, practical, contingencies), where every node carries optional `rationale`, `links[]`, `verification {status, checked_at}`, and `confidence`. The frontend is a pure renderer of this tree; PDF export renders the same tree server-side (WeasyPrint). Auth: guest-mode UUID trips from day one; social login (Supabase Auth/Auth.js) added to *save* trips — never required to plan.

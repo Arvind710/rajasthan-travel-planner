@@ -1,0 +1,10 @@
+{
+  "completion_tokens": 91,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 303,
+  "response": {
+    "best_single_decision": "Sequencing Jaipur then Jodhpur in this order",
+    "reasoning_intro": "Here's the thinking behind this route -- 2 cities, 9 days, each one shaped by what you told us matters most.",
+    "trip_theme": "A 9-day journey through Jaipur, Jodhpur, paced around 7 nights in Jaipur, 2 nights in Jodhpur."
+  }
+}

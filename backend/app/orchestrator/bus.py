@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import AgentTrace
+from app.security.pii_scrub import scrub_event_payload
 
 HEARTBEAT_SECONDS = 15.0
 
@@ -29,7 +30,10 @@ class EventBus:
         self._subscribers: dict[str, list[asyncio.Queue]] = defaultdict(list)
 
     async def publish(self, trip_id: str, event: BaseModel) -> int:
-        payload = event.model_dump(mode="json")
+        # EC-I-08/INV-8: scrub free-text message fields (error/notice/
+        # agent_status) before this ever reaches durable storage or a live
+        # subscriber -- see app/security/pii_scrub.py for scope.
+        payload = scrub_event_payload(event.model_dump(mode="json"))
         async with self._session_factory() as session:
             trace = AgentTrace(
                 trip_id=trip_id,
@@ -45,6 +49,14 @@ class EventBus:
         for q in list(self._subscribers.get(trip_id, [])):
             q.put_nowait((event_id, payload))
         return event_id
+
+    async def publish_ephemeral(self, trip_id: str, payload: dict[str, Any]) -> None:
+        """EC-I-07: notifies live SSE subscribers of a trip that's about to
+        be cascade-deleted -- fans out only, no `agent_traces` write, since
+        that row (and the trip's whole row family) is gone a moment later.
+        Always closes the stream (see `stream()`'s `-2` sentinel handling)."""
+        for q in list(self._subscribers.get(trip_id, [])):
+            q.put_nowait((-2, payload))
 
     def subscribe(self, trip_id: str) -> asyncio.Queue:
         q: asyncio.Queue = asyncio.Queue()
@@ -90,6 +102,12 @@ class EventBus:
                 except asyncio.TimeoutError:
                     yield -1, None
                     continue
+                if event_id == -2:
+                    # `publish_ephemeral` sentinel -- always forwarded and
+                    # always closes the stream, regardless of `last_sent`
+                    # (the trip's row family is gone the instant after this).
+                    yield event_id, payload
+                    return
                 if event_id <= last_sent:
                     continue
                 last_sent = event_id

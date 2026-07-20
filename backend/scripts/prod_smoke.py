@@ -1,0 +1,102 @@
+"""Phase 9 §4.5/§6, EV-P9-06: scripted post-deploy production smoke test.
+
+Exercises the REAL deployed API end-to-end with a real (small) live LLM
+spend: healthz, create a trip, stream SSE to completion, render the PDF,
+create + resolve a share link. Prints timings for each step. This is the
+"real end-to-end plan generated in prod" the phase's acceptance criteria
+asks for -- run it once right after every deploy, and paste its output
+(with the trip id) into PROGRESS.md.
+
+Usage:
+    python3 scripts/prod_smoke.py https://api.yourdomain.com
+
+Exits non-zero on the first failed step (never leaves an operator
+guessing which one broke).
+"""
+
+from __future__ import annotations
+
+import sys
+import time
+
+import httpx
+
+CLARIFY_MAX_ROUNDS = 6
+SSE_TIMEOUT_S = 120
+POLL_INTERVAL_S = 2
+
+
+def _step(name: str):
+    print(f"\n--- {name} ---")
+    return time.monotonic()
+
+
+def _done(t0: float) -> None:
+    print(f"    ok ({time.monotonic() - t0:.1f}s)")
+
+
+def main() -> None:
+    if len(sys.argv) != 2:
+        print("usage: python3 scripts/prod_smoke.py https://api.yourdomain.com")
+        sys.exit(1)
+    base_url = sys.argv[1].rstrip("/")
+
+    client = httpx.Client(base_url=base_url, timeout=30.0, follow_redirects=True)
+
+    t0 = _step("healthz")
+    r = client.get("/healthz")
+    assert r.status_code == 200, f"healthz returned {r.status_code}: {r.text}"
+    _done(t0)
+
+    t0 = _step("create trip (real live LLM call)")
+    r = client.post(
+        "/api/v1/trips",
+        json={"message": "3 days in Jaipur, mid-range budget, we love forts and good food, a couple in December."},
+    )
+    assert r.status_code == 200, f"create trip failed {r.status_code}: {r.text}"
+    trip_id = r.json()["trip_id"]
+    print(f"    trip_id={trip_id}")
+    _done(t0)
+
+    t0 = _step("stream to DONE (auto-answering CLARIFY with 'You decide')")
+    deadline = time.monotonic() + SSE_TIMEOUT_S
+    state = None
+    rounds = 0
+    while time.monotonic() < deadline:
+        r = client.get(f"/api/v1/trips/{trip_id}/plan")
+        body = r.json()
+        state = body.get("state")
+        if state == "DONE":
+            break
+        if state == "CLARIFY" and rounds < CLARIFY_MAX_ROUNDS:
+            client.post(f"/api/v1/trips/{trip_id}/messages", json={"message": "You decide"})
+            rounds += 1
+        time.sleep(POLL_INTERVAL_S)
+    assert state == "DONE", f"trip never reached DONE within {SSE_TIMEOUT_S}s (last state={state})"
+    _done(t0)
+
+    t0 = _step("PDF export")
+    r = client.get(f"/api/v1/trips/{trip_id}/plan.pdf")
+    assert r.status_code == 200, f"PDF export failed {r.status_code}"
+    assert r.headers.get("content-type", "").startswith("application/pdf")
+    assert len(r.content) > 1000, "PDF suspiciously small"
+    _done(t0)
+
+    t0 = _step("ICS export")
+    r = client.get(f"/api/v1/trips/{trip_id}/plan.ics")
+    assert r.status_code == 200, f"ICS export failed {r.status_code}"
+    _done(t0)
+
+    t0 = _step("share link create + resolve")
+    r = client.post(f"/api/v1/trips/{trip_id}/share", json={})
+    assert r.status_code == 200, f"share create failed {r.status_code}: {r.text}"
+    token = r.json()["token"]
+    r = client.get(f"/api/v1/shared/{token}")
+    assert r.status_code == 200, f"share resolve failed {r.status_code}: {r.text}"
+    _done(t0)
+
+    print(f"\nAll smoke checks passed against {base_url}. trip_id={trip_id}")
+
+
+if __name__ == "__main__":
+    main()

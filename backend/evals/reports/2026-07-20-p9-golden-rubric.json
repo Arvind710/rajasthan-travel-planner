@@ -1,0 +1,742 @@
+{
+  "suite": "p9-golden-rubric",
+  "run_at": "2026-07-20T10:48:06.150579+00:00",
+  "persona_count": 12,
+  "personas": {
+    "international_couple": {
+      "state": "DONE",
+      "days": 9,
+      "dimensions": {
+        "constraint_satisfaction": {
+          "score": 1.0,
+          "detail": {
+            "drive_cap": true,
+            "dietary": true,
+            "accessibility": true
+          }
+        },
+        "closed_day_violations": {
+          "score": 1.0,
+          "detail": {
+            "violations": []
+          }
+        },
+        "link_verification_coverage": {
+          "score": 1.0,
+          "detail": {
+            "total_links": 3,
+            "classified": 3
+          }
+        },
+        "budget_band_adherence": {
+          "score": 1.0,
+          "detail": {
+            "contingency_ok": true,
+            "total_ok": true
+          }
+        },
+        "diversity_rule_compliance": {
+          "score": 1.0,
+          "detail": {
+            "dominants": [
+              "fort",
+              "palace",
+              "fort",
+              null,
+              null,
+              null,
+              null,
+              "fort",
+              "nature_park"
+            ],
+            "violation_transitions": []
+          }
+        },
+        "checklist_deadline_correctness": {
+          "score": 1.0,
+          "detail": {
+            "item_count": 2
+          }
+        },
+        "hallucination_gate_cleanliness": {
+          "score": 1.0,
+          "detail": {
+            "incidents": []
+          }
+        }
+      },
+      "overall": 1.0
+    },
+    "domestic_weekender": {
+      "state": "DONE",
+      "days": 3,
+      "dimensions": {
+        "constraint_satisfaction": {
+          "score": 1.0,
+          "detail": {
+            "drive_cap": true,
+            "dietary": true,
+            "accessibility": true
+          }
+        },
+        "closed_day_violations": {
+          "score": 1.0,
+          "detail": {
+            "violations": []
+          }
+        },
+        "link_verification_coverage": {
+          "score": 1.0,
+          "detail": {
+            "total_links": 1,
+            "classified": 1
+          }
+        },
+        "budget_band_adherence": {
+          "score": 1.0,
+          "detail": {
+            "contingency_ok": true,
+            "total_ok": true
+          }
+        },
+        "diversity_rule_compliance": {
+          "score": 1.0,
+          "detail": {
+            "dominants": [
+              "fort",
+              "palace",
+              "fort"
+            ],
+            "violation_transitions": []
+          }
+        },
+        "checklist_deadline_correctness": {
+          "score": 1.0,
+          "detail": {
+            "item_count": 1
+          }
+        },
+        "hallucination_gate_cleanliness": {
+          "score": 1.0,
+          "detail": {
+            "incidents": []
+          }
+        }
+      },
+      "overall": 1.0
+    },
+    "multigen_family": {
+      "state": "DONE",
+      "days": 6,
+      "dimensions": {
+        "constraint_satisfaction": {
+          "score": 1.0,
+          "detail": {
+            "drive_cap": true,
+            "dietary": true,
+            "accessibility": true
+          }
+        },
+        "closed_day_violations": {
+          "score": 1.0,
+          "detail": {
+            "violations": []
+          }
+        },
+        "link_verification_coverage": {
+          "score": 1.0,
+          "detail": {
+            "total_links": 1,
+            "classified": 1
+          }
+        },
+        "budget_band_adherence": {
+          "score": 1.0,
+          "detail": {
+            "contingency_ok": true,
+            "total_ok": true
+          }
+        },
+        "diversity_rule_compliance": {
+          "score": 1.0,
+          "detail": {
+            "dominants": [
+              "palace",
+              "market",
+              "palace",
+              null,
+              null,
+              null
+            ],
+            "violation_transitions": []
+          }
+        },
+        "checklist_deadline_correctness": {
+          "score": 1.0,
+          "detail": {
+            "item_count": 1
+          }
+        },
+        "hallucination_gate_cleanliness": {
+          "score": 1.0,
+          "detail": {
+            "incidents": []
+          }
+        }
+      },
+      "overall": 1.0
+    },
+    "backpacker_solo_female": {
+      "state": "DONE",
+      "days": 7,
+      "dimensions": {
+        "constraint_satisfaction": {
+          "score": 1.0,
+          "detail": {
+            "drive_cap": true,
+            "dietary": true,
+            "accessibility": true
+          }
+        },
+        "closed_day_violations": {
+          "score": 1.0,
+          "detail": {
+            "violations": []
+          }
+        },
+        "link_verification_coverage": {
+          "score": 1.0,
+          "detail": {
+            "total_links": 1,
+            "classified": 1
+          }
+        },
+        "budget_band_adherence": {
+          "score": 1.0,
+          "detail": {
+            "contingency_ok": true,
+            "total_ok": true
+          }
+        },
+        "diversity_rule_compliance": {
+          "score": 1.0,
+          "detail": {
+            "dominants": [
+              "palace",
+              "fort",
+              "stepwell",
+              null,
+              null,
+              null,
+              null
+            ],
+            "violation_transitions": []
+          }
+        },
+        "checklist_deadline_correctness": {
+          "score": 1.0,
+          "detail": {
+            "item_count": 1
+          }
+        },
+        "hallucination_gate_cleanliness": {
+          "score": 1.0,
+          "detail": {
+            "incidents": []
+          }
+        }
+      },
+      "overall": 1.0
+    },
+    "luxury": {
+      "state": "DONE",
+      "days": 7,
+      "dimensions": {
+        "constraint_satisfaction": {
+          "score": 1.0,
+          "detail": {
+            "drive_cap": true,
+            "dietary": true,
+            "accessibility": true
+          }
+        },
+        "closed_day_violations": {
+          "score": 1.0,
+          "detail": {
+            "violations": []
+          }
+        },
+        "link_verification_coverage": {
+          "score": 1.0,
+          "detail": {
+            "total_links": 1,
+            "classified": 1
+          }
+        },
+        "budget_band_adherence": {
+          "score": 1.0,
+          "detail": {
+            "contingency_ok": true,
+            "total_ok": true
+          }
+        },
+        "diversity_rule_compliance": {
+          "score": 1.0,
+          "detail": {
+            "dominants": [
+              "fort",
+              "market",
+              "fort",
+              "observatory",
+              null,
+              null,
+              null
+            ],
+            "violation_transitions": []
+          }
+        },
+        "checklist_deadline_correctness": {
+          "score": 1.0,
+          "detail": {
+            "item_count": 1
+          }
+        },
+        "hallucination_gate_cleanliness": {
+          "score": 1.0,
+          "detail": {
+            "incidents": []
+          }
+        }
+      },
+      "overall": 1.0
+    },
+    "photography_culture": {
+      "state": "DONE",
+      "days": 8,
+      "dimensions": {
+        "constraint_satisfaction": {
+          "score": 1.0,
+          "detail": {
+            "drive_cap": true,
+            "dietary": true,
+            "accessibility": true
+          }
+        },
+        "closed_day_violations": {
+          "score": 1.0,
+          "detail": {
+            "violations": []
+          }
+        },
+        "link_verification_coverage": {
+          "score": 1.0,
+          "detail": {
+            "total_links": 3,
+            "classified": 3
+          }
+        },
+        "budget_band_adherence": {
+          "score": 1.0,
+          "detail": {
+            "contingency_ok": true,
+            "total_ok": true
+          }
+        },
+        "diversity_rule_compliance": {
+          "score": 1.0,
+          "detail": {
+            "dominants": [
+              "stepwell",
+              "fort",
+              "market",
+              "fort",
+              null,
+              null,
+              "stepwell",
+              "lake"
+            ],
+            "violation_transitions": []
+          }
+        },
+        "checklist_deadline_correctness": {
+          "score": 1.0,
+          "detail": {
+            "item_count": 2
+          }
+        },
+        "hallucination_gate_cleanliness": {
+          "score": 1.0,
+          "detail": {
+            "incidents": []
+          }
+        }
+      },
+      "overall": 1.0
+    },
+    "honeymoon_couple": {
+      "state": "DONE",
+      "days": 5,
+      "dimensions": {
+        "constraint_satisfaction": {
+          "score": 1.0,
+          "detail": {
+            "drive_cap": true,
+            "dietary": true,
+            "accessibility": true
+          }
+        },
+        "closed_day_violations": {
+          "score": 1.0,
+          "detail": {
+            "violations": []
+          }
+        },
+        "link_verification_coverage": {
+          "score": 1.0,
+          "detail": {
+            "total_links": 1,
+            "classified": 1
+          }
+        },
+        "budget_band_adherence": {
+          "score": 1.0,
+          "detail": {
+            "contingency_ok": true,
+            "total_ok": true
+          }
+        },
+        "diversity_rule_compliance": {
+          "score": 1.0,
+          "detail": {
+            "dominants": [
+              "fort",
+              "palace",
+              "fort",
+              "observatory",
+              null
+            ],
+            "violation_transitions": []
+          }
+        },
+        "checklist_deadline_correctness": {
+          "score": 1.0,
+          "detail": {
+            "item_count": 1
+          }
+        },
+        "hallucination_gate_cleanliness": {
+          "score": 1.0,
+          "detail": {
+            "incidents": []
+          }
+        }
+      },
+      "overall": 1.0
+    },
+    "repeat_visitor_offbeat": {
+      "state": "DONE",
+      "days": 6,
+      "dimensions": {
+        "constraint_satisfaction": {
+          "score": 1.0,
+          "detail": {
+            "drive_cap": true,
+            "dietary": true,
+            "accessibility": true
+          }
+        },
+        "closed_day_violations": {
+          "score": 1.0,
+          "detail": {
+            "violations": []
+          }
+        },
+        "link_verification_coverage": {
+          "score": 1.0,
+          "detail": {
+            "total_links": 1,
+            "classified": 1
+          }
+        },
+        "budget_band_adherence": {
+          "score": 1.0,
+          "detail": {
+            "contingency_ok": true,
+            "total_ok": true
+          }
+        },
+        "diversity_rule_compliance": {
+          "score": 1.0,
+          "detail": {
+            "dominants": [
+              "stepwell",
+              "fort",
+              "palace",
+              null,
+              null,
+              null
+            ],
+            "violation_transitions": []
+          }
+        },
+        "checklist_deadline_correctness": {
+          "score": 1.0,
+          "detail": {
+            "item_count": 1
+          }
+        },
+        "hallucination_gate_cleanliness": {
+          "score": 1.0,
+          "detail": {
+            "incidents": []
+          }
+        }
+      },
+      "overall": 1.0
+    },
+    "toddlers_family": {
+      "state": "DONE",
+      "days": 6,
+      "dimensions": {
+        "constraint_satisfaction": {
+          "score": 1.0,
+          "detail": {
+            "drive_cap": true,
+            "dietary": true,
+            "accessibility": true
+          }
+        },
+        "closed_day_violations": {
+          "score": 1.0,
+          "detail": {
+            "violations": []
+          }
+        },
+        "link_verification_coverage": {
+          "score": 1.0,
+          "detail": {
+            "total_links": 1,
+            "classified": 1
+          }
+        },
+        "budget_band_adherence": {
+          "score": 1.0,
+          "detail": {
+            "contingency_ok": true,
+            "total_ok": true
+          }
+        },
+        "diversity_rule_compliance": {
+          "score": 1.0,
+          "detail": {
+            "dominants": [
+              "fort",
+              "palace",
+              "fort",
+              "observatory",
+              null,
+              null
+            ],
+            "violation_transitions": []
+          }
+        },
+        "checklist_deadline_correctness": {
+          "score": 1.0,
+          "detail": {
+            "item_count": 1
+          }
+        },
+        "hallucination_gate_cleanliness": {
+          "score": 1.0,
+          "detail": {
+            "incidents": []
+          }
+        }
+      },
+      "overall": 1.0
+    },
+    "wheelchair_user": {
+      "state": "DONE",
+      "days": 5,
+      "dimensions": {
+        "constraint_satisfaction": {
+          "score": 1.0,
+          "detail": {
+            "drive_cap": true,
+            "dietary": true,
+            "accessibility": true
+          }
+        },
+        "closed_day_violations": {
+          "score": 1.0,
+          "detail": {
+            "violations": []
+          }
+        },
+        "link_verification_coverage": {
+          "score": 1.0,
+          "detail": {
+            "total_links": 1,
+            "classified": 1
+          }
+        },
+        "budget_band_adherence": {
+          "score": 1.0,
+          "detail": {
+            "contingency_ok": true,
+            "total_ok": true
+          }
+        },
+        "diversity_rule_compliance": {
+          "score": 1.0,
+          "detail": {
+            "dominants": [
+              "palace",
+              "market",
+              "temple",
+              null,
+              null
+            ],
+            "violation_transitions": []
+          }
+        },
+        "checklist_deadline_correctness": {
+          "score": 1.0,
+          "detail": {
+            "item_count": 1
+          }
+        },
+        "hallucination_gate_cleanliness": {
+          "score": 1.0,
+          "detail": {
+            "incidents": []
+          }
+        }
+      },
+      "overall": 1.0
+    },
+    "jain_laalmaas_couple": {
+      "state": "DONE",
+      "days": 5,
+      "dimensions": {
+        "constraint_satisfaction": {
+          "score": 1.0,
+          "detail": {
+            "drive_cap": true,
+            "dietary": true,
+            "accessibility": true
+          }
+        },
+        "closed_day_violations": {
+          "score": 1.0,
+          "detail": {
+            "violations": []
+          }
+        },
+        "link_verification_coverage": {
+          "score": 1.0,
+          "detail": {
+            "total_links": 1,
+            "classified": 1
+          }
+        },
+        "budget_band_adherence": {
+          "score": 1.0,
+          "detail": {
+            "contingency_ok": true,
+            "total_ok": true
+          }
+        },
+        "diversity_rule_compliance": {
+          "score": 1.0,
+          "detail": {
+            "dominants": [
+              "fort",
+              "palace",
+              "fort",
+              null,
+              null
+            ],
+            "violation_transitions": []
+          }
+        },
+        "checklist_deadline_correctness": {
+          "score": 1.0,
+          "detail": {
+            "item_count": 1
+          }
+        },
+        "hallucination_gate_cleanliness": {
+          "score": 1.0,
+          "detail": {
+            "incidents": []
+          }
+        }
+      },
+      "overall": 1.0
+    },
+    "senior_packed": {
+      "state": "DONE",
+      "days": 7,
+      "dimensions": {
+        "constraint_satisfaction": {
+          "score": 1.0,
+          "detail": {
+            "drive_cap": true,
+            "dietary": true,
+            "accessibility": true
+          }
+        },
+        "closed_day_violations": {
+          "score": 1.0,
+          "detail": {
+            "violations": []
+          }
+        },
+        "link_verification_coverage": {
+          "score": 1.0,
+          "detail": {
+            "total_links": 1,
+            "classified": 1
+          }
+        },
+        "budget_band_adherence": {
+          "score": 1.0,
+          "detail": {
+            "contingency_ok": true,
+            "total_ok": true
+          }
+        },
+        "diversity_rule_compliance": {
+          "score": 1.0,
+          "detail": {
+            "dominants": [
+              "palace",
+              "market",
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "violation_transitions": []
+          }
+        },
+        "checklist_deadline_correctness": {
+          "score": 1.0,
+          "detail": {
+            "item_count": 1
+          }
+        },
+        "hallucination_gate_cleanliness": {
+          "score": 1.0,
+          "detail": {
+            "incidents": []
+          }
+        }
+      },
+      "overall": 1.0
+    }
+  },
+  "overall_mean": 1.0
+}

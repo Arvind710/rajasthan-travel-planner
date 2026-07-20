@@ -50,9 +50,14 @@ async def _run_persona(persona_name: str, golden_kb, async_session_maker) -> Bla
     return await run_until_wait(bb, ctx, async_session_maker)
 
 
+# Phase 9 §4.1: the full 12-persona roster (was the original 5) -- every
+# golden-trip-parametrized test below runs against all of them.
+ALL_PERSONAS = list(GOLDEN_PERSONAS.keys())
+
+
 @pytest.mark.phase4
 @pytest.mark.asyncio
-@pytest.mark.parametrize("persona_name", ["international_couple", "domestic_weekender", "multigen_family", "backpacker_solo_female", "luxury"])
+@pytest.mark.parametrize("persona_name", ALL_PERSONAS)
 async def test_p4_golden_trip_reaches_done_with_a_full_plan(golden_kb, async_session_maker, persona_name):
     bb = await _run_persona(persona_name, golden_kb, async_session_maker)
 
@@ -73,7 +78,7 @@ async def test_p4_golden_trip_reaches_done_with_a_full_plan(golden_kb, async_ses
 @pytest.mark.phase4
 @pytest.mark.asyncio
 @pytest.mark.inv("INV-1")
-@pytest.mark.parametrize("persona_name", ["international_couple", "domestic_weekender", "multigen_family", "backpacker_solo_female", "luxury"])
+@pytest.mark.parametrize("persona_name", ALL_PERSONAS)
 async def test_p4_golden_trip_hallucination_gate_clean(golden_kb, async_session_maker, persona_name):
     bb = await _run_persona(persona_name, golden_kb, async_session_maker)
     assert bb.gate_incidents == [], f"{persona_name}: unexpected gate incidents {bb.gate_incidents}"
@@ -82,7 +87,7 @@ async def test_p4_golden_trip_hallucination_gate_clean(golden_kb, async_session_
 @pytest.mark.phase4
 @pytest.mark.asyncio
 @pytest.mark.ec("EC-C-03")
-@pytest.mark.parametrize("persona_name", ["international_couple", "domestic_weekender", "multigen_family", "backpacker_solo_female", "luxury"])
+@pytest.mark.parametrize("persona_name", ALL_PERSONAS)
 async def test_p4_golden_trip_zero_closed_day_placements(golden_kb, async_session_maker, persona_name):
     """Hawa Mahal (closed Monday in the golden KB) must never appear if any
     of this persona's itinerary days land on a Monday."""
@@ -135,7 +140,7 @@ async def test_p4_multigen_family_jain_diet_food_section_never_violates(golden_k
 @pytest.mark.phase4
 @pytest.mark.asyncio
 @pytest.mark.ec("EC-C-01")
-@pytest.mark.parametrize("persona_name", ["international_couple", "domestic_weekender", "multigen_family", "backpacker_solo_female", "luxury"])
+@pytest.mark.parametrize("persona_name", ALL_PERSONAS)
 async def test_p4_golden_trip_drive_caps_respected(golden_kb, async_session_maker, persona_name):
     bb = await _run_persona(persona_name, golden_kb, async_session_maker)
     cap = bb.hard_constraints["trip_duration"] * bb.hard_constraints["max_drive_hours_per_day"]

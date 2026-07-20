@@ -1,0 +1,38 @@
+[
+  {
+    "slug": "9-days-rajasthan-forts-palaces",
+    "title": "9 Days in Rajasthan: Forts, Palaces & Royal Romance",
+    "description": "A first-timer's classic Rajasthan circuit -- forts, palaces, and boutique heritage stays, paced for a couple with a splurge night built in.",
+    "days": 9
+  },
+  {
+    "slug": "3-day-rajasthan-weekend",
+    "title": "A 3-Day Rajasthan Weekend Escape",
+    "description": "A tight, efficient 3-day Rajasthan weekend route for a group flying in from a metro -- packed pace, real food stops, zero wasted hours.",
+    "days": 3
+  },
+  {
+    "slug": "7-days-solo-rajasthan-desert",
+    "title": "7 Days Solo in Rajasthan: The Desert Route",
+    "description": "A solo female traveller's 7-day Rajasthan desert route -- hostel-tier stays, vetted neighbourhoods, and honest safety notes throughout.",
+    "days": 7
+  },
+  {
+    "slug": "7-days-luxury-rajasthan-palaces",
+    "title": "Rajasthan by Palace: 7 Days of Royal Stays",
+    "description": "Seven days across Rajasthan's palace hotels and royal experiences -- for travellers who want the real, historic version of luxury.",
+    "days": 7
+  },
+  {
+    "slug": "8-days-rajasthan-photography",
+    "title": "Rajasthan for Photographers: 8 Days of Golden-Hour Light",
+    "description": "An 8-day Rajasthan itinerary built around golden-hour timing, viewpoints, and artisan access -- for travellers planning around the light.",
+    "days": 8
+  },
+  {
+    "slug": "6-days-offbeat-rajasthan",
+    "title": "Offbeat Rajasthan: 6 Days Beyond the Classic Circuit",
+    "description": "For return visitors who've done the classic circuit already -- 6 days weighted toward stepwells, village life, and the non-touristy side of Jaipur.",
+    "days": 6
+  }
+]

@@ -1,7 +1,7 @@
 import type { PlanDocument } from "@/lib/types/plan";
 import { GOLDEN_TRIP } from "@/lib/fixtures/golden-trip";
 import { GOLDEN_PROFILE } from "@/lib/fixtures/golden-profile";
-import { INITIAL_GENERATION_SCRIPT, type ScriptedFrame } from "@/lib/fixtures/sse-script";
+import { INITIAL_GENERATION_SCRIPT, FULL_JOURNEY_SCRIPT, type ScriptedFrame } from "@/lib/fixtures/sse-script";
 import { ADVERSARIAL_PLAN } from "@/lib/fixtures/adversarial";
 
 /**
@@ -24,6 +24,11 @@ export function loadGoldenProfile() {
 
 export function loadGoldenSseScript(): ScriptedFrame[] {
   return INITIAL_GENERATION_SCRIPT;
+}
+
+/** Phase 7: intake → 2-round clarify → the same generation sequence. Used by `/trip/[id]` in fixture mode. */
+export function loadFullJourneySseScript(): ScriptedFrame[] {
+  return FULL_JOURNEY_SCRIPT;
 }
 
 export function loadAdversarialPlan() {
