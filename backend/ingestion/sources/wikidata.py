@@ -1,6 +1,6 @@
 import json
 import urllib.parse
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Iterable
 
 from ..core.source import FetchTask, NormalizedRecord, RawRecord
@@ -34,7 +34,7 @@ class WikidataSource:
         return RawRecord(
             source_name=self.name,
             url=task.url,
-            fetched_at=datetime.utcnow(),
+            fetched_at=datetime.now(timezone.utc),
             status_code=resp.status_code,
             headers=dict(resp.headers),
             body=resp.text

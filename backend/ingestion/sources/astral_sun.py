@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Any, Iterable
 
 from astral import LocationInfo
@@ -31,7 +31,7 @@ class AstralSunSource:
         return RawRecord(
             source_name=self.name,
             url=task.url,
-            fetched_at=datetime.utcnow(),
+            fetched_at=datetime.now(timezone.utc),
             status_code=200,
             headers={},
             body=json.dumps({"info": "Computed via astral library locally"})

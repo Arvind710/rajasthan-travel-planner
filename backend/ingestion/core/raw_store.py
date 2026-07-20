@@ -2,12 +2,24 @@ import gzip
 import hashlib
 import json
 import shutil
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from .source import RawRecord
 
 RAW_DIR = Path("data/raw")
+
+
+def _parse_fetched_at(raw: str) -> datetime:
+    """Some raw cache files were written before all sources consistently
+    used timezone-aware fetched_at (see ingestion/normalize/resolve.py's
+    same-tier comparison) -- normalize naive timestamps to UTC-aware here,
+    the single seam every offline-replayed record passes through, rather
+    than relying on every source's fetch() to have been fixed."""
+    parsed = datetime.fromisoformat(raw)
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed
 
 # EC-E-14: below this free-space ratio, ingestion halts cleanly pre-write
 # rather than risk a partial write or a corrupted Postgres transaction.
@@ -72,7 +84,7 @@ class RawStore:
         return RawRecord(
             source_name=data["source_name"],
             url=data["url"],
-            fetched_at=datetime.fromisoformat(data["fetched_at"]),
+            fetched_at=_parse_fetched_at(data["fetched_at"]),
             status_code=data["status_code"],
             headers=data["headers"],
             body=data["body"]
@@ -89,7 +101,7 @@ class RawStore:
                 yield RawRecord(
                     source_name=data["source_name"],
                     url=data["url"],
-                    fetched_at=datetime.fromisoformat(data["fetched_at"]),
+                    fetched_at=_parse_fetched_at(data["fetched_at"]),
                     status_code=data["status_code"],
                     headers=data["headers"],
                     body=data["body"]
