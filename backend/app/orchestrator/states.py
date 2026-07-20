@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import Awaitable, Callable
 from datetime import date, timedelta
 from typing import Any, Protocol
@@ -229,6 +230,14 @@ def _entry_exit_allows_open_jaw(profile_frozen: Any) -> bool:
     return True  # default: open-jaw allowed unless the user said otherwise
 
 
+# Inner budget for routing.justify()'s LLM call, kept well under
+# ROUTE_SEARCH's outer wall_clock_budget_s (policies.py) so a slow response
+# degrades gracefully (see the try/except in RouteSearchHandler.run below)
+# instead of the outer timeout cancelling the whole handler and losing the
+# already-enumerated circuit.
+ROUTE_JUSTIFY_TIMEOUT_S = 14.0
+
+
 class RouteSearchHandler:
     """Phase 4 §4.4: deterministic circuit enumeration + scoring, one LLM
     call to pick among the top 3 and write the why/rejected prose."""
@@ -274,10 +283,36 @@ class RouteSearchHandler:
             bb.route_candidates = top3
 
             rejected = festival_dropped + (routing.annotate_rejected_cities(top3[0], candidates, max_drive) if top3 else [])
-            chosen_id, why, rejected_lines, tokens = await routing.justify(
-                ctx.gateway, trip_id=bb.trip_id, candidates=top3, rejected_cities=rejected
-            )
-            bb.spend(ModelTier.GROQ_70B.value, tokens)
+            # The circuit enumeration above (candidates/audits/top3) is all
+            # deterministic local work -- only this one LLM call to pick
+            # among them and write the why/rejected prose can run long. The
+            # OUTER engine-level wall-clock timeout (policies.py) wraps this
+            # entire handler, so if IT fires instead of this inner one, the
+            # whole state gets cancelled mid-flight and `bb.route` (assigned
+            # below) never gets set at all -- the trip then degrades to
+            # COMPOSE with an empty route, i.e. the "0 cities" plan found
+            # live in production. Bounding just the LLM call and falling
+            # back to the best-scored candidate (routing.justify's own
+            # deterministic_fallback pattern) keeps the real circuit-picking
+            # work intact even when the prose generation is what's slow.
+            try:
+                chosen_id, why, rejected_lines, tokens = await asyncio.wait_for(
+                    routing.justify(ctx.gateway, trip_id=bb.trip_id, candidates=top3, rejected_cities=rejected),
+                    timeout=ROUTE_JUSTIFY_TIMEOUT_S,
+                )
+                bb.spend(ModelTier.GROQ_70B.value, tokens)
+            except TimeoutError:
+                chosen_id = top3[0].candidate_id
+                why = "Selected the best-scoring circuit for your preferences (detailed reasoning was skipped -- the planning service was slow to respond)."
+                rejected_lines = []
+                bb.error = {"state": "ROUTE_SEARCH", "reason": "justify_skipped", "note": "degraded"}
+                await ctx.bus.publish(
+                    bb.trip_id,
+                    NoticeEvent(
+                        code="ROUTE_JUSTIFY_DEGRADED",
+                        message="We picked your route, but the detailed reasoning behind it was skipped (planning service was slow).",
+                    ),
+                )
             # EC-C-13: a festival-driven drop must survive to the final plan's
             # reasoning layer even if the LLM's own "rejected" prose happened
             # to omit it (INV-3 -- no silent degradation of a safety-relevant
@@ -767,6 +802,19 @@ class VerifyHandler:
         return StateResult(next_state="COMPOSE")
 
 
+# Inner budget for composer.polish()'s LLM call, kept well under COMPOSE's
+# outer wall_clock_budget_s=75.0 (policies.py). COMPOSE has no on_timeout
+# override there (defaults to "fail"), by design -- every other state
+# degrades FORWARD to COMPOSE, so a hard-failed COMPOSE means the trip's
+# fully-assembled plan (composer.assemble(bb), already computed above,
+# deterministic) is thrown away with nothing to degrade forward TO. A slow
+# (not erroring) polish call used to fall through to that outer timeout
+# uncaught -- found live in production. Routing it through the SAME
+# except-and-skip-polish path already used for provider errors below fixes
+# it without touching the outer policy or the hallucination gate.
+COMPOSE_POLISH_TIMEOUT_S = 55.0
+
+
 class ComposeHandler:
     """Phase 4 §4.6/§4.7: assemble the PlanDocument, one LLM polish call,
     then the hallucination gate before the trip is allowed to reach DONE."""
@@ -776,9 +824,11 @@ class ComposeHandler:
     async def run(self, bb: Blackboard, ctx: EngineContext) -> StateResult:
         plan = composer.assemble(bb)
         try:
-            plan, tokens = await composer.polish(ctx.gateway, trip_id=bb.trip_id, plan=plan)
+            plan, tokens = await asyncio.wait_for(
+                composer.polish(ctx.gateway, trip_id=bb.trip_id, plan=plan), timeout=COMPOSE_POLISH_TIMEOUT_S
+            )
             bb.spend(ModelTier.GROQ_70B.value, tokens)
-        except (LLMProviderError, LLMSchemaError, LLMLengthError):
+        except (LLMProviderError, LLMSchemaError, LLMLengthError, TimeoutError):
             # EC-F-05: post-freeze, a provider outage must never kill the
             # trip. Every other post-freeze state degrades FORWARD to
             # COMPOSE -- so COMPOSE itself has to be able to finish without
@@ -793,7 +843,7 @@ class ComposeHandler:
                 bb.trip_id,
                 NoticeEvent(
                     code="COMPOSE_DEGRADED",
-                    message="The final tone-polish step was skipped (planning service unreachable) -- your plan is complete, just less lyrical.",
+                    message="The final tone-polish step was skipped (planning service unreachable or slow to respond) -- your plan is complete, just less lyrical.",
                 ),
             )
 
