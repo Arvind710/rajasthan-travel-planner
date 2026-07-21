@@ -7,6 +7,7 @@ never invents a circuit, it only narrates one we already computed.
 """
 
 import itertools
+from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
 
@@ -23,6 +24,15 @@ from app.models.traveller import PaceLevel
 from app.orchestrator.blackboard import RejectedCity, RouteCandidateAudit
 
 MAX_CITIES_PER_CIRCUIT = 6
+# Path count is factorial in the candidate pool: sum(P(n,k) for k<=6) is
+# ~29k paths at n=8 but ~1.2B at n=35 -- the enriched production KB's 35
+# cities OOM-killed the 1GB Railway container inside ROUTE_SEARCH (and the
+# stream-triggered resume() re-entered the same state, crash-looping the
+# service). Only the top cities by taste fit are worth permuting anyway;
+# everything cut here still gets its quantified "rejected because" line via
+# annotate_rejected_cities, which sees the full scored pool. 8 also keeps
+# the dense-matrix worst case under ~2s of (event-loop-blocking) CPU.
+MAX_CANDIDATE_CITIES = 8
 TOP_N_CANDIDATES = 3
 _BACKTRACK_PENALTY_WEIGHT = 0.5
 _FATIGUE_HOURS_WEIGHT = 0.3
@@ -177,16 +187,18 @@ def _enumerate_paths(
     road_hours: dict[tuple[str, str], RoadLeg],
     max_total_hours: float,
     max_cities: int,
-) -> list[list[CityCandidate]]:
+) -> Iterator[list[CityCandidate]]:
     """DFS with incremental pruning (EC-C-10: bounded, not a blind
     permutation blow-up) -- abandons a partial path the moment its
-    accumulated road hours exceed the trip's total drive-hour budget."""
+    accumulated road hours exceed the trip's total drive-hour budget.
+    Yields each path as it is discovered (same deterministic DFS pre-order
+    as before): materializing the whole permutation space into a list is
+    what blew a 1GB container at 35 candidate cities."""
     by_id = {c.id: c for c in cities}
-    results: list[list[CityCandidate]] = []
 
-    def dfs(path: list[str], hours_so_far: float, visited: set[str]) -> None:
+    def dfs(path: list[str], hours_so_far: float, visited: set[str]) -> Iterator[list[CityCandidate]]:
         if len(path) >= 1:
-            results.append([by_id[cid] for cid in path])
+            yield [by_id[cid] for cid in path]
         if len(path) >= max_cities:
             return
         for city in cities:
@@ -203,13 +215,12 @@ def _enumerate_paths(
                 new_hours = hours_so_far
             visited.add(city.id)
             path.append(city.id)
-            dfs(path, new_hours, visited)
+            yield from dfs(path, new_hours, visited)
             path.pop()
             visited.discard(city.id)
 
     for start in cities:
-        dfs([start.id], 0.0, {start.id})
-    return results
+        yield from dfs([start.id], 0.0, {start.id})
 
 
 def _path_road_hours(path: list[CityCandidate], road_hours: dict[tuple[str, str], RoadLeg]) -> float:
@@ -239,6 +250,17 @@ def enumerate_circuits(
     if not cities or total_nights <= 0:
         return []
 
+    if len(cities) > MAX_CANDIDATE_CITIES:
+        # Deterministic top-K (INV-4: taste fit, then content depth, then id)
+        # keeping the survivors in their original relative order so the DFS
+        # enumeration order -- and therefore which ordering first claims a
+        # city set below -- stays a pure function of the candidate list.
+        keep = {
+            c.id
+            for c in sorted(cities, key=lambda c: (-c.taste_fit, -c.schedulable_units, c.id))[:MAX_CANDIDATE_CITIES]
+        }
+        cities = [c for c in cities if c.id in keep]
+
     max_cities = min(max_cities, len(cities))
     drive_budget = total_nights * max_drive_hours_per_day
     paths = _enumerate_paths(cities, road_hours, drive_budget, max_cities)
@@ -249,13 +271,26 @@ def enumerate_circuits(
         if len(path) < 1:
             continue
         city_set = frozenset(c.id for c in path)
-        # One ordering per city set: keep the cheapest (lowest road hours) --
-        # a worse-ordered duplicate of the same cities never outranks it.
+        # One audit per city set: the first ordering (in deterministic DFS
+        # order) to pass every feasibility filter below claims the set, so a
+        # set already claimed can be skipped before any scoring work. An
+        # ordering that FAILS a filter never claims -- a later ordering of
+        # the same cities still gets its chance.
+        if city_set in seen_city_sets:
+            continue
         forward_hours = _path_road_hours(path, road_hours)
         return_leg = road_hours.get((path[-1].id, path[0].id)) if not open_jaw_allowed and len(path) > 1 else None
         total_hours = forward_hours + (return_leg.hours if return_leg else 0.0)
         if total_hours > drive_budget:
             continue
+
+        # Cheap length-based check first: with a dense road matrix most long
+        # paths die here, and running it before allocate_nights (which is
+        # the loop's expensive step) is what keeps the worst case fast. The
+        # filters are independent, so the surviving set is unchanged.
+        hotel_changes = len(path) - 1
+        if pace != PaceLevel.packed and hotel_changes > 0 and (total_nights / max(hotel_changes, 1)) < 2:
+            continue  # violates "<=1 hotel change per 2 nights" unless packed
 
         nights_alloc = allocate_nights(path, total_nights, pace)
         if not nights_alloc:
@@ -270,12 +305,6 @@ def enumerate_circuits(
         ):
             continue
 
-        hotel_changes = len(path) - 1
-        if pace != PaceLevel.packed and hotel_changes > 0 and (total_nights / max(hotel_changes, 1)) < 2:
-            continue  # violates "<=1 hotel change per 2 nights" unless packed
-
-        if city_set in seen_city_sets:
-            continue
         seen_city_sets.add(city_set)
 
         # Diminishing returns past ~1.5x a city's ideal_nights: rewards depth
