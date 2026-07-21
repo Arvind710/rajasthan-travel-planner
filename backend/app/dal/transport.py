@@ -4,9 +4,24 @@ from pydantic import BaseModel
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import ModeRule, Rental, ScenicRoute
+from app.db.models import ModeRule, PracticalIntel, Rental, ScenicRoute
 from app.db.models import TransportLeg as TransportLegRow
 from app.models.kb import EntityEnvelope
+
+
+async def intracity_note_for(session: AsyncSession, city_id: str) -> str | None:
+    """Within-city transport note (metro/autos/e-rickshaws/ride-hailing) from
+    the KB's `practical_intel` "Getting around {City}" rows -- data, not a
+    hardcoded dict. Returns None if the city has no row (caller falls back to a
+    reasonable generic recommendation)."""
+    stmt = (
+        select(PracticalIntel)
+        .where(PracticalIntel.city_id == city_id, PracticalIntel.name.like("Getting around%"))
+        .order_by(PracticalIntel.id)
+        .limit(1)
+    )
+    row = (await session.execute(stmt)).scalars().first()
+    return row.description if row else None
 
 
 def leg_pattern_for(origin_city_id: str, destination_city_id: str) -> str:

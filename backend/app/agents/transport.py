@@ -43,6 +43,15 @@ _INTRACITY_DEFAULTS: dict[str, str] = {
     "jodhpur": "No metro; autos are the main mode, Uber/Ola coverage is patchy near the old city.",
     "jaisalmer": "Small enough to walk within the fort/old city; autos for anything further out.",
     "pushkar": "Walkable town centre; autos for the outskirts.",
+    "ajmer": "No metro; autos/e-rickshaws are the mainstay, Ola/Uber have moderate coverage.",
+    "bikaner": "No metro; autos and e-rickshaws cover the city; ride-hailing coverage is limited.",
+    "kota": "No metro; autos, e-rickshaws and city buses; Ola/Uber available but patchy.",
+    "mount_abu": "Compact hill town best walked; shared taxis/autos for the viewpoints and Guru Shikhar.",
+    "bundi": "Walkable old town; autos for the outskirts and the railway station.",
+    "chittorgarh": "No metro; autos/e-rickshaws in town, hire a vehicle for the hilltop fort circuit.",
+    "bharatpur": "Autos/e-rickshaws in town; cycle-rickshaws and hired cycles are the norm inside Keoladeo park.",
+    "alwar": "No metro; autos/e-rickshaws; hire a car for Sariska and Bhangarh day trips.",
+    "mandawa": "Walkable haveli town; autos and hotel-arranged cars for the wider Shekhawati circuit.",
 }
 _INTRACITY_DEFAULT_FALLBACK = "No metro; rely on autos/e-rickshaws and hotel-arranged taxis -- confirm Uber/Ola coverage locally."
 
@@ -333,9 +342,12 @@ async def build_transport_section(
     )
     checklist = build_booking_checklist(leg_plans, experience_windows)
 
-    intracity_defaults = {
-        name: _INTRACITY_DEFAULTS.get(cid, _INTRACITY_DEFAULT_FALLBACK) for cid, name, _n in city_sequence
-    }
+    # Within-city transport now lives in the KB (practical_intel "Getting
+    # around" rows); fall back to the in-code note only if a city has no row.
+    intracity_defaults: dict[str, str] = {}
+    for cid, name, _n in city_sequence:
+        note = await transport_dal.intracity_note_for(session, cid)
+        intracity_defaults[name] = note or _INTRACITY_DEFAULTS.get(cid, _INTRACITY_DEFAULT_FALLBACK)
 
     return legs, checklist, intracity_defaults, tokens
 

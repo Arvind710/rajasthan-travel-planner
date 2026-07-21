@@ -63,6 +63,15 @@ def main() -> None:
     state = None
     rounds = 0
     while time.monotonic() < deadline:
+        # A real client always has the SSE stream open while it waits, which
+        # is what triggers a paused trip's resume (GET /stream fires it --
+        # see app/api/trips.py). Pure REST polling here would silently miss
+        # that and hang forever on any INTAKE/provider timeout pause.
+        try:
+            with client.stream("GET", f"/api/v1/trips/{trip_id}/stream", timeout=2.0) as sr:
+                next(sr.iter_lines(), None)
+        except httpx.HTTPError:
+            pass
         r = client.get(f"/api/v1/trips/{trip_id}/plan")
         body = r.json()
         state = body.get("state")
