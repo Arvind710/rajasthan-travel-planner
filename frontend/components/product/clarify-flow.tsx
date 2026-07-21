@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { Compass } from "lucide-react";
 import { QuestionCard } from "@/components/product/question-card";
 import { AnsweredSummaryRow } from "@/components/product/answered-summary-row";
 import { AdvisoryBanner } from "@/components/product/advisory-banner";
@@ -21,6 +22,71 @@ interface AnsweredEntry {
   question: QuestionItem;
   answerLabel: string;
   round: number;
+}
+
+// Honest rotating copy for the gap after a round is submitted. The backend is
+// re-reading the answers and deciding whether it needs one more round or is
+// ready to start planning — so these are true for BOTH outcomes (never
+// "mapping your route", which would be a lie if another question is coming).
+const HANDOFF_LINES = ["Reading your answers…", "Working out the best plan for you…", "Almost there…"];
+const HANDOFF_ROTATE_MS = 2400;
+
+/**
+ * The between-rounds / handoff-to-planning moment. Answering the last question
+ * used to leave the screen frozen on the collapsed summary rows with no sign
+ * the app was still working (and, at a round boundary, questions would later
+ * "pop up" out of nowhere). This animated panel makes the wait legible: it
+ * appears the instant a round is sent and is cleared by the parent the moment
+ * the next questions merge in or the generation theatre takes over.
+ */
+function ClarifyHandoff({ reducedMotion }: { reducedMotion: boolean }) {
+  const [lineIndex, setLineIndex] = React.useState(0);
+
+  React.useEffect(() => {
+    if (reducedMotion) return;
+    const id = window.setInterval(() => setLineIndex((i) => (i + 1) % HANDOFF_LINES.length), HANDOFF_ROTATE_MS);
+    return () => window.clearInterval(id);
+  }, [reducedMotion]);
+
+  return (
+    <motion.div
+      layout
+      initial={reducedMotion ? undefined : { opacity: 0, y: 12 }}
+      animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, ease: [0.22, 0.61, 0.36, 1] }}
+      className="flex items-center gap-4 rounded-[var(--radius-card)] border border-border-subtle bg-surface-indigo-soft px-4 py-4"
+    >
+      <span className="relative flex h-11 w-11 flex-none items-center justify-center">
+        {!reducedMotion && (
+          <motion.span
+            aria-hidden="true"
+            className="absolute inset-0 rounded-full bg-indigo-600/20"
+            animate={{ scale: [1, 1.3, 1], opacity: [0.7, 0, 0.7] }}
+            transition={{ duration: 2, ease: "easeInOut", repeat: Infinity }}
+          />
+        )}
+        <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-indigo-700 text-fg-inverse">
+          <Compass className="h-5 w-5" aria-hidden="true" />
+        </span>
+      </span>
+      <div className="min-w-0">
+        <p className="text-caption font-semibold uppercase tracking-widest text-indigo-700">Building your plan</p>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.p
+            key={reducedMotion ? "static" : lineIndex}
+            aria-live="polite"
+            className="mt-0.5 text-body text-fg-primary"
+            initial={reducedMotion ? undefined : { opacity: 0, y: 6 }}
+            animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+            exit={reducedMotion ? undefined : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.3, ease: [0.22, 0.61, 0.36, 1] }}
+          >
+            {reducedMotion ? HANDOFF_LINES[0] : HANDOFF_LINES[lineIndex]}
+          </motion.p>
+        </AnimatePresence>
+      </div>
+    </motion.div>
+  );
 }
 
 export interface ClarifyFlowProps {
@@ -47,6 +113,12 @@ export function ClarifyFlow({ tripId, onAdvanceFixture, className }: ClarifyFlow
   const [answered, setAnswered] = React.useState<Record<string, AnsweredEntry>>({});
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [submittingId, setSubmittingId] = React.useState<string | null>(null);
+  // True from the moment a whole round is sent until the backend responds —
+  // either by merging the next round's questions (effect below clears it) or
+  // by freezing the profile, at which point the parent swaps this whole view
+  // for the generation theatre. Drives the ClarifyHandoff panel so the wait is
+  // never a frozen screen.
+  const [awaitingReply, setAwaitingReply] = React.useState(false);
   const lastMergedRoundRef = React.useRef(0);
   type AnswerPayload = { quickOptions?: string[]; freeText?: string; youDecide?: boolean };
   // Synchronous mirror of the answers collected so far (state updates are
@@ -69,6 +141,9 @@ export function ClarifyFlow({ tripId, onAdvanceFixture, className }: ClarifyFlow
   React.useEffect(() => {
     if (!questionRound || questionRound.round <= lastMergedRoundRef.current) return;
     lastMergedRoundRef.current = questionRound.round;
+    // The next round has arrived — stop showing the handoff panel and reveal
+    // its questions.
+    setAwaitingReply(false);
     setSeenQuestions((prev) => {
       const known = new Set(prev.map((s) => s.question.id));
       const additions = questionRound.questions.filter((q) => !known.has(q.id)).map((question) => ({ question, round: questionRound.round }));
@@ -137,6 +212,9 @@ export function ClarifyFlow({ tripId, onAdvanceFixture, className }: ClarifyFlow
     } finally {
       setSubmittingId(null);
     }
+    // The round is on its way to the backend; show the handoff panel until the
+    // next round merges or the theatre takes over.
+    setAwaitingReply(true);
     onAdvanceFixture();
   };
 
@@ -222,6 +300,8 @@ export function ClarifyFlow({ tripId, onAdvanceFixture, className }: ClarifyFlow
             })}
           </AnimatePresence>
         </ul>
+
+        <AnimatePresence>{awaitingReply && <ClarifyHandoff key="handoff" reducedMotion={reducedMotion} />}</AnimatePresence>
       </div>
     </div>
   );

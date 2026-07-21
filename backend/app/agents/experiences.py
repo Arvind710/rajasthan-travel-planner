@@ -13,15 +13,19 @@ narration already produced.
 """
 
 import copy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.agents.rerank import RerankCandidate, RerankGroup, rerank_groups
+from app.agents.semantic import build_semantic_query, query_embedding_for
 from app.dal import experiences as experiences_dal
-from app.dal.scoring import Dials, hybrid_rank
+from app.dal.retrieve import embeddings_for
+from app.dal.scoring import Dials, Scored, hybrid_rank
 from app.dal.taste import tags_for
+from app.llm.client import LLMGateway
 from app.models.kb import EntityEnvelope
 from app.models.traveller import TravellerProfile
 
@@ -36,6 +40,20 @@ _LUXURY_DIAL_THRESHOLD = 3.0
 class ExclusionNote:
     entity_name: str
     reason: str
+
+
+@dataclass
+class CityExperiencePool:
+    """Everything the section needs for one city: the ranked entities plus the
+    ranking state (scored order + taste tags) the confidence-gated rerank
+    needs, alongside the ethics/occasion outputs."""
+
+    ranked: list[EntityEnvelope]
+    notes: list[ExclusionNote]
+    jeep_alt: EntityEnvelope | None
+    signature: list[EntityEnvelope]
+    scored: list[Scored] = field(default_factory=list)
+    tags: dict[str, dict[str, float]] = field(default_factory=dict)
 
 
 def apply_ethics_filter(candidates: list[EntityEnvelope]) -> tuple[list[EntityEnvelope], list[ExclusionNote]]:
@@ -75,11 +93,30 @@ async def ranked_candidates_for_city(
     dials: Dials,
     occasion_trigger: bool,
 ) -> tuple[list[EntityEnvelope], list[ExclusionNote], EntityEnvelope | None, list[EntityEnvelope]]:
-    """Returns (ranked candidates, ethics exclusion notes, jeep alternative
-    if one exists in this city and an elephant ride was filtered, and the
-    ordered `signature` picks that must be guaranteed a slot in this city --
-    the jeep substitute and, for a luxury/occasion profile, the top royal
-    experience -- even if every free block is already spoken for)."""
+    """Public 4-tuple view used by the revision path and tests -- the ranked
+    candidates, ethics exclusion notes, jeep alternative, and signature picks.
+    Wraps `_pool_for_city`, which additionally carries the scoring state the
+    reranker needs."""
+    pool = await _pool_for_city(
+        session, city_id, taste_vector=taste_vector, dials=dials, occasion_trigger=occasion_trigger
+    )
+    return pool.ranked, pool.notes, pool.jeep_alt, pool.signature
+
+
+async def _pool_for_city(
+    session: AsyncSession,
+    city_id: str,
+    *,
+    taste_vector: dict[str, float],
+    dials: Dials,
+    occasion_trigger: bool,
+    query_embedding: list[float] | None = None,
+) -> CityExperiencePool:
+    """The deterministic per-city pool: ethics-filtered, taste-ranked, with the
+    jeep substitute and occasion/luxury boost applied. Also returns the scored
+    order + taste tags so the caller can run the confidence-gated rerank.
+    `query_embedding` (when semantic ranking is on) feeds hybrid_rank's v_score
+    arm; None -> taste-only, the default."""
     experiences = await experiences_dal.search(session, city_id)
     royal = await experiences_dal.royal_experiences_for(session, city_id)
     viewpoints = await experiences_dal.viewpoints_for(session, city_id)
@@ -94,19 +131,25 @@ async def ranked_candidates_for_city(
 
     all_candidates = safe_experiences + royal + viewpoints
     if not all_candidates:
-        return [], notes, jeep_alt, ([jeep_alt] if jeep_alt is not None else [])
+        return CityExperiencePool(
+            ranked=[], notes=notes, jeep_alt=jeep_alt, signature=([jeep_alt] if jeep_alt is not None else [])
+        )
 
     tags_exp = await tags_for(session, "experiences", [e.id for e in safe_experiences])
     tags_royal = await tags_for(session, "royal_experiences", [e.id for e in royal])
     tags_view = await tags_for(session, "viewpoints", [e.id for e in viewpoints])
     tags: dict[str, dict[str, float]] = {**tags_exp, **tags_royal, **tags_view}
 
+    embs: dict[str, list[float]] = {}
+    if query_embedding:
+        for table, rows in (("experiences", safe_experiences), ("royal_experiences", royal), ("viewpoints", viewpoints)):
+            embs.update(await embeddings_for(session, table, [e.id for e in rows]))
     scored = hybrid_rank(
         [
-            {"id": c.id, "entity": c, "embedding": None, "taste_tags": tags.get(c.id, {}), "base_quality": c.confidence or 0.5}
+            {"id": c.id, "entity": c, "embedding": embs.get(c.id), "taste_tags": tags.get(c.id, {}), "base_quality": c.confidence or 0.5}
             for c in all_candidates
         ],
-        None,
+        query_embedding,
         taste_vector,
         dials,
     )
@@ -141,7 +184,9 @@ async def ranked_candidates_for_city(
         if top_royal is not None and top_royal.id not in {s.id for s in signature}:
             signature.append(top_royal)
 
-    return ranked, notes, jeep_alt, signature
+    return CityExperiencePool(
+        ranked=ranked, notes=notes, jeep_alt=jeep_alt, signature=signature, scored=scored, tags=tags
+    )
 
 
 @dataclass
@@ -268,43 +313,111 @@ def _guarantee_signature_placed(
             used_ids.add(entity.id)
 
 
+def _exp_rerank_facts(entity: EntityEnvelope, entity_tags: dict[str, float]) -> dict[str, Any]:
+    return {
+        "name": entity.name,
+        "kind": entity.kind,
+        "taste_tags": sorted(entity_tags.keys()),
+        "confidence": entity.confidence,
+    }
+
+
+async def _rerank_experience_pools(
+    gateway: LLMGateway,
+    *,
+    trip_id: str,
+    pools: dict[str, CityExperiencePool],
+    occasion_trigger: bool,
+    luxury_trigger: bool,
+    rubric: str,
+) -> int:
+    """Confidence-gated rerank of the plain-taste cities only. When the trip
+    carries an occasion or a luxury-leaning dial, the deterministic ordering
+    already encodes a real preference (royal/romantic to the front, EC-D-02)
+    and must never be reordered -- so the whole rerank is skipped. Cities with
+    an ethics jeep substitution are likewise left untouched (the substitute is
+    pinned first by construction). No-ops on replay/fixture-miss or failure."""
+    if occasion_trigger or luxury_trigger:
+        return 0
+    groups = [
+        RerankGroup(
+            key=city_id,
+            label=city_id,
+            candidates=[
+                RerankCandidate(id=s.entity.id, score=s.score, facts=_exp_rerank_facts(s.entity, pool.tags.get(s.entity.id, {})))
+                for s in pool.scored
+            ],
+        )
+        for city_id, pool in pools.items()
+        if pool.jeep_alt is None and len(pool.scored) >= 2
+    ]
+    if not groups:
+        return 0
+    outcome = await rerank_groups(gateway, agent="experiences", trip_id=trip_id, groups=groups, rubric=rubric)
+    if outcome.used_llm:
+        for city_id, order in outcome.order_by_key.items():
+            pool = pools.get(city_id)
+            if pool is None:
+                continue
+            by_id = {s.entity.id: s for s in pool.scored}
+            reordered = [by_id[i] for i in order if i in by_id]
+            if reordered:
+                pool.scored = reordered
+                pool.ranked = [s.entity for s in reordered]
+    return outcome.total_tokens
+
+
 async def build_experiences_section(
     session: AsyncSession,
+    gateway: LLMGateway,
     *,
+    trip_id: str,
     itinerary_days: list[dict[str, Any]],
     itinerary_working: list[dict[str, Any]],
     profile_frozen: TravellerProfile,
     taste_vector: dict[str, float],
     dials: Dials,
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[ExclusionNote]]:
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[ExclusionNote], int]:
     """Returns (updated itinerary day dicts, booking_checklist entries to
-    merge into the shared trip checklist, every ethics exclusion made)."""
+    merge into the shared trip checklist, every ethics exclusion made, and the
+    LLM tokens spent by the confidence-gated rerank)."""
     slots = find_fillable_slots(itinerary_working)
     occasion_trigger = _occasion_trigger(profile_frozen)
+    luxury_trigger = dials.luxury_authenticity <= _LUXURY_DIAL_THRESHOLD
+
+    semantic_query = build_semantic_query("experiences", taste_vector=taste_vector, dials=dials)
+    query_embedding = query_embedding_for(semantic_query)
 
     city_ids = sorted({s.city_id for s in slots} | {d["city_id"] for d in itinerary_working})
-    ranked_by_city: dict[str, list[EntityEnvelope]] = {}
-    signature_by_city: dict[str, list[EntityEnvelope]] = {}
+    pools: dict[str, CityExperiencePool] = {}
     exclusions: list[ExclusionNote] = []
     jeep_substitution_by_city: dict[str, str] = {}
 
     for city_id in city_ids:
-        ranked, notes, jeep_alt, signature = await ranked_candidates_for_city(
-            session, city_id, taste_vector=taste_vector, dials=dials, occasion_trigger=occasion_trigger
+        pool = await _pool_for_city(
+            session, city_id, taste_vector=taste_vector, dials=dials,
+            occasion_trigger=occasion_trigger, query_embedding=query_embedding,
         )
-        ranked_by_city[city_id] = ranked
-        if signature:
-            signature_by_city[city_id] = signature
-        exclusions.extend(notes)
-        if jeep_alt is not None and any("elephant" in n.reason for n in notes):
+        pools[city_id] = pool
+        exclusions.extend(pool.notes)
+        if pool.jeep_alt is not None and any("elephant" in n.reason for n in pool.notes):
             jeep_substitution_by_city[city_id] = "Substituted for an elephant-ride option we don't offer on welfare grounds."
+
+    rerank_tokens = await _rerank_experience_pools(
+        gateway, trip_id=trip_id, pools=pools,
+        occasion_trigger=occasion_trigger, luxury_trigger=luxury_trigger,
+        rubric=semantic_query,
+    )
+
+    ranked_by_city: dict[str, list[EntityEnvelope]] = {city_id: p.ranked for city_id, p in pools.items()}
+    signature_by_city: dict[str, list[EntityEnvelope]] = {city_id: p.signature for city_id, p in pools.items() if p.signature}
 
     used_ids: set[str] = set()
     picks_by_slot: dict[tuple[int, str], EntityEnvelope] = {}
     checklist_entries: list[dict[str, Any]] = []
     for slot in sorted(slots, key=lambda s: (s.day_number, s.time_block_combined)):
-        pool = ranked_by_city.get(slot.city_id, [])
-        entity = next((e for e in pool if e.id not in used_ids), None)
+        city_ranked = ranked_by_city.get(slot.city_id, [])
+        entity = next((e for e in city_ranked if e.id not in used_ids), None)
         if entity is None:
             continue  # genuinely leave this slot free -- never force a low-quality match
         used_ids.add(entity.id)
@@ -323,7 +436,7 @@ async def build_experiences_section(
     checklist_entries.extend(
         _signature_checklist_entries(updated_days, itinerary_working, signature_by_city, checklist_entries)
     )
-    return updated_days, checklist_entries, exclusions
+    return updated_days, checklist_entries, exclusions, rerank_tokens
 
 
 def _signature_checklist_entries(

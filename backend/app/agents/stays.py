@@ -16,9 +16,12 @@ from urllib.parse import quote_plus
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.agents.rerank import RerankCandidate, RerankGroup, rerank_groups
 from app.agents.schemas import StaysJustifyResult
+from app.agents.semantic import build_semantic_query, query_embedding_for
 from app.dal import stays as stays_dal
-from app.dal.scoring import Dials, hybrid_rank
+from app.dal.retrieve import embeddings_for
+from app.dal.scoring import Dials, Scored, hybrid_rank
 from app.dal.taste import tags_for
 from app.llm.client import LLMGateway
 from app.llm.types import ModelTier
@@ -42,6 +45,24 @@ def _is_desert_camp(entity: EntityEnvelope) -> bool:
     return "camp" in text
 
 
+def _band_rank(entity: EntityEnvelope) -> int:
+    return _BAND_ORDER.get(str((entity.extra or {}).get("price_band") or ""), 1)
+
+
+def _rerank_facts(entity: EntityEnvelope, entity_tags: dict[str, float]) -> dict[str, Any]:
+    """Compact, already-grounded fields for the reranker to reason over -- only
+    values already present on the KB row, never anything derived or invented."""
+    extra = entity.extra or {}
+    return {
+        "name": entity.name,
+        "kind": entity.kind,
+        "price_band": extra.get("price_band"),
+        "amenities": extra.get("amenities"),
+        "taste_tags": sorted(entity_tags.keys()),
+        "confidence": entity.confidence,
+    }
+
+
 @dataclass
 class CityStayPick:
     city_id: str
@@ -57,6 +78,33 @@ class CityStayPick:
     # this city's KB rows (an honestly-flagged gap, never silently ignored),
     # None if solo-female mode wasn't requested.
     solo_female_vetted: bool | None = None
+    # Internal ranking state carried between the deterministic pass and the
+    # confidence-gated rerank (item #1): the full scored order, the taste tags
+    # per candidate (for building rerank facts), and how many leading entries
+    # are hard-preference-pinned (solo-female vetted) and must never be demoted.
+    scored: list[Scored] = field(default_factory=list)
+    tags: dict[str, dict[str, float]] = field(default_factory=dict)
+    pinned_prefix: int = 0
+
+
+def _apply_ranked(pick: CityStayPick) -> None:
+    """(Re)derive the top / runner-up / cheaper / splurge slots and score deltas
+    from `pick.scored`. Called once after the deterministic rank and again
+    after a rerank reorders that list."""
+    scored = pick.scored
+    pick.top = scored[0].entity if scored else None
+    pick.runner_up = scored[1].entity if len(scored) > 1 else None
+    top_band_rank = _band_rank(pick.top) if pick.top else 1
+    pick.cheaper = next((s.entity for s in scored if _band_rank(s.entity) < top_band_rank), None)
+    pick.splurge = next((s.entity for s in reversed(scored) if _band_rank(s.entity) > top_band_rank), None)
+    if pick.top and pick.runner_up:
+        pick.score_deltas = {
+            "top_score": round(scored[0].score, 4),
+            "runner_up_score": round(scored[1].score, 4),
+            "delta": round(scored[0].score - scored[1].score, 4),
+        }
+    else:
+        pick.score_deltas = {}
 
 
 def _must_have_amenities(profile: TravellerProfile, month: int | None, accessibility_required: bool) -> list[str]:
@@ -102,10 +150,14 @@ async def pick_for_city(
     hard_constraints: dict[str, Any],
     month: int | None,
     forced_price_bands: list[str] | None = None,
+    query_embedding: list[float] | None = None,
 ) -> CityStayPick:
     """`forced_price_bands`: the Budget Agent's arbitration loop (§4.6,
     EC-D-04) re-invokes this with a tightened band instead of the profile's
-    own budget style -- accessibility is still never relaxed either way."""
+    own budget style -- accessibility is still never relaxed either way.
+    `query_embedding`: when semantic ranking is on, the embedded traveller
+    query whose cosine similarity to each stay feeds hybrid_rank's v_score arm
+    (None -> taste-only, the default)."""
     budget_style = hard_constraints.get("budget_style") or "mid_range"
     price_bands = forced_price_bands or stays_dal.BANDS_BY_STYLE.get(budget_style, stays_dal.BANDS_BY_STYLE["mid_range"])
     accessibility_required = bool(hard_constraints.get("accessibility_required"))
@@ -133,12 +185,13 @@ async def pick_for_city(
     if not candidates:
         return CityStayPick(city_id=city_id, city_name=city_name, degraded=True)
 
+    embs = await embeddings_for(session, "stays", [c.id for c in candidates]) if query_embedding else {}
     scored = hybrid_rank(
         [
-            {"id": c.id, "entity": c, "embedding": None, "taste_tags": tags.get(c.id, {}), "base_quality": c.confidence or 0.5}
+            {"id": c.id, "entity": c, "embedding": embs.get(c.id), "taste_tags": tags.get(c.id, {}), "base_quality": c.confidence or 0.5}
             for c in candidates
         ],
-        None,
+        query_embedding,
         taste_vector,
         dials,
     )
@@ -147,45 +200,28 @@ async def pick_for_city(
     # mode -- reorder (never filter out; the accessibility precedent in
     # _search_with_relaxation covers true hard exclusion) so a vetted
     # property always wins the top slot when one exists in this city's KB.
+    # These vetted leaders are also pinned against the downstream reranker.
     solo_female_vetted: bool | None = None
+    pinned_prefix = 0
     if bool(hard_constraints.get("solo_female_mode")) and scored:
         vetted = [s for s in scored if NEIGHBOURHOOD_VETTED_TAG in tags.get(s.entity.id, {})]
         solo_female_vetted = bool(vetted)
         if vetted:
             vetted_ids = {s.entity.id for s in vetted}
             scored = vetted + [s for s in scored if s.entity.id not in vetted_ids]
+            pinned_prefix = len(vetted)
 
-    top = scored[0].entity if scored else None
-    runner_up = scored[1].entity if len(scored) > 1 else None
-
-    def _band_rank(entity: EntityEnvelope) -> int:
-        return _BAND_ORDER.get(str((entity.extra or {}).get("price_band") or ""), 1)
-
-    top_band_rank = _band_rank(top) if top else 1
-    cheaper = next((s.entity for s in scored if _band_rank(s.entity) < top_band_rank), None)
-    splurge = next((s.entity for s in reversed(scored) if _band_rank(s.entity) > top_band_rank), None)
-
-    score_deltas: dict[str, float] = {}
-    if top and runner_up:
-        top_score = next(s.score for s in scored if s.entity.id == top.id)
-        ru_score = next(s.score for s in scored if s.entity.id == runner_up.id)
-        score_deltas = {
-            "top_score": round(top_score, 4),
-            "runner_up_score": round(ru_score, 4),
-            "delta": round(top_score - ru_score, 4),
-        }
-
-    return CityStayPick(
+    pick = CityStayPick(
         city_id=city_id,
         city_name=city_name,
-        top=top,
-        runner_up=runner_up,
-        cheaper=cheaper,
-        splurge=splurge,
-        score_deltas=score_deltas,
         degraded=degraded,
         solo_female_vetted=solo_female_vetted,
+        scored=scored,
+        tags=tags,
+        pinned_prefix=pinned_prefix,
     )
+    _apply_ranked(pick)
+    return pick
 
 
 @dataclass
@@ -322,6 +358,14 @@ async def build_stays_section(
     hard_constraints: dict[str, Any],
     month: int | None,
 ) -> tuple[list[StayRecommendation], SplurgeNightProposal | None, int]:
+    # The traveller query, built once: reused as both the reranker rubric and
+    # (when semantic ranking is on) the embedded query behind hybrid_rank's
+    # v_score arm.
+    semantic_query = build_semantic_query(
+        "accommodation", taste_vector=taste_vector, dials=dials, budget_style=hard_constraints.get("budget_style")
+    )
+    query_embedding = query_embedding_for(semantic_query)
+
     picks = [
         await pick_for_city(
             session,
@@ -332,9 +376,51 @@ async def build_stays_section(
             dials=dials,
             hard_constraints=hard_constraints,
             month=month,
+            query_embedding=query_embedding,
         )
         for city_id, city_name in city_sequence
     ]
+
+    # Item #1: confidence-gated LLM rerank. Only cities whose top two stays came
+    # out in a near-tie are sent to the model (batched into ONE call); a clear
+    # deterministic winner keeps its order and costs no tokens. Solo-female
+    # vetted prefixes are pinned. In replay mode with no authored rerank
+    # fixture -- and on any live failure -- this falls back to the deterministic
+    # order, so it can never break or alter a plan it wasn't meant to touch.
+    rerank_tokens = 0
+    rerank_groups_in = [
+        RerankGroup(
+            key=p.city_id,
+            label=p.city_name,
+            candidates=[
+                RerankCandidate(id=s.entity.id, score=s.score, facts=_rerank_facts(s.entity, p.tags.get(s.entity.id, {})))
+                for s in p.scored
+            ],
+            pinned_prefix=p.pinned_prefix,
+        )
+        for p in picks
+        if len(p.scored) >= 2
+    ]
+    if rerank_groups_in:
+        outcome = await rerank_groups(
+            gateway,
+            agent="stays",
+            trip_id=trip_id,
+            groups=rerank_groups_in,
+            rubric=semantic_query,
+        )
+        rerank_tokens = outcome.total_tokens
+        if outcome.used_llm:
+            picks_by_city = {p.city_id: p for p in picks}
+            for city_key, order in outcome.order_by_key.items():
+                pick = picks_by_city.get(city_key)
+                if pick is None:
+                    continue
+                by_id = {s.entity.id: s for s in pick.scored}
+                reordered = [by_id[i] for i in order if i in by_id]
+                if reordered:
+                    pick.scored = reordered
+                    _apply_ranked(pick)
 
     one_splurge_flag = bool(profile_frozen.accommodation.one_splurge_night.value)
     splurge_proposal = select_splurge_night(picks, flagged=one_splurge_flag, budget_style=hard_constraints.get("budget_style"))
@@ -362,4 +448,4 @@ async def build_stays_section(
             justifications[city_name] = cj
 
     recommendations = [_stay_recommendation(p, justifications.get(p.city_name)) for p in picks]
-    return recommendations, splurge_proposal, total_tokens
+    return recommendations, splurge_proposal, total_tokens + rerank_tokens

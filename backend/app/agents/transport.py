@@ -17,9 +17,10 @@ from urllib.parse import quote_plus
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.schemas import TransportTradeoffsResult
+from app.dal import discover as discover_dal
 from app.dal import experiences as experiences_dal
 from app.dal import transport as transport_dal
-from app.dal.routing import RoadLeg
+from app.dal.routing import RoadLeg, road_matrix_for
 from app.llm.client import LLMGateway
 from app.llm.types import ModelTier
 from app.models.plan import Link, TransportLeg
@@ -252,6 +253,44 @@ async def scan_experience_booking_windows(
     return out
 
 
+async def plan_arrival_leg(
+    session: AsyncSession,
+    *,
+    origin_str: str,
+    first_city_id: str,
+    first_city_name: str,
+    start_date: date,
+    profile_frozen: TravellerProfile,
+    hard_constraints: dict[str, Any],
+) -> LegPlan | None:
+    """Item #2: the "getting there" hop from the traveller's home origin to the
+    first Rajasthan city. Returns a leg ONLY when the origin resolves to a
+    known gateway AND the KB actually has logistics for that hop (a road-matrix
+    row or a named transport service). No grounded data -> None, and the caller
+    simply omits it: we never fabricate an arrival leg (the no-invented-facts
+    rule is exactly why this gap existed)."""
+    if not origin_str:
+        return None
+    gateway_city = await discover_dal.resolve_gateway(session, origin_str)
+    if gateway_city is None or gateway_city.id == first_city_id:
+        return None
+    road_hours = await road_matrix_for(session, [gateway_city.id, first_city_id])
+    kb_legs = await transport_dal.legs_between(session, gateway_city.id, first_city_id)
+    if (gateway_city.id, first_city_id) not in road_hours and not kb_legs:
+        return None
+    return await plan_leg(
+        session,
+        origin_id=gateway_city.id,
+        origin_name=gateway_city.name,
+        destination_id=first_city_id,
+        destination_name=first_city_name,
+        departure_date=start_date,
+        profile_frozen=profile_frozen,
+        hard_constraints=hard_constraints,
+        road_hours=road_hours,
+    )
+
+
 async def justify_tradeoffs(
     gateway: LLMGateway, *, trip_id: str, leg_plans: list[LegPlan]
 ) -> tuple[dict[str, str], int]:
@@ -311,6 +350,25 @@ async def build_transport_section(
         cur = cur + timedelta(days=max(nights, 1))
 
     leg_plans: list[LegPlan] = []
+
+    # Item #2: the arrival hop from the traveller's home origin to the first
+    # city, prepended so it reads first and is trade-off-justified like any
+    # other leg. Omitted entirely when the origin isn't a known gateway or the
+    # KB has no logistics for it (never fabricated).
+    if city_sequence:
+        first_id, first_name, _first_nights = city_sequence[0]
+        arrival_plan = await plan_arrival_leg(
+            session,
+            origin_str=(profile_frozen.fundamentals.origin.value or "").strip(),
+            first_city_id=first_id,
+            first_city_name=first_name,
+            start_date=start_date,
+            profile_frozen=profile_frozen,
+            hard_constraints=hard_constraints,
+        )
+        if arrival_plan is not None:
+            leg_plans.append(arrival_plan)
+
     for (o_id, o_name, _n1), (d_id, d_name, _n2) in zip(city_sequence, city_sequence[1:], strict=False):
         departure_date = arrival_by_city[d_id]
         leg_plans.append(

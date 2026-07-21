@@ -53,7 +53,7 @@ export function PromptComposer({ value, onChange, onSubmit, disabled, className 
           placeholder={ROTATING_PLACEHOLDERS[placeholderIndex]}
           disabled={disabled}
           rows={4}
-          className="min-h-32 bg-surface-raised/95 text-body shadow-[var(--shadow-soft-2)] backdrop-blur-sm"
+          className="min-h-32 bg-surface-raised/95 text-body shadow-[var(--shadow-soft-2)] backdrop-blur-sm placeholder:opacity-60"
         />
         <Button
           type="submit"

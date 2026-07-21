@@ -11,6 +11,7 @@ from sqlalchemy import (
     Integer,
     LargeBinary,
     String,
+    false,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -55,6 +56,11 @@ class City(EntityEnvelopeMixin, Base):
     __tablename__ = "cities"
     ideal_nights: Mapped[int | None] = mapped_column(Integer, nullable=True)
     seasonality_notes: Mapped[str | None] = mapped_column(String, nullable=True)
+    # Item #2: a gateway is an entry point to Rajasthan (Delhi, Mumbai, ...),
+    # not a destination. It is a valid leg endpoint for the arrival hop from
+    # the traveller's home origin, but must never enter destination routing /
+    # circuit enumeration (see dal.discover.list_cities).
+    is_gateway: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=false())
 
 
 class Attraction(EntityEnvelopeMixin, Base):

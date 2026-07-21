@@ -1,0 +1,38 @@
+{
+  "_note": "Item #2 gateway origins + arrival-leg road data. Load with: python scripts/load_seed.py ingestion/seeds/gateways.json (after `alembic upgrade head` for the is_gateway column). Gateways are entry points to Rajasthan, excluded from destination routing. road_hours are approximate public driving times (Google Maps / NH corridors), the same category of fact as the OSRM-derived main road_matrix -- refine via OSRM when convenient. destination_city_id values must match the production city ids; adjust if your KB uses different slugs. No flight/train specifics are fabricated here: origins without a road_matrix row (or a named transport_legs service) simply yield no arrival leg, by design.",
+  "cities": [
+    {
+      "id": "delhi",
+      "name": "Delhi",
+      "slug": "delhi",
+      "description": "Gateway city and the most common overland/air entry point to eastern Rajasthan (Jaipur, Bikaner). Not a Rajasthan destination.",
+      "source_url": "https://en.wikipedia.org/wiki/Delhi",
+      "fetched_at": "2026-07-21T00:00:00Z",
+      "is_gateway": true
+    },
+    {
+      "id": "ahmedabad",
+      "name": "Ahmedabad",
+      "slug": "ahmedabad",
+      "description": "Gateway city for southern Rajasthan (Udaipur, Mount Abu) by road and air. Not a Rajasthan destination.",
+      "source_url": "https://en.wikipedia.org/wiki/Ahmedabad",
+      "fetched_at": "2026-07-21T00:00:00Z",
+      "is_gateway": true
+    },
+    {
+      "id": "mumbai",
+      "name": "Mumbai",
+      "slug": "mumbai",
+      "description": "Gateway city for Rajasthan by air (Udaipur, Jaipur, Jodhpur). Road access is long; arrival is typically a flight. Not a Rajasthan destination.",
+      "source_url": "https://en.wikipedia.org/wiki/Mumbai",
+      "fetched_at": "2026-07-21T00:00:00Z",
+      "is_gateway": true
+    }
+  ],
+  "road_matrix": [
+    {"origin_city_id": "delhi", "destination_city_id": "jaipur", "road_hours": 5.5, "road_quality": "good", "scenic_rating": 2.0},
+    {"origin_city_id": "delhi", "destination_city_id": "bikaner", "road_hours": 7.5, "road_quality": "good", "scenic_rating": 2.0},
+    {"origin_city_id": "ahmedabad", "destination_city_id": "udaipur", "road_hours": 4.5, "road_quality": "good", "scenic_rating": 3.0},
+    {"origin_city_id": "ahmedabad", "destination_city_id": "mount-abu", "road_hours": 4.0, "road_quality": "good", "scenic_rating": 3.5}
+  ]
+}

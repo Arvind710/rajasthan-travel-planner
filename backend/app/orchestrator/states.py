@@ -532,14 +532,17 @@ class SectionBuildHandler:
             return
         async with ctx.session_factory() as session:
             dials = profile_agent.compute_dials(bb.profile_frozen)
-            updated_days, checklist_entries, exclusions = await experiences.build_experiences_section(
+            updated_days, checklist_entries, exclusions, exp_tokens = await experiences.build_experiences_section(
                 session,
+                ctx.gateway,
+                trip_id=bb.trip_id,
                 itinerary_days=itinerary_days,
                 itinerary_working=bb.itinerary_working,
                 profile_frozen=bb.profile_frozen,
                 taste_vector=bb.taste_vector,
                 dials=dials,
             )
+        bb.spend(ModelTier.GROQ_70B.value, exp_tokens)
         filled_names = self._newly_filled_names(itinerary_days, updated_days)
         bb.candidates["itinerary"] = updated_days
         bb.candidates["experiences"] = filled_names

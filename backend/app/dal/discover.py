@@ -62,15 +62,29 @@ async def resolve_city(session: AsyncSession, name: str) -> City | None:
 
 
 async def list_cities(session: AsyncSession) -> list[City]:
-    """All non-defunct, non-quarantined cities -- the candidate pool for the
-    Destination & Routing Agent's circuit enumeration. Ordered explicitly
-    (INV-4): an unordered SELECT's row order isn't guaranteed stable across
-    executions, which would make score-tie-breaking in circuit enumeration
-    non-deterministic run to run."""
+    """All non-defunct, non-quarantined DESTINATION cities -- the candidate
+    pool for the Destination & Routing Agent's circuit enumeration. Gateways
+    (item #2: entry points like Delhi, only ever the arrival-leg origin) are
+    excluded so they never become a place the plan sends you to. Ordered
+    explicitly (INV-4): an unordered SELECT's row order isn't guaranteed stable
+    across executions, which would make score-tie-breaking in circuit
+    enumeration non-deterministic run to run."""
     result = await session.execute(
-        select(City).where(City.defunct.is_(False), City.quarantined.is_(False)).order_by(City.id)
+        select(City)
+        .where(City.defunct.is_(False), City.quarantined.is_(False), City.is_gateway.is_(False))
+        .order_by(City.id)
     )
     return list(result.scalars().all())
+
+
+async def resolve_gateway(session: AsyncSession, name: str) -> City | None:
+    """Resolve a traveller's free-text home origin ("Delhi", "New Delhi",
+    "दिल्ली") to a KB gateway city, or None if it isn't a known gateway. Reuses
+    resolve_city's exact/misspelling/script matching, then keeps the result
+    only if it's actually flagged a gateway -- so a destination city name never
+    masquerades as an arrival origin."""
+    city = await resolve_city(session, name)
+    return city if city is not None and city.is_gateway else None
 
 
 async def query(session: AsyncSession, text_query: str, city: str | None = None, domains: list[str] | None = None, taste_vector: dict[str, float] | None = None, dials: Dials | None = None) -> list[EntityEnvelope]:

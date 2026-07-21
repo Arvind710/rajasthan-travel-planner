@@ -8,6 +8,29 @@ from app.db.models import Base
 class MixedEmbeddingVersions(Exception):
     pass
 
+
+def _model_for(entity_type: str):  # type: ignore[no-untyped-def]
+    for mapper in Base.registry.mappers:
+        if mapper.class_.__tablename__ == entity_type:
+            return mapper.class_
+    raise ValueError(f"Unknown entity type: {entity_type}")
+
+
+async def embeddings_for(session: AsyncSession, entity_type: str, ids: list[str]) -> dict[str, list[float]]:
+    """Load stored embeddings for the given ids of one entity table, keyed by
+    id. Rows without an embedding are simply absent -- so a partially-embedded
+    KB degrades to taste-only ranking for the unembedded rows (hybrid_rank's
+    per-candidate `v_score` guard handles the gap), never an error."""
+    if not ids:
+        return {}
+    model_class = _model_for(entity_type)
+    stmt = select(model_class.id, model_class.embedding).where(
+        model_class.id.in_(ids), model_class.embedding.is_not(None)
+    )
+    result = await session.execute(stmt)
+    return {row[0]: list(row[1]) for row in result.all()}
+
+
 async def similar(session: AsyncSession, text_query: str, entity_type: str, k: int = 5) -> list[dict]:
     """
     Hybrid retrieval: SQL filter + pgvector similarity.
@@ -16,14 +39,7 @@ async def similar(session: AsyncSession, text_query: str, entity_type: str, k: i
     query_emb = embed_batch([text_query])[0]
 
     # 2. Find the model class
-    model_class = None
-    for mapper in Base.registry.mappers:
-        if mapper.class_.__tablename__ == entity_type:
-            model_class = mapper.class_
-            break
-
-    if not model_class:
-        raise ValueError(f"Unknown entity type: {entity_type}")
+    model_class = _model_for(entity_type)
 
     # 3. Vector search
     # Using L2 distance or cosine distance. cosine distance is usually vector.cosine_distance

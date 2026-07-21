@@ -21,6 +21,22 @@ class Settings(BaseSettings):
     # out-of-scope integration for this pass (see PROGRESS.md).
     ENABLE_OTA_SCRAPE: bool = False
 
+    # Item #1 (semantic ranking): when on, the section agents embed a natural-
+    # language "what this traveller is after" query and blend cosine similarity
+    # against each candidate's stored embedding into hybrid_rank's `v_score`
+    # arm (which is inert otherwise). Default OFF because turning it on is
+    # deliberately a controlled operation: it (a) requires the KB's `embedding`
+    # column to be backfilled (scripts/backfill_embeddings.py), (b) lazily
+    # loads a ~130MB sentence-transformer into the API process (size the
+    # container -- see the OOM history in CLAUDE.md rule #13), and (c) changes
+    # ranking, so it is payload-affecting and needs a golden-fixture re-record
+    # (rule #2). With it off, or wherever an embedding is missing, scoring is
+    # byte-identical to before.
+    ENABLE_SEMANTIC_RANKING: bool = False
+    # Bumped whenever the embedding model/text-composition changes so a partial
+    # re-embed can be detected; retrieve.similar refuses mixed versions.
+    EMBEDDING_VERSION: int = 1
+
     # Phase 8 §4.3: Supabase Auth. JWTs are verified locally against this
     # legacy HS256 project secret (Supabase's documented self-verification
     # method) -- no network call to Supabase needed per request.

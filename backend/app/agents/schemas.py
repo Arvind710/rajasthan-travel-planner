@@ -51,6 +51,24 @@ class StaysJustifyResult(BaseModel):
     cities: list[CityStayJustification]
 
 
+class RankedCandidate(BaseModel):
+    id: str
+    reason: str = ""  # one short grounded line on why this ranks where it does
+
+
+class RerankGroupResult(BaseModel):
+    key: str  # echoes an input group key (e.g. a city name); unknown keys are dropped
+    ranking: list[RankedCandidate]
+
+
+class RerankResult(BaseModel):
+    """Output of the confidence-gated reranker (app/agents/rerank.py). The
+    model only REORDERS candidate ids it was given -- grounding code drops any
+    id/key it did not recognise, so it can never introduce a fact."""
+
+    groups: list[RerankGroupResult]
+
+
 class LegTradeoff(BaseModel):
     leg: str  # "<origin> -> <destination>"
     tradeoff_prose: str
