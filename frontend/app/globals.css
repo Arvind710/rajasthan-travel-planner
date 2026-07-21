@@ -146,6 +146,23 @@
   font-weight: 600;
   border: 2px solid var(--color-white);
   box-shadow: var(--shadow-soft-1);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
+}
+
+/* The pin for the day currently selected on the map's day filter — lifted,
+   ringed marigold, and never dimmed. */
+.route-map-pin--active {
+  transform: scale(1.25);
+  border-color: var(--color-marigold-500);
+  box-shadow: 0 0 0 3px var(--color-marigold-500);
+  z-index: 1;
+}
+
+.route-map-pin--dimmed {
+  opacity: 0.35;
 }
 
 .maplibregl-ctrl-attrib {

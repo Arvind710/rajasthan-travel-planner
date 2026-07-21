@@ -15,7 +15,10 @@ export interface WhyThisPlanProps {
  * product's trust engine. Rejected options render struck-through, then
  * explained, never just silently omitted.
  */
+const REJECTED_PREVIEW_COUNT = 3;
+
 export function WhyThisPlan({ reasoning, className }: WhyThisPlanProps) {
+  const [rejectedExpanded, setRejectedExpanded] = React.useState(false);
   const blocks: Array<{ title: string; text: string | null | undefined }> = [
     { title: "Why these cities, in this order", text: reasoning.city_sequence_rationale },
     { title: "Why these dates & timings", text: reasoning.date_timing_rationale },
@@ -45,9 +48,12 @@ export function WhyThisPlan({ reasoning, className }: WhyThisPlanProps) {
 
       {reasoning.rejected_options && reasoning.rejected_options.length > 0 && (
         <div>
-          <p className="text-caption font-semibold uppercase tracking-wide text-fg-tertiary">What we considered and dropped</p>
+          <p className="text-caption font-semibold uppercase tracking-wide text-fg-tertiary">
+            What we considered and dropped
+            <span className="ml-1.5 font-normal text-fg-tertiary/70">({reasoning.rejected_options.length})</span>
+          </p>
           <ul className="mt-2 flex flex-col gap-2">
-            {reasoning.rejected_options.map((opt) => (
+            {(rejectedExpanded ? reasoning.rejected_options : reasoning.rejected_options.slice(0, REJECTED_PREVIEW_COUNT)).map((opt) => (
               <li
                 key={opt.option_name}
                 className="flex items-start gap-2 rounded-[var(--radius-control)] border border-border-subtle bg-surface-sunken px-3 py-2 text-small"
@@ -60,6 +66,18 @@ export function WhyThisPlan({ reasoning, className }: WhyThisPlanProps) {
               </li>
             ))}
           </ul>
+          {reasoning.rejected_options.length > REJECTED_PREVIEW_COUNT && (
+            <button
+              type="button"
+              onClick={() => setRejectedExpanded((v) => !v)}
+              aria-expanded={rejectedExpanded}
+              className="mt-2 inline-flex h-9 items-center text-caption font-semibold text-fg-link underline underline-offset-2 hover:no-underline"
+            >
+              {rejectedExpanded
+                ? "Show fewer"
+                : `Show ${reasoning.rejected_options.length - REJECTED_PREVIEW_COUNT} more`}
+            </button>
+          )}
         </div>
       )}
     </section>

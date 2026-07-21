@@ -1,0 +1,24 @@
+{
+  "completion_tokens": 188,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 278,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "Ahar Cenotaphs": "Ahar Cenotaphs is fits naturally into today's flow.",
+          "Jagdish Temple": "Jagdish Temple is fits naturally into today's flow."
+        },
+        "day_number": 7,
+        "rationale": "Day 7 in Udaipur is built around Ahar Cenotaphs, Jagdish Temple. Ahar Cenotaphs at 08:00 is fits naturally into today's flow. Jagdish Temple at 14:00 is fits naturally into today's flow.",
+        "theme": "Ahar Cenotaphs and Jagdish Temple"
+      },
+      {
+        "activity_rationales": {},
+        "day_number": 8,
+        "rationale": "Day 8 in Udaipur is built around free time to explore at your own pace.",
+        "theme": "An open day"
+      }
+    ]
+  }
+}

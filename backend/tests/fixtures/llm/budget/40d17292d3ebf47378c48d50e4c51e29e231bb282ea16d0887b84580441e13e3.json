@@ -1,0 +1,13 @@
+{
+  "completion_tokens": 178,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 234,
+  "response": {
+    "levers": [
+      "Upgrade Jaipur to the splurge pick (Haveli Boutique Jaipur) for one memorable night.",
+      "Upgrade Udaipur to the splurge pick (Lake View Haveli) for one memorable night.",
+      "Add a private car-with-driver for the whole circuit instead of trains/buses, for door-to-door comfort."
+    ],
+    "summary": "Your estimated total comes to ~\u20b956,465, comfortably within your ~\u20b9150,000 budget. Breakdown: Stay: ~\u20b913,500; Transport: ~\u20b9800; Food: ~\u20b928,500; Activities: ~\u20b96,300; Shopping buffer: ~\u20b92,455; Contingency (10%): ~\u20b94,910."
+  }
+}

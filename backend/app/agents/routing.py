@@ -34,8 +34,24 @@ MAX_CITIES_PER_CIRCUIT = 6
 # the dense-matrix worst case under ~2s of (event-loop-blocking) CPU.
 MAX_CANDIDATE_CITIES = 8
 TOP_N_CANDIDATES = 3
-_BACKTRACK_PENALTY_WEIGHT = 0.5
-_FATIGUE_HOURS_WEIGHT = 0.3
+# The circuit score is `taste x nights` minus road penalties. `taste_fit` is
+# a normalized 0..1 value that in practice lands tiny (~0.02-0.16 for a vague
+# prompt), so the raw-hours penalties below used to dwarf it by an order of
+# magnitude -- a single packed city (zero road hours) beat EVERY multi-city
+# circuit no matter how well it fit, the long-standing "always one city for a
+# whole week" bug. Two coupled changes fix the scale mismatch:
+#   1. `_TASTE_WEIGHT` lifts the taste term out of the sub-decimal noise floor
+#      so it's the dominant signal, not a rounding error next to the penalties.
+#   2. The penalties are taken as a FRACTION of the trip's own drive budget
+#      (nights x daily cap), not raw hours -- so they sit in ~[0,1], act as a
+#      genuine tiebreaker between comparably-tasty circuits, and self-scale
+#      with trip length (a week tolerates more total driving before the
+#      penalty bites than a weekend does). The diminishing-returns cap on
+#      per-city nights (below) already stops one city from hoarding a long
+#      trip's taste, so a good multi-city circuit now legitimately wins.
+_TASTE_WEIGHT = 10.0
+_BACKTRACK_PENALTY_WEIGHT = 0.8
+_FATIGUE_PENALTY_WEIGHT = 1.2
 _MIN_SCHEDULABLE_UNITS_PER_NIGHT = 2  # EC-C-09 coverage floor
 
 
@@ -325,13 +341,20 @@ def enumerate_circuits(
         # Diminishing returns past ~1.5x a city's ideal_nights: rewards depth
         # up to a point, but stops a single high-fit city from soaking up an
         # entire long trip's nights instead of the "depth vs breadth"
-        # trade-off problem-statement §5.4 calls for.
-        taste_fit_score = sum(
+        # trade-off problem-statement §5.4 calls for. `_TASTE_WEIGHT` scales
+        # the whole term above the penalty noise floor (see the constant's
+        # comment above).
+        taste_fit_score = _TASTE_WEIGHT * sum(
             c.taste_fit * min(nights_alloc.get(c.id, 0), max(c.ideal_nights, 1) * 1.5) for c in path
         )
         lower_bound = _greedy_lower_bound([c.id for c in path], road_hours)
-        backtrack_penalty = max(0.0, forward_hours - lower_bound) * _BACKTRACK_PENALTY_WEIGHT
-        fatigue_penalty = total_hours * _FATIGUE_HOURS_WEIGHT
+        # Penalties as a fraction of this trip's own drive budget, not raw
+        # hours (see the weight constants' comment). `drive_budget` is the
+        # nights x daily-cap ceiling already computed above; guard the 0-night
+        # edge so this never divides by zero.
+        budget_ref = drive_budget if drive_budget > 0 else 1.0
+        backtrack_penalty = (max(0.0, forward_hours - lower_bound) / budget_ref) * _BACKTRACK_PENALTY_WEIGHT
+        fatigue_penalty = (total_hours / budget_ref) * _FATIGUE_PENALTY_WEIGHT
         festival_bonus = 0.0  # Phase 5: event-date overlap scoring (needs resolved event_dates + parsed travel window)
         total_score = taste_fit_score + festival_bonus - backtrack_penalty - fatigue_penalty
 

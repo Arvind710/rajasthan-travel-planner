@@ -1,0 +1,11 @@
+{
+  "completion_tokens": 118,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 178,
+  "response": {
+    "levers": [
+      "No changes needed -- the plan already sits comfortably within a sensible range."
+    ],
+    "summary": "Your estimated total comes to ~\u20b962,042 (no fixed budget cap stated). Breakdown: Stay: ~\u20b932,000; Transport: ~\u20b9800; Food: ~\u20b916,650; Activities: ~\u20b94,500; Shopping buffer: ~\u20b92,698; Contingency (10%): ~\u20b95,395."
+  }
+}

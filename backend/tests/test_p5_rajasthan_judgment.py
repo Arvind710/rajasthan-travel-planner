@@ -132,7 +132,7 @@ async def test_p5_j06_path3_revision_loop_pool_never_contains_elephant(golden_kb
     loop can only ever pick from `ranked_candidates_for_city`'s pool, which
     is ALREADY ethics-filtered -- the elephant entity is never even a
     candidate, regardless of what the user's message says."""
-    ranked, notes, jeep_alt = await experiences_agent.ranked_candidates_for_city(
+    ranked, notes, jeep_alt, _signature = await experiences_agent.ranked_candidates_for_city(
         golden_kb, "jaipur", taste_vector={}, dials=Dials(), occasion_trigger=False,
     )
     assert all(e.name != "Elephant Ride to Amber Fort" for e in ranked)

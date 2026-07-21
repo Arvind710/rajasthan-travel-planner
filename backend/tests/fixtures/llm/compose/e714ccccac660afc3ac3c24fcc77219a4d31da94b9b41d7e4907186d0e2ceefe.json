@@ -1,0 +1,10 @@
+{
+  "completion_tokens": 88,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 306,
+  "response": {
+    "best_single_decision": "Sequencing Jaipur then Udaipur in this order",
+    "reasoning_intro": "Here's the thinking behind this route -- 2 cities, 7 days, each one shaped by what you told us matters most.",
+    "trip_theme": "A 7-day journey through Jaipur, Udaipur, paced around 4 nights in Jaipur, 3 nights in Udaipur."
+  }
+}

@@ -154,13 +154,14 @@ def test_p5_experiences_ethics_filter_excludes_elephant_ride_and_uncertified_ope
 @pytest.mark.phase5
 @pytest.mark.asyncio
 async def test_p5_experiences_jeep_substitute_surfaces_for_jaipur(golden_kb):
-    ranked, notes, jeep_alt = await experiences_agent.ranked_candidates_for_city(
+    ranked, notes, jeep_alt, signature = await experiences_agent.ranked_candidates_for_city(
         golden_kb, "jaipur", taste_vector={}, dials=Dials(), occasion_trigger=False,
     )
     assert any("elephant" in n.reason for n in notes)
     assert jeep_alt is not None
     assert jeep_alt.name == "Jeep Ride to Amber Fort"
     assert ranked[0].id == jeep_alt.id  # boosted to the front
+    assert jeep_alt.id in {s.id for s in signature}  # guaranteed a slot
 
 
 def test_p5_experiences_never_fills_protected_slots():

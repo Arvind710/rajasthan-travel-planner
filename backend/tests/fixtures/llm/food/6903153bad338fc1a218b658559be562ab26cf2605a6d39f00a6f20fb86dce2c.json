@@ -1,0 +1,19 @@
+{
+  "completion_tokens": 126,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 130,
+  "response": {
+    "restaurants": [
+      {
+        "curation_note": "Laxmi Misthan Bhandar (Rajasthani Vegetarian, budget band) -- Iconic pure-veg institution in Johari Bazaar, open since 1954..",
+        "dish_descriptions": {},
+        "restaurant_id": "rest-jaipur-lmb"
+      },
+      {
+        "curation_note": "Pushkar Pure Veg (Rajasthani Vegetarian, budget band) -- Pure-veg dining, in keeping with the holy town's norms..",
+        "dish_descriptions": {},
+        "restaurant_id": "rest-pushkar-veg"
+      }
+    ]
+  }
+}

@@ -57,17 +57,24 @@ export function PlanDocumentView({ plan, headerActions, className }: PlanDocumen
 
   return (
     <div className={cn("mx-auto flex w-full max-w-5xl flex-col gap-12 px-4 py-8 sm:px-6", className)}>
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0 flex-1">{plan.at_a_glance && <PlanHero atAGlance={plan.at_a_glance} ledger={plan.ledger} />}</div>
-        {headerActions}
+      {/* Actions sit in their own right-aligned row above the hero so the
+          title card always spans the full column width and stays aligned to
+          it — the old side-by-side row squeezed the hero and pushed the
+          buttons out of line with its top edge. */}
+      <div className="flex flex-col gap-4">
+        {headerActions && <div className="flex justify-end">{headerActions}</div>}
+        {plan.at_a_glance && <PlanHero atAGlance={plan.at_a_glance} ledger={plan.ledger} />}
       </div>
 
       {citySequence.length > 0 && (
+        // The map owns its own day filter: tapping a day button pans/zooms
+        // the map to that day's city (route-map.tsx's day-focus effect),
+        // rather than scrolling the reader down to the itinerary. Tapping a
+        // numbered pin still jumps to that city's day — the documented
+        // "pin → day" affordance (phase-7 §4.4).
         <RouteMapLazy
           citySequence={citySequence}
           days={days.map((d) => ({ day_number: d.day_number, city_id: d.city_id }))}
-          activeDay={activeDay ?? "all"}
-          onActiveDayChange={(d) => d !== "all" && scrollToDay(d)}
           onCityClick={(cityName) => {
             const day = cityToDayNumber.get(cityName.toLowerCase());
             if (day) scrollToDay(day);

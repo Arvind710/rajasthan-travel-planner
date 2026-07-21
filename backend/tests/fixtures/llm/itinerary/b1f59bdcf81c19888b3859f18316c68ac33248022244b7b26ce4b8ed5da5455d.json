@@ -1,0 +1,18 @@
+{
+  "completion_tokens": 157,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 185,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "Ahar Cenotaphs": "Ahar Cenotaphs is fits naturally into today's flow.",
+          "Saheliyon ki Bari": "Saheliyon ki Bari is fits naturally into today's flow."
+        },
+        "day_number": 7,
+        "rationale": "Day 7 in Udaipur is built around Saheliyon ki Bari, Ahar Cenotaphs. Saheliyon ki Bari at 08:00 is fits naturally into today's flow. Ahar Cenotaphs at 14:00 is fits naturally into today's flow.",
+        "theme": "Saheliyon ki Bari and Ahar Cenotaphs"
+      }
+    ]
+  }
+}

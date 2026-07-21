@@ -149,7 +149,7 @@ async def _apply_adjust_pace(
         city_id = working_day["city_id"]
         used_ids = {a.get("entity_id") for a in working_day["activities"] if a.get("entity_id")}
         dials = profile_agent.compute_dials(bb.profile_frozen)
-        ranked, _notes, _jeep = await experiences_agent.ranked_candidates_for_city(
+        ranked, _notes, _jeep, _sig = await experiences_agent.ranked_candidates_for_city(
             session, city_id, taste_vector=bb.taste_vector, dials=dials, occasion_trigger=False
         )
         candidate = next((e for e in ranked if e.id not in used_ids), None)
@@ -185,7 +185,7 @@ async def _apply_swap_activity(
     city_id = working_day["city_id"]
     used_ids = {a.get("entity_id") for a in working_day["activities"] if a.get("entity_id")}
     dials = profile_agent.compute_dials(bb.profile_frozen)
-    ranked, _notes, _jeep = await experiences_agent.ranked_candidates_for_city(
+    ranked, _notes, _jeep, _sig = await experiences_agent.ranked_candidates_for_city(
         session, city_id, taste_vector=bb.taste_vector, dials=dials, occasion_trigger=False
     )
     candidate = next((e for e in ranked if e.id not in used_ids), None)

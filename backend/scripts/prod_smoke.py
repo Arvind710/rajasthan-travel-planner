@@ -22,7 +22,14 @@ import time
 import httpx
 
 CLARIFY_MAX_ROUNDS = 6
-SSE_TIMEOUT_S = 120
+# A healthy full live run is minutes, not seconds: SECTION_BUILD's six
+# domains each make a real Groq call, then BUDGET_RECONCILE + up to two
+# CRITIC_LOOP rounds (OpenAI) + VERIFY's link checks + COMPOSE's polish,
+# every call subject to free-tier latency/TPM pacing and the Groq->Gemini
+# fallback tier. Measured ~6 min end-to-end (2026-07-21), so the old 120s
+# ceiling failed on perfectly healthy trips. 7 min leaves headroom without
+# hanging an operator forever on a genuinely stuck run.
+SSE_TIMEOUT_S = 420
 POLL_INTERVAL_S = 2
 
 

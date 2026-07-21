@@ -1,0 +1,39 @@
+{
+  "completion_tokens": 322,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 335,
+  "response": {
+    "restaurants": [
+      {
+        "curation_note": "Laxmi Misthan Bhandar (Rajasthani Vegetarian, budget band) -- Iconic pure-veg institution in Johari Bazaar, open since 1954..",
+        "dish_descriptions": {},
+        "restaurant_id": "rest-jaipur-lmb"
+      },
+      {
+        "curation_note": "Street Chaat Corner (Street Food, budget band) -- Popular roadside chaat stall near the old city..",
+        "dish_descriptions": {},
+        "restaurant_id": "rest-jaipur-streetstall"
+      },
+      {
+        "curation_note": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+        "dish_descriptions": {},
+        "restaurant_id": "rest-jaipur-nonveg"
+      },
+      {
+        "curation_note": "Ambrai Restaurant (Multi-cuisine, premium band) -- Lakeside dining with a classic palace view..",
+        "dish_descriptions": {},
+        "restaurant_id": "rest-udaipur-legend"
+      },
+      {
+        "curation_note": "Millets of Mewar (Healthy/Vegan, mid_range band) -- Health-focused vegan cafe..",
+        "dish_descriptions": {},
+        "restaurant_id": "rest-udaipur-vegan"
+      },
+      {
+        "curation_note": "Ghat Chaat Stall (Street Food, budget band) -- Street stall by the ghats..",
+        "dish_descriptions": {},
+        "restaurant_id": "rest-udaipur-streetstall"
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "completion_tokens": 230,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 370,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {},
+        "day_number": 4,
+        "rationale": "Day 4 in Jaipur is built around free time to explore at your own pace.",
+        "theme": "An open day"
+      },
+      {
+        "activity_rationales": {
+          "Merta Road Stepwell": "Merta Road Stepwell is fits naturally into today's flow.",
+          "Pushkar Lake Ghats": "Pushkar Lake Ghats is fits naturally into today's flow."
+        },
+        "day_number": 5,
+        "rationale": "Day 5 in Pushkar is built around Pushkar Lake Ghats, Merta Road Stepwell. Pushkar Lake Ghats at 08:00 is fits naturally into today's flow. Merta Road Stepwell at 14:00 is fits naturally into today's flow.",
+        "theme": "Pushkar Lake Ghats and Merta Road Stepwell"
+      },
+      {
+        "activity_rationales": {},
+        "day_number": 6,
+        "rationale": "Day 6 in Pushkar is built around free time to explore at your own pace.",
+        "theme": "An open day"
+      }
+    ]
+  }
+}

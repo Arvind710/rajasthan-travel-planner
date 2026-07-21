@@ -1,0 +1,31 @@
+{
+  "completion_tokens": 269,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 367,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {},
+        "day_number": 4,
+        "rationale": "Day 4 in Jaipur is built around free time to explore at your own pace.",
+        "theme": "An open day"
+      },
+      {
+        "activity_rationales": {},
+        "day_number": 5,
+        "rationale": "Day 5 in Jaipur is built around free time to explore at your own pace.",
+        "theme": "An open day"
+      },
+      {
+        "activity_rationales": {
+          "Brahma Temple": "Brahma Temple is fits naturally into today's flow.",
+          "Merta Road Stepwell": "Merta Road Stepwell is fits naturally into today's flow.",
+          "Pushkar Lake Ghats": "Pushkar Lake Ghats is fits naturally into today's flow."
+        },
+        "day_number": 6,
+        "rationale": "Day 6 in Pushkar is built around Merta Road Stepwell, Brahma Temple, Pushkar Lake Ghats. Merta Road Stepwell at 08:00 is fits naturally into today's flow. Brahma Temple at 14:00 is fits naturally into today's flow. Pushkar Lake Ghats at 17:30 is fits naturally into today's flow.",
+        "theme": "Merta Road Stepwell and Pushkar Lake Ghats"
+      }
+    ]
+  }
+}

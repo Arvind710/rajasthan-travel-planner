@@ -26,9 +26,15 @@ const SECTION_TITLES: Record<(typeof SECTION_ORDER)[number], string> = {
 const FINISHING_STAGES = ["budget_reconcile", "critic", "verify"] as const;
 
 function reassuranceCopy(elapsed: number, sectionsReadyCount: number): string {
+  // A real live run is minutes, not seconds (critic loops + provider
+  // latency), so the copy keeps acknowledging progress well past 45s rather
+  // than freezing on one line — the wait should always read as "still
+  // actively working", never "stuck".
   if (elapsed < 15) return "Getting started — reading your profile and scouting the circuit…";
-  if (elapsed < 45) return `Agents are working through your trip (${sectionsReadyCount}/6 sections ready)…`;
-  return "Still going — verifying live links and double-checking every price…";
+  if (elapsed < 60) return `Agents are working through your trip (${sectionsReadyCount}/6 sections ready)…`;
+  if (elapsed < 120) return `Building the details — stays, transport, food and experiences (${sectionsReadyCount}/6 ready)…`;
+  if (elapsed < 210) return "Reconciling the budget and running the taste critic over your plan…";
+  return "Almost there — verifying every live link and double-checking prices before we hand it over…";
 }
 
 export interface GenerationTheatreProps {

@@ -1,0 +1,15 @@
+{
+  "completion_tokens": 51,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 100,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {},
+        "day_number": 7,
+        "rationale": "Day 7 in Udaipur is built around free time to explore at your own pace.",
+        "theme": "An open day"
+      }
+    ]
+  }
+}

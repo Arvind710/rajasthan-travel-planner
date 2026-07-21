@@ -9,6 +9,7 @@ import { getDataMode, loadFullJourneySseScript, loadGoldenSseScript, loadGoldenP
 import { revisionReplyFrames } from "@/lib/fixtures/sse-script";
 import { ClarifyFlow } from "@/components/product/clarify-flow";
 import { GenerationTheatre } from "@/components/product/generation-theatre";
+import { PipelineWarmup } from "@/components/product/pipeline-warmup";
 import { PlanDocumentView } from "@/components/product/plan-document";
 import { PersonalityCard } from "@/components/product/personality-card";
 import { DetailPanel } from "@/components/product/detail-panel";
@@ -152,11 +153,10 @@ export function TripPageClient({ tripId, readOnly = false }: TripPageClientProps
   } else if (questionRound) {
     body = <ClarifyFlow tripId={tripId} onAdvanceFixture={advanceFixtureScript} />;
   } else {
-    body = (
-      <div role="status" className="flex min-h-[60vh] items-center justify-center px-4">
-        <p className="text-small text-fg-tertiary">Getting started…</p>
-      </div>
-    );
+    // The INTAKE gap between "Plan my trip" and the first clarifying
+    // question — an animated warm-up rather than a dead "Getting started…"
+    // line (problem-statement §7: the wait must never feel frozen).
+    body = <PipelineWarmup />;
   }
 
   return (

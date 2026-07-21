@@ -1,0 +1,19 @@
+{
+  "completion_tokens": 111,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 116,
+  "response": {
+    "restaurants": [
+      {
+        "curation_note": "Handi Restaurant (Mughlai, mid_range band) -- Popular non-veg Mughlai spot, known for its laal maas..",
+        "dish_descriptions": {},
+        "restaurant_id": "rest-jaipur-nonveg"
+      },
+      {
+        "curation_note": "Ambrai Restaurant (Multi-cuisine, premium band) -- Lakeside dining with a classic palace view..",
+        "dish_descriptions": {},
+        "restaurant_id": "rest-udaipur-legend"
+      }
+    ]
+  }
+}

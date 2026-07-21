@@ -48,8 +48,21 @@ export function ClarifyFlow({ tripId, onAdvanceFixture, className }: ClarifyFlow
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [submittingId, setSubmittingId] = React.useState<string | null>(null);
   const lastMergedRoundRef = React.useRef(0);
-  const advancedRoundsRef = React.useRef<Set<number>>(new Set());
   type AnswerPayload = { quickOptions?: string[]; freeText?: string; youDecide?: boolean };
+  // Synchronous mirror of the answers collected so far (state updates are
+  // async, and round-completion has to be decided in the same tick a click
+  // lands) — keyed by question id, carrying the payload so the combined
+  // round message can be rebuilt from it.
+  const answersRef = React.useRef<Map<string, { question: QuestionItem; round: number; payload: AnswerPayload; answerLabel: string }>>(
+    new Map(),
+  );
+  // Rounds whose combined answer has already been sent to the backend. The
+  // backend treats a single message as the whole round's answer and advances
+  // (backend/app/orchestrator/states.py::ClarifyHandler), so a round must be
+  // sent exactly once — after every question in it is answered — never once
+  // per question (that made it advance after the *first* answer, dropping the
+  // rest).
+  const sentRoundsRef = React.useRef<Set<number>>(new Set());
   const pendingOfflineRef = React.useRef<Array<{ question: QuestionItem; round: number; payload: AnswerPayload }>>([]);
   const wasOfflineRef = React.useRef(!online);
 
@@ -69,6 +82,21 @@ export function ClarifyFlow({ tripId, onAdvanceFixture, className }: ClarifyFlow
     return payload.freeText ?? "";
   };
 
+  // Combine a whole round's answers into ONE message. The backend re-extracts
+  // a profile from the free text (backend/app/agents/intent.py), so the
+  // question text is included alongside each answer to keep the mapping
+  // unambiguous. If the traveller left the entire round to us, send a bare
+  // "you decide" so the backend's persona-default path fires
+  // (clarify.is_you_decide + apply_you_decide); a mixed round can't use that
+  // shortcut, so its "you decide" slots are phrased in-line and simply stay
+  // unknown (they resurface next round or fall to the freeze-time defaults).
+  const buildRoundMessage = (entries: Array<{ question: QuestionItem; payload: AnswerPayload; answerLabel: string }>): string => {
+    if (entries.length > 0 && entries.every((e) => e.payload.youDecide)) return "you decide";
+    return entries
+      .map((e) => (e.payload.youDecide ? `${e.question.text} — you can decide this one for us.` : `${e.question.text} — ${e.answerLabel}`))
+      .join("\n");
+  };
+
   const handleAnswer = async (question: QuestionItem, round: number, payload: AnswerPayload) => {
     if (!navigator.onLine) {
       // Queue rather than fail — the QuestionCard's own free-text input
@@ -79,36 +107,37 @@ export function ClarifyFlow({ tripId, onAdvanceFixture, className }: ClarifyFlow
     }
 
     const answerLabel = answerLabelFor(payload);
-    const messageText = payload.youDecide ? "you decide" : answerLabel;
+    // Record locally first (both the sync ref used for round-completion math
+    // and the render state) — nothing goes to the backend until the round is
+    // complete.
+    answersRef.current.set(question.id, { question, round, payload, answerLabel });
+    setAnswered((prev) => ({ ...prev, [question.id]: { question, answerLabel, round } }));
+    setProfileField(`clarify.${question.id}`, answerLabel);
+    setEditingId(null);
+
+    // Only the round currently being asked can be completed-and-sent; a
+    // re-edit of an already-sent earlier round must never re-fire.
+    if (round !== lastMergedRoundRef.current || sentRoundsRef.current.has(round)) return;
+
+    const roundQuestionIds = seenQuestions.filter((s) => s.round === round).map((s) => s.question.id);
+    const roundComplete = roundQuestionIds.length > 0 && roundQuestionIds.every((id) => answersRef.current.has(id));
+    if (!roundComplete) return;
+
+    // Round complete: send its combined answer exactly once, then (fixture
+    // mode) resume the SSE pump that paused on this round's question frame.
+    sentRoundsRef.current.add(round);
+    const roundEntries = roundQuestionIds
+      .map((id) => answersRef.current.get(id))
+      .filter((e): e is NonNullable<typeof e> => e !== undefined);
+    const messageText = buildRoundMessage(roundEntries);
+
     setSubmittingId(question.id);
     try {
       await sendTripMessage(tripId, messageText);
-      setAnswered((prev) => ({ ...prev, [question.id]: { question, answerLabel, round } }));
-      setProfileField(`clarify.${question.id}`, answerLabel);
-      setEditingId(null);
     } finally {
       setSubmittingId(null);
     }
-
-    // Fixture mode: the SSE pump paused after emitting this round's question
-    // frame. Resume it once every question in the round has an answer for
-    // the first time — re-editing an already-completed round's answer must
-    // never re-trigger the pump (it would skip extra frames). Deliberately
-    // reads `seenQuestions`/`answered` directly (this render's values)
-    // rather than via a setState updater callback: React 19 StrictMode
-    // double-invokes updater functions to test purity, which would call
-    // `onAdvanceFixture()` (a real side effect) twice — the "already
-    // advanced" guard only protects against re-entry *between* handleAnswer
-    // calls, not within two synchronous invocations of the same updater.
-    if (round === lastMergedRoundRef.current && !advancedRoundsRef.current.has(round)) {
-      const roundQuestionIds = seenQuestions.filter((s) => s.round === round).map((s) => s.question.id);
-      const willBeAnswered = new Set([...Object.keys(answered), question.id]);
-      const roundComplete = roundQuestionIds.every((id) => willBeAnswered.has(id));
-      if (roundComplete) {
-        advancedRoundsRef.current.add(round);
-        onAdvanceFixture();
-      }
-    }
+    onAdvanceFixture();
   };
 
   // EV-P7-05 (EC-H-12): reconnecting auto-flushes anything queued while

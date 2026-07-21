@@ -52,6 +52,13 @@ function arcPoints(a: [number, number], b: [number, number], segments = 24): [nu
 export function RouteMap({ citySequence, days = [], className, activeDay: activeDayProp, onActiveDayChange, onCityClick }: RouteMapProps) {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const mapRef = React.useRef<maplibregl.Map | null>(null);
+  // Marker DOM elements + arc layer ids, kept so the day-focus effect can
+  // re-style them in place instead of tearing the whole map down and
+  // rebuilding it on every day-toggle click (that reload flash was jarring,
+  // and — combined with the parent's old scroll-on-change wiring — is what
+  // made tapping a day feel like it "threw you down the page").
+  const markersRef = React.useRef<Array<{ name: string; el: HTMLDivElement; coords: [number, number] }>>([]);
+  const arcsRef = React.useRef<Array<{ id: string; from: string; to: string }>>([]);
   const [status, setStatus] = React.useState<"loading" | "ready" | "fallback">("loading");
   const [internalActiveDay, setInternalActiveDay] = React.useState<"all" | number>("all");
   const activeDay = activeDayProp ?? internalActiveDay;
@@ -76,12 +83,17 @@ export function RouteMap({ citySequence, days = [], className, activeDay: active
     [citySequence],
   );
 
+  // The set of city_ids the active day touches (empty set = a day whose city
+  // has no KB id; null = "all days"). city_ids are lowercased city names in
+  // the KB, so they compare directly against `city.name.toLowerCase()`.
   const dayCityIds = React.useMemo(() => {
     if (activeDay === "all") return null;
     const match = days.find((d) => d.day_number === activeDay);
     return match?.city_id ? new Set([match.city_id.toLowerCase()]) : new Set<string>();
   }, [activeDay, days]);
 
+  // Build the map ONCE per city set. Day focus is applied by the separate
+  // effect below, never by rebuilding here.
   React.useEffect(() => {
     if (!containerRef.current || cities.length === 0) {
       setStatus("fallback");
@@ -112,7 +124,7 @@ export function RouteMap({ citySequence, days = [], className, activeDay: active
       cities.forEach((c) => bounds.extend(c.coords));
       map.fitBounds(bounds, { padding: 48, duration: reducedMotion ? 0 : 800 });
 
-      cities.forEach((c) => {
+      markersRef.current = cities.map((c) => {
         const el = document.createElement("div");
         el.className = "route-map-pin";
         el.setAttribute("role", "button");
@@ -129,15 +141,14 @@ export function RouteMap({ citySequence, days = [], className, activeDay: active
           }
         });
         new maplibregl.Marker({ element: el }).setLngLat(c.coords).addTo(map);
+        return { name: c.name, el, coords: c.coords };
       });
 
+      arcsRef.current = [];
       for (let i = 0; i < cities.length - 1; i++) {
         const from = cities[i];
         const to = cities[i + 1];
         const id = `arc-${i}`;
-        const dimmed =
-          dayCityIds !== null &&
-          !(dayCityIds.has(from.name.toLowerCase()) || dayCityIds.has(to.name.toLowerCase()));
         map.addSource(id, {
           type: "geojson",
           data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: arcPoints(from.coords, to.coords) } },
@@ -149,11 +160,12 @@ export function RouteMap({ citySequence, days = [], className, activeDay: active
           paint: {
             "line-color": "#27406B",
             "line-width": 3,
-            "line-opacity": dimmed ? 0.15 : 0.85,
+            "line-opacity": 0.85,
             "line-dasharray": [0.1, 1.6],
           },
           layout: { "line-cap": "round", "line-join": "round" },
         });
+        arcsRef.current.push({ id, from: from.name, to: to.name });
       }
     };
 
@@ -170,9 +182,48 @@ export function RouteMap({ citySequence, days = [], className, activeDay: active
       window.clearTimeout(fallbackTimer);
       map.remove();
       mapRef.current = null;
+      markersRef.current = [];
+      arcsRef.current = [];
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cities, activeDay]);
+  }, [cities]);
+
+  // Day focus: pan/zoom the map to the selected day's city and light up its
+  // pin (or frame the whole route on "all"), dimming everything else — all
+  // in place, so choosing a day shows its location ON the map rather than
+  // scrolling the page away from it.
+  React.useEffect(() => {
+    const map = mapRef.current;
+    if (!map || status !== "ready") return;
+
+    for (const arc of arcsRef.current) {
+      const active = dayCityIds === null || dayCityIds.has(arc.from.toLowerCase()) || dayCityIds.has(arc.to.toLowerCase());
+      if (map.getLayer(arc.id)) map.setPaintProperty(arc.id, "line-opacity", active ? 0.85 : 0.15);
+    }
+
+    const activeCoords: [number, number][] = [];
+    for (const m of markersRef.current) {
+      const isActive = dayCityIds !== null && dayCityIds.has(m.name.toLowerCase());
+      m.el.classList.toggle("route-map-pin--active", isActive);
+      m.el.classList.toggle("route-map-pin--dimmed", dayCityIds !== null && !isActive);
+      if (isActive) activeCoords.push(m.coords);
+    }
+
+    const duration = reducedMotion ? 0 : 700;
+    if (activeCoords.length > 0) {
+      if (activeCoords.length === 1) {
+        map.easeTo({ center: activeCoords[0], zoom: 9, duration });
+      } else {
+        const bounds = new maplibregl.LngLatBounds();
+        activeCoords.forEach((c) => bounds.extend(c));
+        map.fitBounds(bounds, { padding: 80, duration, maxZoom: 10 });
+      }
+    } else if (dayCityIds === null && markersRef.current.length > 0) {
+      const bounds = new maplibregl.LngLatBounds();
+      markersRef.current.forEach((m) => bounds.extend(m.coords));
+      map.fitBounds(bounds, { padding: 48, duration });
+    }
+  }, [dayCityIds, status, reducedMotion]);
 
   const dayOptions = Array.from(new Set(days.map((d) => d.day_number))).sort((a, b) => a - b);
 

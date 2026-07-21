@@ -1,0 +1,8 @@
+{
+  "completion_tokens": 6,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 1001,
+  "response": {
+    "findings": []
+  }
+}
