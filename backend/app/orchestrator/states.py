@@ -235,7 +235,10 @@ def _entry_exit_allows_open_jaw(profile_frozen: Any) -> bool:
 # degrades gracefully (see the try/except in RouteSearchHandler.run below)
 # instead of the outer timeout cancelling the whole handler and losing the
 # already-enumerated circuit.
-ROUTE_JUSTIFY_TIMEOUT_S = 14.0
+# 20s, inside ROUTE_SEARCH's 60s outer budget with room for the DB phase:
+# a successful-but-slow Groq call measured 13.998s live (2026-07-21), so 14.0
+# was cutting real successes at the wire.
+ROUTE_JUSTIFY_TIMEOUT_S = 20.0
 
 
 class RouteSearchHandler:

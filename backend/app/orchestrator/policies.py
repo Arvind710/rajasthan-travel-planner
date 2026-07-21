@@ -51,16 +51,28 @@ STATE_POLICIES: dict[str, FailurePolicy] = {
         degrade_to="PROFILE_FREEZE",
         degrade_note="clarification skipped; proceeding with what we know",
     ),
+    # The 20s mid-pipeline budgets below were calibrated against a same-host
+    # dev DB and fast Groq, and in production they meant SECTION_BUILD had
+    # NEVER completed a first pass (every live trip's state_history read
+    # ROUTE_SEARCH -> COMPOSE): cross-region DB work (~4-6s even fully
+    # batched) + a single slow-but-successful Groq call (13-14s observed
+    # live 2026-07-21) already exceeds 20s, so the state finished its work
+    # and was then cancelled at the wire -- shipping a 0-day plan behind a
+    # clean DONE. The outer budget must fit worst-case DB + the state's
+    # inner LLM bound(s) + TPM-pacing waits with real headroom, like
+    # COMPOSE's 75s (whose comment records the same lesson) always did.
     "ROUTE_SEARCH": FailurePolicy(
-        wall_clock_budget_s=20.0,
+        wall_clock_budget_s=60.0,
         max_retries=3,
         on_provider_down="degrade",
         on_timeout="degrade",
         degrade_to="COMPOSE",
         degrade_note="degraded",
     ),
+    # Six section agents' LLM calls serialize behind the TPM pacer when the
+    # window is tight -- this is the longest state by construction.
     "SECTION_BUILD": FailurePolicy(
-        wall_clock_budget_s=20.0,
+        wall_clock_budget_s=180.0,
         max_retries=3,
         on_provider_down="degrade",
         on_timeout="degrade",
@@ -68,7 +80,7 @@ STATE_POLICIES: dict[str, FailurePolicy] = {
         degrade_note="degraded",
     ),
     "BUDGET_RECONCILE": FailurePolicy(
-        wall_clock_budget_s=20.0,
+        wall_clock_budget_s=60.0,
         max_retries=3,
         on_provider_down="degrade",
         on_timeout="degrade",
@@ -76,7 +88,7 @@ STATE_POLICIES: dict[str, FailurePolicy] = {
         degrade_note="degraded",
     ),
     "CRITIC_LOOP": FailurePolicy(
-        wall_clock_budget_s=30.0,
+        wall_clock_budget_s=90.0,
         max_retries=3,
         on_provider_down="degrade",
         on_timeout="degrade",
