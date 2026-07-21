@@ -11,6 +11,11 @@ class ModelTier(str, Enum):
     GROQ_70B = "GROQ_70B"
     GROQ_8B = "GROQ_8B"
     OPENAI_MINI = "OPENAI_MINI"
+    # Fallback tier for the Groq tiers (live mode only): Groq's free daily
+    # quota is small enough that real traffic exhausts it mid-day, and its
+    # free-tier latency spikes read as provider trouble. Google AI Studio's
+    # free tier (see MODEL_NAMES for the pinned model) is the escape hatch.
+    GEMINI_FLASH = "GEMINI_FLASH"
 
 
 class LLMResult(BaseModel, Generic[T]):

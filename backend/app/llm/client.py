@@ -14,8 +14,10 @@ from app.llm.config import MAX_INPUT_TOKENS, estimate_cost
 from app.llm.fixtures import FixtureStore, fixture_key
 from app.llm.tokens import estimate_tokens, truncate_to_token_cap
 from app.llm.types import (
+    BudgetExhausted,
     FixtureMissing,
     LLMLengthError,
+    LLMProviderError,
     LLMResult,
     LLMSchemaError,
     ModelTier,
@@ -132,6 +134,7 @@ class LLMGateway:
         budgeters: dict[ModelTier, TokenBudgeter],
         fixture_store: FixtureStore,
         log_call: LogCallFn | None = None,
+        fallback_tiers: dict[ModelTier, ModelTier] | None = None,
     ) -> None:
         self.mode = mode
         self._adapter_factories = adapter_factories
@@ -139,11 +142,55 @@ class LLMGateway:
         self._budgeters = budgeters
         self._fixtures = fixture_store
         self._log_call = log_call
+        # Live mode only: when a tier's daily budget is exhausted or its
+        # provider errors, the same call is retried once on the mapped tier
+        # (e.g. GROQ_70B -> GEMINI_FLASH). Replay/record never fall back --
+        # fixtures are keyed by the requested tier and must stay that way.
+        self._fallback_tiers = fallback_tiers or {}
 
     def _get_adapter(self, tier: ModelTier) -> Adapter:
         if tier not in self._adapters:
             self._adapters[tier] = self._adapter_factories[tier]()
         return self._adapters[tier]
+
+    async def _complete_live(
+        self,
+        tier: ModelTier,
+        rendered: str,
+        output_schema: type[T],
+        max_output_tokens: int,
+        agent: str,
+        prompt_id: str,
+    ) -> tuple[T, AdapterResult, bool, bool, ModelTier]:
+        """Budget + complete against `tier`, falling back once to its mapped
+        fallback tier (live mode only) on BudgetExhausted/LLMProviderError.
+        Returns the tier that actually served the call -- LLMResult.tier and
+        the llm_calls row are the only observability into fallback frequency."""
+        from app.llm.config import MODEL_NAMES
+
+        tiers_to_try = [tier]
+        fallback = self._fallback_tiers.get(tier)
+        if fallback is not None and self.mode == "live":
+            tiers_to_try.append(fallback)
+
+        for i, attempt_tier in enumerate(tiers_to_try):
+            try:
+                budgeter = self._budgeters[attempt_tier]
+                await budgeter.acquire(estimate_tokens(rendered) + max_output_tokens)
+                adapter = self._get_adapter(attempt_tier)
+                data, result, repaired, compacted = await _complete_with_compaction(
+                    adapter, rendered, output_schema, MODEL_NAMES[attempt_tier],
+                    max_output_tokens, acquire=budgeter.acquire,
+                )
+                return data, result, repaired, compacted, attempt_tier
+            except (BudgetExhausted, LLMProviderError) as primary_error:
+                if i == len(tiers_to_try) - 1:
+                    raise
+                logger.warning(
+                    "llm tier %s unavailable (%s); falling back to %s for agent=%s prompt=%s",
+                    attempt_tier.value, primary_error, tiers_to_try[i + 1].value, agent, prompt_id,
+                )
+        raise AssertionError("unreachable: tiers_to_try is never empty")
 
     async def call(
         self,
@@ -189,15 +236,11 @@ class LLMGateway:
                 # EC-A-06: cap the outbound prompt regardless of provider limits.
                 rendered, truncated = truncate_to_token_cap(rendered, MAX_INPUT_TOKENS)
 
-                budgeter = self._budgeters[tier]
-                estimated = estimate_tokens(rendered) + max_output_tokens
-                await budgeter.acquire(estimated)
-
-                adapter = self._get_adapter(tier)
-                data, result, repaired, compacted = await _complete_with_compaction(
-                    adapter, rendered, output_schema, model_name, max_output_tokens,
-                    acquire=budgeter.acquire,
+                data, result, repaired, compacted, served_tier = await self._complete_live(
+                    tier, rendered, output_schema, max_output_tokens, agent, prompt_id
                 )
+                tier = served_tier
+                model_name = MODEL_NAMES[served_tier]
                 prompt_tokens = result.prompt_tokens
                 completion_tokens = result.completion_tokens
 
@@ -260,6 +303,7 @@ _default_gateway: LLMGateway | None = None
 
 def _build_default_gateway() -> LLMGateway:
     from app.db.session import async_session_maker
+    from app.llm.adapters.gemini_adapter import GeminiAdapter
     from app.llm.adapters.groq_adapter import GroqAdapter
     from app.llm.adapters.openai_adapter import OpenAIAdapter
     from app.llm.config import LIMITS, PROVIDER_OF
@@ -282,11 +326,27 @@ def _build_default_gateway() -> LLMGateway:
             raise RuntimeError("OPENAI_API_KEY is not set")
         return OpenAIAdapter(settings.OPENAI_API_KEY)
 
+    def gemini_factory() -> Adapter:
+        if not settings.GEMINI_API_KEY:
+            raise RuntimeError("GEMINI_API_KEY is not set")
+        return GeminiAdapter(settings.GEMINI_API_KEY)
+
     adapter_factories: dict[ModelTier, Callable[[], Adapter]] = {
         ModelTier.GROQ_70B: groq_factory,
         ModelTier.GROQ_8B: groq_factory,
         ModelTier.OPENAI_MINI: openai_factory,
+        ModelTier.GEMINI_FLASH: gemini_factory,
     }
+
+    # Only offer the Groq->Gemini fallback when a key is actually configured;
+    # otherwise a Groq BudgetExhausted must keep its designed meaning (the
+    # engine pauses the trip until the daily reset, EC-F-15).
+    fallback_tiers: dict[ModelTier, ModelTier] = {}
+    if settings.GEMINI_API_KEY:
+        fallback_tiers = {
+            ModelTier.GROQ_70B: ModelTier.GEMINI_FLASH,
+            ModelTier.GROQ_8B: ModelTier.GEMINI_FLASH,
+        }
 
     async def _log(**kwargs: object) -> None:
         await log_call(async_session_maker, **kwargs)  # type: ignore[arg-type]
@@ -298,6 +358,7 @@ def _build_default_gateway() -> LLMGateway:
         budgeters=budgeters,
         fixture_store=FixtureStore(backend_dir / settings.LLM_FIXTURES_DIR),
         log_call=_log,
+        fallback_tiers=fallback_tiers,
     )
 
 

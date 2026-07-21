@@ -7,6 +7,9 @@ class Settings(BaseSettings):
     DATABASE_URL: str
     GROQ_API_KEY: str | None = None
     OPENAI_API_KEY: str | None = None
+    # Optional: enables the Groq -> Gemini live-mode fallback (BudgetExhausted
+    # / provider errors reroute to gemini-2.0-flash). Absent = no fallback.
+    GEMINI_API_KEY: str | None = None
 
     LLM_MODE: Literal["live", "record", "replay"] = "live"
     LLM_FIXTURES_DIR: str = "tests/fixtures/llm"
