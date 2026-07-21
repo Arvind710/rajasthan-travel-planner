@@ -28,15 +28,23 @@ DEFAULT_POLICY = FailurePolicy()
 # produced in "degraded" mode, and CRITIC_LOOP/VERIFY skips are labelled
 # unreviewed/unverified respectively.
 STATE_POLICIES: dict[str, FailurePolicy] = {
+    # INTAKE/CLARIFY: 45s, not 15 -- same lesson COMPOSE's comment records
+    # below. Each is one LLM call, and on the Groq free tier that call's
+    # latency is not ours to control: seen live at 11-13.3s per `intent`
+    # call (2026-07-21), which plus TPM pacing + checkpoint round trips
+    # blew a 15s budget on EVERY attempt -- the call would complete on the
+    # wire and then be cancelled before parse/checkpoint, so the trip
+    # stayed paused at INTAKE forever while each stream-triggered resume
+    # burned another ~3-4K tokens of real daily quota for nothing.
     "INTAKE": FailurePolicy(
-        wall_clock_budget_s=15.0,
+        wall_clock_budget_s=45.0,
         max_retries=3,
         on_provider_down="pause",
         on_timeout="pause",
         degrade_note="we couldn't reach the planning service -- please try again soon; your message is saved",
     ),
     "CLARIFY": FailurePolicy(
-        wall_clock_budget_s=15.0,
+        wall_clock_budget_s=45.0,
         max_retries=3,
         on_provider_down="degrade",
         on_timeout="degrade",
