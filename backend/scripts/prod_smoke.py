@@ -82,6 +82,13 @@ def main() -> None:
             rounds += 1
         time.sleep(POLL_INTERVAL_S)
     assert state == "DONE", f"trip never reached DONE within {SSE_TIMEOUT_S}s (last state={state})"
+    # DONE alone is not success: a state that times out and degrades to
+    # COMPOSE still reaches DONE with a 0-day plan (seen live 2026-07-21,
+    # when ROUTE_SEARCH's per-city KB counts blew its wall-clock budget
+    # cross-region and every plan came out empty behind green checks).
+    days = (body.get("plan") or {}).get("days") or []
+    assert len(days) > 0, "trip reached DONE but the plan has 0 days (a state degraded mid-pipeline)"
+    print(f"    plan has {len(days)} day(s)")
     _done(t0)
 
     t0 = _step("PDF export")

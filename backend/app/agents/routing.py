@@ -74,19 +74,31 @@ async def score_cities(
 async def annotate_schedulable_units(session: AsyncSession, candidates: list[CityCandidate]) -> None:
     """EC-C-09: a KB-sparse city (few attractions/experiences/viewpoints)
     can't sustain the nights it would otherwise be allocated. Mutates
-    `candidates` in place with a coarse content count."""
+    `candidates` in place with a coarse content count.
+
+    One grouped COUNT per domain table, NOT one per city: the per-city
+    version was 3 x n sequential round trips, which at the enriched KB's 35
+    cities (~105 queries) single-handedly blew ROUTE_SEARCH's 20s wall-clock
+    budget against a cross-region database -- the handler degraded to
+    COMPOSE with no route and every production plan came out 0 days."""
     from sqlalchemy import func, select
 
     from app.db.models import Attraction, Experience, Viewpoint
 
+    if not candidates:
+        return
+    city_ids = [c.id for c in candidates]
+    totals = dict.fromkeys(city_ids, 0)
+    for model in (Attraction, Experience, Viewpoint):
+        result = await session.execute(
+            select(model.city_id, func.count())
+            .where(model.city_id.in_(city_ids), model.defunct.is_(False))
+            .group_by(model.city_id)
+        )
+        for city_id, count in result.all():
+            totals[city_id] += count
     for c in candidates:
-        total = 0
-        for model in (Attraction, Experience, Viewpoint):
-            result = await session.execute(
-                select(func.count()).select_from(model).where(model.city_id == c.id, model.defunct.is_(False))
-            )
-            total += result.scalar_one()
-        c.schedulable_units = total
+        c.schedulable_units = totals[c.id]
 
 
 async def drop_festival_conflicted_cities(
@@ -103,15 +115,18 @@ async def drop_festival_conflicted_cities(
     routed through a festival crush the profile explicitly doesn't want.
     Crowd-tolerant travellers are unaffected (a festival can be the whole
     point of the trip for them)."""
-    from app.dal.events import overlapping_events
+    from app.dal.events import overlapping_events_by_city
 
     if crowd_tolerance > 3 or start_date is None or end_date is None:
         return candidates, []
 
+    events_by_city = await overlapping_events_by_city(
+        session, [c.id for c in candidates], start_date, end_date
+    )
     kept: list[CityCandidate] = []
     dropped: list[RejectedCity] = []
     for c in candidates:
-        events = await overlapping_events(session, c.id, start_date, end_date)
+        events = events_by_city.get(c.id, [])
         if events:
             names = ", ".join(e.name for e in events)
             dropped.append(
