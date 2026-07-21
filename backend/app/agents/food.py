@@ -189,7 +189,12 @@ async def curate(
         payload=payload,
         output_schema=FoodCurateResult,
         tier=ModelTier.GROQ_70B,
-        max_output_tokens=1000,
+        # 2000, not 1000: seen live 2026-07-21 truncating at 1000 AND at the
+        # compaction retry's 500 ("length-exceeded twice") on every pass of a
+        # real trip -- llama's JSON for a full restaurant curation genuinely
+        # needs the room. (max_output_tokens is not part of the fixture key,
+        # so this is replay-safe.)
+        max_output_tokens=2000,
         trip_id=trip_id,
     )
     whitelist = {r.id for r in restaurants_used}

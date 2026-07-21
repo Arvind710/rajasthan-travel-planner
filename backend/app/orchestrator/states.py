@@ -585,7 +585,36 @@ class SectionBuildHandler:
                 continue
             await ctx.bus.publish(bb.trip_id, AgentStatusEvent(agent=domain, message=f"Building {domain}..."))
 
-            await handlers[domain](bb, ctx)
+            try:
+                await handlers[domain](bb, ctx)
+            except (LLMProviderError, LLMSchemaError, LLMLengthError):
+                # (The failing call's exact error is already recorded in the
+                # llm_calls table by the gateway's logging hook.)
+                # One section's LLM failure must not abort the whole build.
+                # Seen live 2026-07-21: the food agent's LLMLengthError
+                # escaped this loop, run_state degraded the entire state to
+                # COMPOSE, and stays/transport/experiences never ran while
+                # BUDGET_RECONCILE/CRITIC_LOOP/VERIFY were skipped outright
+                # -- an un-critiqued plan with no stays, no logistics and no
+                # ledger behind a clean DONE. Skip just this section,
+                # visibly, and keep building. BudgetExhausted is deliberately
+                # NOT caught: it must keep its pause-until-reset semantics
+                # (EC-F-15) -- section_build_progress makes that resume pick
+                # up exactly where it stopped.
+                flag = f"section_{domain}_degraded"
+                if flag not in bb.quality_flags:
+                    bb.quality_flags.append(flag)
+                bb.candidates.setdefault(domain, [])
+                await ctx.bus.publish(
+                    bb.trip_id,
+                    NoticeEvent(
+                        code="SECTION_DEGRADED",
+                        message=f"The {domain} section hit a provider problem and was skipped -- the rest of the plan continues without it.",
+                    ),
+                )
+                bb.section_build_progress.append(domain)
+                await ctx.checkpoint(bb)
+                continue
             if domain == "itinerary":
                 content = f"{len(bb.candidates.get('itinerary', []))} days planned"
             elif domain == "local_intel":
