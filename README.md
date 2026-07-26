@@ -8,3 +8,7 @@ A personalized travel designer for Rajasthan that accepts natural language input
 1. Generate the shared schema contract: `cd backend && uv run scripts/export_schemas.py` followed by `cd frontend && pnpm gen:types`.
 2. Start the backend services (PostgreSQL + API): `docker compose -f backend/docker-compose.yml up -d` or run the FastAPI app directly with `uv run uvicorn app.main:app --reload`.
 3. Start the frontend: `cd frontend && pnpm dev`.
+
+## License
+
+This project is released under the [MIT License](LICENSE).
