@@ -9,6 +9,10 @@ A personalized travel designer for Rajasthan that accepts natural language input
 2. Start the backend services (PostgreSQL + API): `docker compose -f backend/docker-compose.yml up -d` or run the FastAPI app directly with `uv run uvicorn app.main:app --reload`.
 3. Start the frontend: `cd frontend && pnpm dev`.
 
+## Contributing
+
+Contributions are welcome! Please open an issue or submit a pull request for any improvements.
+
 ## License
 
 This project is released under the [MIT License](LICENSE).
