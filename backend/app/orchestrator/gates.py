@@ -98,7 +98,7 @@ def _scan_and_clean(text: str | None, known_names: set[str], fallback: str) -> t
     return text, []
 
 
-async def run_hallucination_gate(
+async def run_hallucination_gate(  # noqa: C901 -- known debt, one check per claim type
     session: AsyncSession, plan: PlanDocument, bb: Blackboard
 ) -> PlanDocument:
     """Mutates and returns `plan`; appends every strip to `bb.gate_incidents`

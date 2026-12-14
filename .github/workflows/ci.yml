@@ -9,28 +9,51 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: travel_planner_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/travel_planner_test
+      LLM_MODE: replay
     steps:
       - uses: actions/checkout@v4
       - name: Install uv
-        uses: astral-sh/setup-uv@v2
-        with:
-          version: "latest"
+        uses: astral-sh/setup-uv@v5
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install dependencies
         working-directory: ./backend
-        run: uv pip install --system -e ".[dev]"
+        # Tests call .venv/bin/alembic, so install into the project venv.
+        run: uv sync --extra dev
       - name: Run Ruff
         working-directory: ./backend
-        run: uv run ruff check .
+        run: .venv/bin/ruff check .
       - name: Run Mypy
         working-directory: ./backend
-        run: uv run mypy app
+        env:
+          DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/travel_planner_test
+        run: .venv/bin/mypy app
       - name: Run Pytest
         working-directory: ./backend
-        run: uv run pytest
+        # The infra and TypeScript-contract tests need Docker and the frontend
+        # toolchain; type drift is covered by the schema-drift job instead.
+        run: >-
+          .venv/bin/pytest tests/ -q
+          --deselect tests/test_p0_08_infra.py::test_p0_08_infra
+          --deselect tests/test_p0_04_05_ts_drift.py
 
   frontend:
     runs-on: ubuntu-latest
@@ -62,9 +85,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install uv
-        uses: astral-sh/setup-uv@v2
-        with:
-          version: "latest"
+        uses: astral-sh/setup-uv@v5
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -79,13 +100,17 @@ jobs:
           version: 9
       - name: Install backend dependencies
         working-directory: ./backend
-        run: uv pip install --system -e ".[dev]"
+        run: uv sync --extra dev
       - name: Install frontend dependencies
         working-directory: ./frontend
         run: pnpm install
       - name: Export schemas
         working-directory: ./backend
-        run: uv run scripts/export_schemas.py
+        env:
+          DATABASE_URL: postgresql+asyncpg://unused@localhost/unused
+          PII_ENCRYPTION_KEY: 7NJX_iQ5TuTFtWBTAKJBzUW-aTCvVAQRd8x7Hgk71tc=
+          SUPABASE_JWT_SECRET: ci-only-placeholder-secret-32-bytes-minimum
+        run: .venv/bin/python scripts/export_schemas.py
       - name: Generate Types
         working-directory: ./frontend
         run: pnpm run gen:types

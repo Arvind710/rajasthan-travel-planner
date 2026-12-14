@@ -18,7 +18,13 @@ import math
 
 from sqlalchemy import select
 
-from app.db.models import City, CultureElement, FilmLocation, OffbeatSite, RoyalExperience
+from app.db.models import (
+    City,
+    CultureElement,
+    FilmLocation,
+    OffbeatSite,
+    RoyalExperience,
+)
 from app.db.session import async_session_maker
 
 logging.basicConfig(level=logging.INFO)

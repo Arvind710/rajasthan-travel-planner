@@ -103,7 +103,7 @@ class ModeAdvice(BaseModel):
     veto_modes: list[str]
     reasoning: str
 
-def recommend_mode(leg: str, profile: dict, month: int, rules: list) -> ModeAdvice:
+def recommend_mode(leg: str, profile: dict, month: int, rules: list) -> ModeAdvice:  # noqa: C901 -- known debt, a flat rule table
     """
     Evaluates transport mode rules.
     `rules` is a list of ModeRule objects from the database.

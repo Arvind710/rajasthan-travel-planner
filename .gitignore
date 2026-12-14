@@ -26,3 +26,7 @@ backend/data/planner.db-*
 .ruff_cache/
 .mypy_cache/
 .pytest_cache/
+
+# Local env files with real credentials (keep only the example tracked)
+.env.*
+!.env.example

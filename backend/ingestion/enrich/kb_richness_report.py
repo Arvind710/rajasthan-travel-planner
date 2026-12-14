@@ -16,8 +16,16 @@ import logging
 from sqlalchemy import func, select
 
 from app.db.models import (
-    Attraction, City, ClimateMonthly, Experience, Market, Restaurant,
-    RoadMatrix, Stay, TasteTag, Viewpoint,
+    Attraction,
+    City,
+    ClimateMonthly,
+    Experience,
+    Market,
+    Restaurant,
+    RoadMatrix,
+    Stay,
+    TasteTag,
+    Viewpoint,
 )
 from app.db.session import async_session_maker
 

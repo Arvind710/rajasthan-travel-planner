@@ -18,6 +18,11 @@ from dotenv import dotenv_values
 # never clobbers an already-set env var, and would otherwise silently give us
 # back the test DB URL here).
 _root_env = dotenv_values(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), ".env"))
+if not _root_env.get("DATABASE_URL"):
+    pytest.skip(
+        "needs the real knowledge-base DATABASE_URL in the repo-root .env (not available in CI)",
+        allow_module_level=True,
+    )
 REAL_DATABASE_URL = _root_env["DATABASE_URL"].replace("postgresql+asyncpg://", "postgresql://")
 REAL_DATABASE_URL_ASYNC = REAL_DATABASE_URL.replace("postgresql://", "postgresql+asyncpg://")
 

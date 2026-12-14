@@ -11,6 +11,15 @@ ignore = [
     "E501",  # line too long, handled by black
 ]
 
+# Complexity (C901) is enforced on the app itself. One-off data pipelines,
+# migrations, scripts and tests are exempt: their long linear `main`/`parse`
+# functions are easier to read unsplit.
+[lint.per-file-ignores]
+"ingestion/**" = ["C901"]
+"scripts/**" = ["C901"]
+"tests/**" = ["C901"]
+"alembic/**" = ["C901"]
+
 [format]
 quote-style = "double"
 indent-style = "space"
