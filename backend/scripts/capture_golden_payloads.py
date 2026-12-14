@@ -55,6 +55,14 @@ class CapturingGateway:
         template = load(agent, prompt_id)
         key = fixture_key(prompt_id, template.version, payload, tier.value)
 
+        if prompt_id == "rerank":
+            # Golden fixtures never record the reranker: in replay it gets
+            # FixtureMissing and keeps the deterministic order (rule #19).
+            # Mirror that here instead of handing it a placeholder.
+            from app.llm.types import FixtureMissing
+
+            raise FixtureMissing(f"no fixture for {agent}/{key} (rerank is never recorded)")
+
         if agent in self.replay_agents:
             store = FixtureStore(Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "llm")
             record = store.load(agent, key)

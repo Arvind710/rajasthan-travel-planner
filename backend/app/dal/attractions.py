@@ -3,6 +3,7 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.dal.scoring import rating_fields
 from app.db.models import Attraction
 from app.models.kb import EntityEnvelope
 
@@ -58,7 +59,7 @@ async def open_on(session: AsyncSession, city: str, on_date: date) -> list[Entit
                     source_url=a.source_url,
                     confidence=a.confidence,
                     kind=a.kind,
-                    extra=a.kind_data or {},
+                    extra={**(a.kind_data or {}), **rating_fields(a.provenance)},
                 )
             )
 

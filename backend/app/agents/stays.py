@@ -21,7 +21,7 @@ from app.agents.schemas import StaysJustifyResult
 from app.agents.semantic import build_semantic_query, query_embedding_for
 from app.dal import stays as stays_dal
 from app.dal.retrieve import embeddings_for
-from app.dal.scoring import Dials, Scored, hybrid_rank
+from app.dal.scoring import Dials, Scored, hybrid_rank, rating_quality
 from app.dal.taste import tags_for
 from app.llm.client import LLMGateway
 from app.llm.types import ModelTier
@@ -60,6 +60,7 @@ def _rerank_facts(entity: EntityEnvelope, entity_tags: dict[str, float]) -> dict
         "amenities": extra.get("amenities"),
         "taste_tags": sorted(entity_tags.keys()),
         "confidence": entity.confidence,
+        **{k: extra[k] for k in ("google_rating", "google_reviews") if k in extra},
     }
 
 
@@ -188,7 +189,7 @@ async def pick_for_city(
     embs = await embeddings_for(session, "stays", [c.id for c in candidates]) if query_embedding else {}
     scored = hybrid_rank(
         [
-            {"id": c.id, "entity": c, "embedding": embs.get(c.id), "taste_tags": tags.get(c.id, {}), "base_quality": c.confidence or 0.5}
+            {"id": c.id, "entity": c, "embedding": embs.get(c.id), "taste_tags": tags.get(c.id, {}), "base_quality": rating_quality(c.extra, c.confidence)}
             for c in candidates
         ],
         query_embedding,
@@ -340,8 +341,8 @@ def _city_justify_payload(p: CityStayPick) -> dict[str, Any]:
     assert p.runner_up is not None
     return {
         "city": p.city_name,
-        "top_pick": {"name": p.top.name, "extra": p.top.extra},
-        "runner_up": {"name": p.runner_up.name, "extra": p.runner_up.extra},
+        "top_pick": {"name": p.top.name, "description": (p.top.description or "")[:300], "extra": p.top.extra},
+        "runner_up": {"name": p.runner_up.name, "description": (p.runner_up.description or "")[:300], "extra": p.runner_up.extra},
         "score_deltas": p.score_deltas,
     }
 

@@ -1,0 +1,15 @@
+{
+  "completion_tokens": 110,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 134,
+  "response": {
+    "cities": [
+      {
+        "city": "Jaipur",
+        "neighbourhood_note": "Hostel Jaipur sits in Jaipur's well-connected core -- easy reach of the day's activities.",
+        "room_type_advice": "Ask for a quiet room away from the street/lobby side at check-in.",
+        "why_this_beat_runner_up": "Hostel Jaipur edges out Haveli Boutique Jaipur by 0.00 on taste fit -- hostel in the budget band matches what you're after here better than the runner-up."
+      }
+    ]
+  }
+}

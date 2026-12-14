@@ -1,0 +1,34 @@
+{
+  "completion_tokens": 347,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 465,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "Birla Mandir": "Birla Mandir is fits naturally into today's flow.",
+          "City Palace Jaipur": "City Palace Jaipur is one of today's main stops.",
+          "Hawa Mahal": "Hawa Mahal is fits naturally into today's flow."
+        },
+        "day_number": 1,
+        "rationale": "Day 1 in Jaipur is built around Hawa Mahal, City Palace Jaipur, Birla Mandir. Hawa Mahal at 08:00 is fits naturally into today's flow. City Palace Jaipur at 14:00 is one of today's main stops. Birla Mandir at 17:30 is fits naturally into today's flow.",
+        "theme": "Hawa Mahal and Birla Mandir"
+      },
+      {
+        "activity_rationales": {
+          "Jantar Mantar": "Jantar Mantar is one of today's main stops.",
+          "Johari Bazaar": "Johari Bazaar is one of today's main stops."
+        },
+        "day_number": 2,
+        "rationale": "Day 2 in Jaipur is built around Johari Bazaar, Jantar Mantar. Johari Bazaar at 08:00 is one of today's main stops. Jantar Mantar at 14:00 is one of today's main stops.",
+        "theme": "Johari Bazaar and Jantar Mantar"
+      },
+      {
+        "activity_rationales": {},
+        "day_number": 3,
+        "rationale": "Day 3 in Jaipur is built around free time to explore at your own pace.",
+        "theme": "An open day"
+      }
+    ]
+  }
+}

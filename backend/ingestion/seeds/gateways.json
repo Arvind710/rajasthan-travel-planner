@@ -33,6 +33,6 @@
     {"origin_city_id": "delhi", "destination_city_id": "jaipur", "road_hours": 5.5, "road_quality": "good", "scenic_rating": 2.0},
     {"origin_city_id": "delhi", "destination_city_id": "bikaner", "road_hours": 7.5, "road_quality": "good", "scenic_rating": 2.0},
     {"origin_city_id": "ahmedabad", "destination_city_id": "udaipur", "road_hours": 4.5, "road_quality": "good", "scenic_rating": 3.0},
-    {"origin_city_id": "ahmedabad", "destination_city_id": "mount-abu", "road_hours": 4.0, "road_quality": "good", "scenic_rating": 3.5}
+    {"origin_city_id": "ahmedabad", "destination_city_id": "mount_abu", "road_hours": 4.0, "road_quality": "good", "scenic_rating": 3.5}
   ]
 }

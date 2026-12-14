@@ -362,11 +362,10 @@ def _arrival_dates(city_sequence: list[tuple[str, str, int]], start_date: date) 
 
 
 class SectionBuildHandler:
-    """KB-parallel in the real design, LLM-serial here. Phase 5: every
-    domain now runs its real agent (Local Intelligence -> Itinerary ->
-    Accommodation -> Transport -> Food -> Experiences). Checkpoints after
-    each domain so a crash mid-build resumes without redoing already-
-    finished domains."""
+    """Every domain runs its real agent (Local Intelligence, Itinerary,
+    Accommodation, Transport, Food, Experiences), independent ones
+    concurrently (see WAVES). Checkpoints after each domain so a crash
+    mid-build resumes without redoing already-finished domains."""
 
     name = "SECTION_BUILD"
 
@@ -574,6 +573,19 @@ class SectionBuildHandler:
                     names.append(act["name"])
         return names
 
+    # Domains in one wave touch disjoint blackboard fields and run
+    # concurrently; a wave starts only when the previous one is finished.
+    # itinerary/stays/transport only read the frozen route + profile; food
+    # reads the itinerary's days; experiences reads the days food annotated.
+    # Sequential, this state was the long pole of every plan (~6 minutes on
+    # the Groq free tier).
+    WAVES: tuple[tuple[str, ...], ...] = (
+        ("local_intel",),
+        ("itinerary", "stays", "transport"),
+        ("food",),
+        ("experiences",),
+    )
+
     async def run(self, bb: Blackboard, ctx: EngineContext) -> StateResult:
         handlers: dict[str, Callable[[Blackboard, EngineContext], Awaitable[None]]] = {
             "local_intel": self._build_local_intel,
@@ -583,52 +595,66 @@ class SectionBuildHandler:
             "food": self._build_food,
             "experiences": self._build_experiences,
         }
-        for domain in SECTION_BUILD_DOMAINS:
-            if domain in bb.section_build_progress:
+        assert sorted(d for w in self.WAVES for d in w) == sorted(SECTION_BUILD_DOMAINS)
+        for wave in self.WAVES:
+            pending = [d for d in wave if d not in bb.section_build_progress]
+            if not pending:
                 continue
-            await ctx.bus.publish(bb.trip_id, AgentStatusEvent(agent=domain, message=f"Building {domain}..."))
-
-            try:
-                await handlers[domain](bb, ctx)
-            except (LLMProviderError, LLMSchemaError, LLMLengthError):
-                # (The failing call's exact error is already recorded in the
-                # llm_calls table by the gateway's logging hook.)
-                # One section's LLM failure must not abort the whole build.
-                # Seen live 2026-07-21: the food agent's LLMLengthError
-                # escaped this loop, run_state degraded the entire state to
-                # COMPOSE, and stays/transport/experiences never ran while
-                # BUDGET_RECONCILE/CRITIC_LOOP/VERIFY were skipped outright
-                # -- an un-critiqued plan with no stays, no logistics and no
-                # ledger behind a clean DONE. Skip just this section,
-                # visibly, and keep building. BudgetExhausted is deliberately
-                # NOT caught: it must keep its pause-until-reset semantics
-                # (EC-F-15) -- section_build_progress makes that resume pick
-                # up exactly where it stopped.
-                flag = f"section_{domain}_degraded"
-                if flag not in bb.quality_flags:
-                    bb.quality_flags.append(flag)
-                bb.candidates.setdefault(domain, [])
-                await ctx.bus.publish(
-                    bb.trip_id,
-                    NoticeEvent(
-                        code="SECTION_DEGRADED",
-                        message=f"The {domain} section hit a provider problem and was skipped -- the rest of the plan continues without it.",
-                    ),
-                )
-                bb.section_build_progress.append(domain)
-                await ctx.checkpoint(bb)
-                continue
-            if domain == "itinerary":
-                content = f"{len(bb.candidates.get('itinerary', []))} days planned"
-            elif domain == "local_intel":
-                content = f"{len(bb.local_context.get('festivals', [])) if bb.local_context else 0} local notices found"
-            else:
-                content = f"{len(bb.candidates.get(domain, []))} item(s) ready"
-            await ctx.bus.publish(bb.trip_id, SectionReadyEvent(path=domain, content=content))
-
-            bb.section_build_progress.append(domain)
-            await ctx.checkpoint(bb)
+            for domain in pending:
+                await ctx.bus.publish(bb.trip_id, AgentStatusEvent(agent=domain, message=f"Building {domain}..."))
+            outcomes = await asyncio.gather(*(handlers[d](bb, ctx) for d in pending), return_exceptions=True)
+            # Results are published and checkpointed in the fixed domain
+            # order, whatever order the calls finished in, so the event
+            # stream and the saved blackboard stay deterministic (INV-4).
+            # A crash mid-wave redoes at most that wave's domains.
+            deferred: BaseException | None = None
+            for domain, outcome in zip(pending, outcomes, strict=True):
+                if isinstance(outcome, (LLMProviderError, LLMSchemaError, LLMLengthError)):
+                    await self._mark_degraded(bb, ctx, domain)
+                    continue
+                if isinstance(outcome, BaseException):
+                    # BudgetExhausted keeps its pause-until-reset meaning
+                    # (EC-F-15), and any other error propagates as before --
+                    # after the domains that did finish are saved.
+                    deferred = deferred or outcome
+                    continue
+                await self._mark_ready(bb, ctx, domain)
+            if deferred is not None:
+                raise deferred
         return StateResult(next_state="BUDGET_RECONCILE")
+
+    async def _mark_degraded(self, bb: Blackboard, ctx: EngineContext, domain: str) -> None:
+        # (The failing call's exact error is already recorded in the
+        # llm_calls table by the gateway's logging hook.)
+        # One section's LLM failure must not abort the whole build. Seen live
+        # 2026-07-21: the food agent's LLMLengthError escaped this loop,
+        # run_state degraded the entire state to COMPOSE, and stays/transport/
+        # experiences never ran while BUDGET_RECONCILE/CRITIC_LOOP/VERIFY were
+        # skipped outright. Skip just this section, visibly, and keep building.
+        flag = f"section_{domain}_degraded"
+        if flag not in bb.quality_flags:
+            bb.quality_flags.append(flag)
+        bb.candidates.setdefault(domain, [])
+        await ctx.bus.publish(
+            bb.trip_id,
+            NoticeEvent(
+                code="SECTION_DEGRADED",
+                message=f"The {domain} section hit a provider problem and was skipped -- the rest of the plan continues without it.",
+            ),
+        )
+        bb.section_build_progress.append(domain)
+        await ctx.checkpoint(bb)
+
+    async def _mark_ready(self, bb: Blackboard, ctx: EngineContext, domain: str) -> None:
+        if domain == "itinerary":
+            content = f"{len(bb.candidates.get('itinerary', []))} days planned"
+        elif domain == "local_intel":
+            content = f"{len(bb.local_context.get('festivals', [])) if bb.local_context else 0} local notices found"
+        else:
+            content = f"{len(bb.candidates.get(domain, []))} item(s) ready"
+        await ctx.bus.publish(bb.trip_id, SectionReadyEvent(path=domain, content=content))
+        bb.section_build_progress.append(domain)
+        await ctx.checkpoint(bb)
 
 
 class BudgetReconcileHandler:
@@ -779,11 +805,15 @@ class CriticLoopHandler:
 
         # EC-F-11: blockers persisting after the loop ends ship visibly,
         # never silently and never in an infinite loop.
-        bb.quality_flags = [f"{f.dimension} ({f.target_path}): {f.issue}" for f in remaining_blockers + remaining_majors]
-        if bb.quality_flags:
+        # Keep SECTION_BUILD's `section_<domain>_degraded` flags: this used to
+        # overwrite the list, so a plan with a skipped section lost the only
+        # record of it once the critic ran.
+        critic_flags = [f"{f.dimension} ({f.target_path}): {f.issue}" for f in remaining_blockers + remaining_majors]
+        bb.quality_flags = [f for f in bb.quality_flags if f.startswith("section_")] + critic_flags
+        if critic_flags:
             await ctx.bus.publish(
                 bb.trip_id,
-                NoticeEvent(code="CRITIC_QUALITY_FLAGS", message=f"{len(bb.quality_flags)} quality note(s) remain after review -- visible in the plan's reasoning."),
+                NoticeEvent(code="CRITIC_QUALITY_FLAGS", message=f"{len(critic_flags)} quality note(s) remain after review -- visible in the plan's reasoning."),
             )
         return StateResult(next_state="VERIFY")
 

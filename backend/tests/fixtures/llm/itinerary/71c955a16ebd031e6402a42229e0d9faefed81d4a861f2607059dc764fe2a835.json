@@ -1,0 +1,18 @@
+{
+  "completion_tokens": 134,
+  "model": "llama-3.3-70b-versatile",
+  "prompt_tokens": 188,
+  "response": {
+    "days": [
+      {
+        "activity_rationales": {
+          "Desert Culture Centre & Museum": "Desert Culture Centre & Museum is fits naturally into today's flow.",
+          "Desert National Park": "Desert National Park is one of today's main stops."
+        },
+        "day_number": 7,
+        "rationale": "Day 7 in Jaisalmer is built around Desert Culture Centre & Museum, Desert National Park. Desert Culture Centre & Museum at 08:00 is fits naturally into today's flow. Desert National Park at 14:00 is one of today's main stops.",
+        "theme": "Desert Culture Centre & Museum and Desert National Park"
+      }
+    ]
+  }
+}

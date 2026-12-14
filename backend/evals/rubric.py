@@ -164,7 +164,27 @@ def _score_constraint_satisfaction(bb: Any) -> tuple[float, dict]:
     return score, checks
 
 
+def _score_plan_completeness(bb: Any) -> tuple[float, dict]:
+    """The gate the other dimensions lean on. Most of them pass vacuously on
+    an empty plan (no activities -> no closed-day violation, no meals -> no
+    dietary breach): the 2026-07-20 live eval scored a 0-day plan 1.0 on
+    every dimension. A plan must exist, match the requested length, have real
+    activities every day and no skipped sections before anything else counts;
+    score_persona zeroes `overall` when this dimension isn't 1.0."""
+    days = list(bb.draft_plan.days) if bb.draft_plan else []
+    requested = bb.hard_constraints.get("trip_duration") or 0
+    checks = {
+        "reached_done": bb.state == "DONE",
+        "has_days": len(days) > 0,
+        "days_match_request": bool(requested) and len(days) == requested,
+        "every_day_has_activities": bool(days) and all(any(not a.is_free_block for a in d.activities) for d in days),
+        "no_skipped_sections": not any(f.startswith("section_") and f.endswith("_degraded") for f in bb.quality_flags),
+    }
+    return sum(checks.values()) / len(checks), {**checks, "days": len(days), "requested": requested}
+
+
 DIMENSIONS = {
+    "plan_completeness": _score_plan_completeness,
     "constraint_satisfaction": _score_constraint_satisfaction,
     "closed_day_violations": _score_closed_day,
     "link_verification_coverage": _score_link_verification_coverage,
@@ -180,7 +200,12 @@ async def score_persona(bb: Any) -> dict:
     for name, fn in DIMENSIONS.items():
         score, detail = fn(bb)
         row["dimensions"][name] = {"score": round(score, 4), "detail": detail}
-    row["overall"] = round(sum(d["score"] for d in row["dimensions"].values()) / len(row["dimensions"]), 4)
+    mean = sum(d["score"] for d in row["dimensions"].values()) / len(row["dimensions"])
+    # Gate: an incomplete plan fails outright instead of averaging in the
+    # vacuous passes of the other dimensions.
+    complete = row["dimensions"]["plan_completeness"]["score"] == 1.0
+    row["overall"] = round(mean, 4) if complete else 0.0
+    row["complete"] = complete
     return row
 
 

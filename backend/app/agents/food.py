@@ -19,7 +19,7 @@ from app.agents.schemas import FoodCurateResult
 from app.agents.semantic import build_semantic_query, query_embedding_for
 from app.dal import food as food_dal
 from app.dal.retrieve import embeddings_for
-from app.dal.scoring import Dials, Scored, hybrid_rank
+from app.dal.scoring import Dials, Scored, hybrid_rank, rating_quality
 from app.dal.taste import tags_for
 from app.llm.client import LLMGateway
 from app.llm.types import ModelTier
@@ -91,7 +91,7 @@ async def build_city_pool(
     embs = await embeddings_for(session, "restaurants", [c.id for c in gated]) if query_embedding else {}
     scored = hybrid_rank(
         [
-            {"id": c.id, "entity": c, "embedding": embs.get(c.id), "taste_tags": tags.get(c.id, {}), "base_quality": c.confidence or 0.5}
+            {"id": c.id, "entity": c, "embedding": embs.get(c.id), "taste_tags": tags.get(c.id, {}), "base_quality": rating_quality(c.extra, c.confidence)}
             for c in gated
         ],
         query_embedding,
@@ -116,6 +116,7 @@ def _food_rerank_facts(entity: EntityEnvelope, entity_tags: dict[str, float]) ->
         "taste_tags": sorted(entity_tags.keys()),
         "legendary": food_dal.LEGENDARY_TAG in entity_tags,
         "confidence": entity.confidence,
+        **{k: extra[k] for k in ("google_rating", "google_reviews") if k in extra},
     }
 
 
@@ -241,6 +242,7 @@ async def curate(
                 "cuisine": (r.extra or {}).get("cuisine"),
                 "price_band": (r.extra or {}).get("price_band"),
                 "description": r.description,
+                **{k: (r.extra or {})[k] for k in ("google_rating", "google_reviews") if k in (r.extra or {})},
             }
             for r in restaurants_used
         ]

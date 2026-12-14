@@ -9,6 +9,38 @@ class Dials(BaseModel):
     luxury_authenticity: float = 5.0 # 0=luxury, 10=authenticity
     crowd_tolerance: float = 5.0 # 0=hate crowds, 10=love crowds
 
+# Bayesian-shrunk Google rating: a 4.8 from 12 reviews should not outrank a
+# 4.5 from 6,000. Few reviews pull the rating toward a typical 4.0.
+RATING_PRIOR_MEAN = 4.0
+RATING_PRIOR_WEIGHT = 50  # reviews' worth of weight given to the prior
+
+
+def rating_fields(provenance: dict[str, Any] | None) -> dict[str, Any]:
+    """The Google rating and review count from a KB row's provenance, if both
+    are present and numeric. Empty dict otherwise (callers merge it into
+    EntityEnvelope.extra, so rows without ratings keep their old payloads)."""
+    prov = provenance or {}
+    try:
+        rating = float(prov["google_rating"])
+        reviews = int(prov["google_reviews"])
+    except (KeyError, TypeError, ValueError):
+        return {}
+    if not (0 < rating <= 5) or reviews <= 0:
+        return {}
+    return {"google_rating": rating, "google_reviews": reviews}
+
+
+def rating_quality(extra: dict[str, Any] | None, fallback: float | None) -> float:
+    """0..1 quality from the shrunk rating (3.0 -> 0, 5.0 -> 1). Falls back to
+    the source-confidence value the rankers used before ratings were wired in."""
+    fields = rating_fields(extra)
+    if not fields:
+        return fallback if fallback is not None else 0.5
+    n = fields["google_reviews"]
+    shrunk = (n * fields["google_rating"] + RATING_PRIOR_WEIGHT * RATING_PRIOR_MEAN) / (n + RATING_PRIOR_WEIGHT)
+    return max(0.0, min(1.0, (shrunk - 3.0) / 2.0))
+
+
 class Scored(BaseModel):
     id: str
     entity: Any

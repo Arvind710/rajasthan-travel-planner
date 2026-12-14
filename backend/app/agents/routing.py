@@ -53,6 +53,12 @@ _TASTE_WEIGHT = 10.0
 _BACKTRACK_PENALTY_WEIGHT = 0.8
 _FATIGUE_PENALTY_WEIGHT = 1.2
 _MIN_SCHEDULABLE_UNITS_PER_NIGHT = 2  # EC-C-09 coverage floor
+# A city is an overnight stop only if the KB has somewhere to sleep there:
+# at least this many selectable stays (non-defunct, non-quarantined, priced --
+# the same rows dal.stays.search can return). Measured 2026-12: 11 of 35
+# cities have 0-1 such stays; routing them as overnights produced plans with
+# no hotel for those nights.
+MIN_STAYS_FOR_OVERNIGHT = 2
 
 
 @dataclass
@@ -62,6 +68,9 @@ class CityCandidate:
     ideal_nights: int
     taste_fit: float  # 0..1 normalized
     schedulable_units: int = 0  # count of KB attractions/experiences/viewpoints, for coverage pruning
+    # Selectable stays in the KB; None = not counted (unit tests that build
+    # candidates by hand), which never prunes.
+    stays_count: int | None = None
 
 
 async def score_cities(
@@ -99,7 +108,7 @@ async def annotate_schedulable_units(session: AsyncSession, candidates: list[Cit
     COMPOSE with no route and every production plan came out 0 days."""
     from sqlalchemy import func, select
 
-    from app.db.models import Attraction, Experience, Viewpoint
+    from app.db.models import Attraction, Experience, Stay, Viewpoint
 
     if not candidates:
         return
@@ -113,8 +122,26 @@ async def annotate_schedulable_units(session: AsyncSession, candidates: list[Cit
         )
         for city_id, count in result.all():
             totals[city_id] += count
+    stays = dict.fromkeys(city_ids, 0)
+    result = await session.execute(
+        select(Stay.city_id, func.count())
+        .where(
+            Stay.city_id.in_(city_ids),
+            Stay.defunct.is_(False),
+            Stay.quarantined.is_(False),
+            Stay.price_band.is_not(None),
+        )
+        .group_by(Stay.city_id)
+    )
+    for city_id, count in result.all():
+        stays[city_id] = count
     for c in candidates:
         c.schedulable_units = totals[c.id]
+        c.stays_count = stays[c.id]
+
+
+def _can_host_overnight(c: CityCandidate) -> bool:
+    return c.stays_count is None or c.stays_count >= MIN_STAYS_FOR_OVERNIGHT
 
 
 async def drop_festival_conflicted_cities(
@@ -278,6 +305,9 @@ def enumerate_circuits(
     total road hours <= nights x daily cap, its hotel-change rhythm respects
     "<=1 change per 2 nights unless pace=packed", and every included city
     clears the min-nights-per-city pace guard."""
+    # Every city in a circuit gets at least one night, so a city with nowhere
+    # to stay can't be in one (it shows up in `rejected` with that reason).
+    cities = [c for c in cities if _can_host_overnight(c)]
     if not cities or total_nights <= 0:
         return []
 
@@ -387,7 +417,9 @@ def annotate_rejected_cities(
     for c in all_cities:
         if c.name in included:
             continue
-        if c.schedulable_units and c.schedulable_units < _MIN_SCHEDULABLE_UNITS_PER_NIGHT:
+        if not _can_host_overnight(c):
+            rejected.append(RejectedCity(city=c.name, reason=f"too few places to stay in our data ({c.stays_count}) for an overnight stop"))
+        elif c.schedulable_units and c.schedulable_units < _MIN_SCHEDULABLE_UNITS_PER_NIGHT:
             rejected.append(RejectedCity(city=c.name, reason=f"too little bookable content ({c.schedulable_units} schedulable KB entries) to justify a night"))
         elif c.taste_fit < 0.15:
             rejected.append(RejectedCity(city=c.name, reason=f"low taste fit for this trip's weighted interests (fit={c.taste_fit:.2f})"))

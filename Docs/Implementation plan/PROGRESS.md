@@ -16,6 +16,57 @@ Append-only. Each completed phase adds one entry using the template below. This 
 
 ---
 
+## [2026-12-14] Revival P0–P2a: Claude as default provider + repo tidy + CI repair ✅
+- **Why:** the app had been down since July (Railway app gone, Supabase paused) and had never run reliably on the Groq free tier: per-call latency of 11–14s, plus daily caps under a deep sequential pipeline, gave about 6-minute plans and one complete production run in its history. Revival plan: Claude Haiku 5.5 for the pipeline, measured evals, redeploy, demo.
+- **Backup first:** the local `planner` database (now the only full copy of the knowledge base) was dumped with `pg_dump -Fc` before any change. The dump is kept outside the repo because it includes user tables.
+- **Claude provider (commit `b0af066`):**
+  - `app/llm/adapters/anthropic_adapter.py` implements the existing `Adapter` protocol.
+  - The setting `LLM_PROVIDER` defaults to `anthropic`, and `CLAUDE_MODEL` defaults to `claude-haiku-5-5`.
+  - `config.configure_provider` points every logical tier at the Claude model. **Tier names are unchanged on purpose:** replay fixtures are keyed by tier name, so no fixture needed re-recording.
+  - Haiku 5.5 specifics:
+    - no sampling parameters and no prefill (both return 400), so JSON is requested in the system prompt and the gateway's existing repair retry still applies;
+    - thinking is adaptive and counts toward `max_tokens`, so the adapter adds 2,048 tokens of headroom; effort is `low` (setting `CLAUDE_EFFORT`);
+    - text is read by block type;
+    - the system prompt is cached.
+  - With no API key set, the SDK's own credential lookup is used (for example, `ant auth login` locally).
+  - Groq, OpenAI and Gemini remain available with `LLM_PROVIDER=groq`; the Gemini fallback applies only there.
+  - First live call: valid JSON in 1.5s, 129 input and 44 output tokens, $0.000035.
+- **Tidy:**
+  - Deleted 21 scratch scripts from the `backend/` root (`check_db*.py`, `fix_*.py`, `test_rtdc*.py`, `test_gutenberg*.py`, `test_rapidapi*.py` and others; none was imported anywhere) and `Skyscanner.txt`.
+  - For knowledge-base counts, use `ingestion/enrich/kb_richness_report.py` instead of the deleted `check_db.py`; older entries below still name it.
+  - Moved the 1,967-line chat transcript to `Docs/archive/`.
+  - No app feature was removed.
+- **CI repair:** every push since July was red.
+  - **Backend job:** it had no database, so pytest could never pass. It now starts a `pgvector/pgvector:pg16` service, installs with `uv sync --extra dev` (the tests shell out to `.venv/bin/alembic`), and deselects the Docker-infra and TypeScript-contract tests.
+  - **Ruff:** C901 is now scoped to `app/`. `ingestion/`, `scripts/`, `tests/` and `alembic/` are exempt. The three remaining `app/` functions carry a `noqa` stating the debt. `pack_days` feeds LLM payloads, so refactoring it means re-recording fixtures.
+  - **`schema-drift` job:** now uses the same venv install and gives the export script the settings it needs. It shows no drift locally.
+  - **`test_ev_p2_07_enrichment_abort`:** now sets a dummy Groq key. The LLM call was already mocked, but the constructor demanded a key.
+  - **`test_ev_p2_16_row_thresholds`:** skips at module level when the root `.env` has no knowledge-base `DATABASE_URL`, as in CI.
+- **Baseline before this work** (local, replay): 424 passed, 7 failed. Of the 7: 2 came from mid-run edits, 3 from the environment (no frontend install, no Groq key, disk 98% full), 1 is the known road-matrix gap (812 of 1,190 pairs, kept as a documented limit), and 1 was the root `.env` collection error.
+- **P2b, data use (no new data collected):**
+  - **Ratings were never read.** Google rating and review count sit in `provenance` on about 96% of stays and restaurants and 83% of attractions, but the fetch functions dropped `provenance`. They now put `google_rating`/`google_reviews` into `EntityEnvelope.extra` (`dal.scoring.rating_fields`).
+  - **Ranking:** the quality term in `hybrid_rank` was source confidence, not place quality. It is now `rating_quality`: the rating shrunk toward 4.0 by `n/(n+50)`, so a 4.9 from 8 reviews doesn't beat a 4.5 from 6,000. It falls back to confidence when there is no rating.
+  - **Writers:**
+    - itinerary activities now carry `facts` (the description trimmed to 300 characters, plus the rating);
+    - stays justify gets descriptions; stays and food rerank facts and food curate get ratings;
+    - prompt versions bumped to v2: `stays/justify`, `food/curate`, `itinerary/narrate`, `itinerary/narrate_with_feedback`. Each allows citing a rating "exactly as given, never rounded up".
+  - **Routing:** a city is an overnight stop only with at least `MIN_STAYS_FOR_OVERNIGHT=2` selectable stays (same filters as `dal.stays.search`). 11 of 35 cities fall below it, and they appear in `rejected` with that reason.
+  - Unit tests are in `tests/test_data_use.py`.
+- **P3, reliability:**
+  - **SECTION_BUILD runs in waves:** `local_intel`, then itinerary, stays and transport **concurrently**, then food, then experiences. Results are published and checkpointed in fixed domain order after each wave, so the event order and the blackboard stay deterministic (INV-4). A crash mid-wave redoes only that wave.
+  - **Critic-loop fix:** `CriticLoopHandler` *overwrote* `bb.quality_flags`, which erased SECTION_BUILD's `section_<domain>_degraded` flags. A plan with a skipped section lost the only record of it. The handler now keeps those flags.
+  - **Rubric:** a new `plan_completeness` dimension, and `overall` is 0 unless it scores 1.0 (reached DONE, day count matches the request, real activities every day, no skipped section). Previously a 0-day plan scored 1.0.
+  - **Gateway seed:** loaded into the local `planner` DB after its pending migration (`a1b2c3d4e5f6`). The seed had `mount-abu`, but the KB id is `mount_abu`; fixed in the file and the DB.
+  - **Not done yet (needs live runs, P4):** re-setting the per-state time limits from measured Claude latency, and live verification of multi-city routing and the reranker.
+- **Fixtures:** re-recorded offline with the two-pass `capture_golden_payloads.py` / `author_golden_fixtures.py` cycle: 124 responses, 41 new files. The capture script now raises `FixtureMissing` for `rerank` calls, as real replay does; it predated the reranker and crashed on it.
+- **Test environment notes:**
+  - `test_ev_p2_12` fails while the disk is under 10% free (the ingestion safety threshold), not because of the code.
+  - The full suite hung twice on the documented idle-in-transaction pool flake (rule #12) and passed on a re-run.
+- **Production DB:** the July Supabase project (Seoul) was paused, not deleted, and is resumable until 2027-09-18; it was resumed 2026-12-14. The Railway trial had expired, so the old API URL returned "Application not found".
+- **Next:**
+  - P4: 30-brief eval with a Sonnet judge.
+  - P5: redeploy onto the resumed project; Railway goes in Singapore, close to Seoul.
+
 ## [2026-07-21] LLM-reasoning ranking (item #1) + origin gateway cities (item #2) + frontend polish ✅
 - **Context:** User pushed on two product theses: (#1) the plan should use LLM *reasoning* at the points where brittle deterministic thresholds fail common sense (they'd been returning empty/degenerate sections when "a number didn't cross a threshold"), grounded in real KB rows; and (#2) close the origin→first-city logistics gap ("no way to get there"). Plus a batch of frontend polish. Shipped all of it in verified slices. **Design spine (read before touching ranking):** deterministic code OWNS guarantees (recall, hard safety/ethics filters, budget math, feasibility, the hallucination gate); the LLM OWNS judgment ONLY at ambiguous boundaries; and the LLM is always sandwiched between two deterministic layers so it can never introduce a fact. Not "more LLM everywhere."
 - **Shipped (frontend polish — all verified, 70 unit + 33 Playwright green):**

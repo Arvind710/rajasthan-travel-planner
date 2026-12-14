@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agents.schemas import ItineraryNarrateResult
 from app.dal import attractions as attractions_dal
 from app.dal import stories as stories_dal
-from app.dal.scoring import Dials, hybrid_rank
+from app.dal.scoring import Dials, hybrid_rank, rating_quality
 from app.dal.taste import tags_for
 from app.db.models import City
 from app.llm.client import LLMGateway
@@ -55,6 +55,20 @@ class PackedActivity:
     # ranked candidates ran out is `protected=False` (the Experiences Agent
     # may fill it). Both are `is_free_block=True`.
     protected: bool = False
+    # Grounding for the narrator: the KB description (trimmed) and the Google
+    # rating/review count when the row has them. Empty for free blocks.
+    facts: dict[str, Any] = field(default_factory=dict)
+
+
+def _activity_facts(entity: EntityEnvelope) -> dict[str, Any]:
+    extra = entity.extra or {}
+    facts: dict[str, Any] = {}
+    if entity.description:
+        facts["description"] = entity.description[:300]
+    for key in ("google_rating", "google_reviews"):
+        if key in extra:
+            facts[key] = extra[key]
+    return facts
 
 
 @dataclass
@@ -87,6 +101,7 @@ class PackedDay:
                     "golden_hour": a.golden_hour,
                     "is_free_block": a.is_free_block,
                     "protected": a.protected,
+                    **({"facts": a.facts} if a.facts else {}),
                 }
                 for a in self.activities
             ],
@@ -216,7 +231,7 @@ async def _rank_candidates(
         return []
     tags = await tags_for(session, "attractions", [c.id for c in candidates])
     scored = hybrid_rank(
-        [{"id": c.id, "entity": c, "embedding": None, "taste_tags": tags.get(c.id, {}), "base_quality": c.confidence or 0.5} for c in candidates],
+        [{"id": c.id, "entity": c, "embedding": None, "taste_tags": tags.get(c.id, {}), "base_quality": rating_quality(c.extra, c.confidence)} for c in candidates],
         None,
         taste_vector,
         dials,
@@ -224,7 +239,7 @@ async def _rank_candidates(
     return [s.entity for s in scored]
 
 
-async def pack_days(
+async def pack_days(  # noqa: C901 -- known debt; output feeds LLM payloads, refactor needs a fixture re-record
     session: AsyncSession,
     *,
     city_sequence: list[tuple[str, str, int]],  # (city_id, city_name, nights)
@@ -352,6 +367,7 @@ async def pack_days(
                         category=category,
                         reasons=reasons or ["scheduled"],
                         golden_hour=golden,
+                        facts=_activity_facts(entity),
                     )
                 )
                 used_ids.add(entity.id)
@@ -453,6 +469,7 @@ async def narrate_days(
                             "start_time": a.start_time,
                             "reasons": a.reasons,
                             "is_free_block": a.is_free_block,
+                            **({"facts": a.facts} if a.facts else {}),
                         }
                         for a in d.activities
                     ],
@@ -527,6 +544,7 @@ def packed_day_from_dict(d: dict[str, Any]) -> PackedDay:
                 golden_hour=a.get("golden_hour", False),
                 is_free_block=a.get("is_free_block", False),
                 protected=a.get("protected", False),
+                facts=a.get("facts", {}),
             )
             for a in d.get("activities", [])
         ],
@@ -561,6 +579,7 @@ async def renarrate_day_with_feedback(
                     {
                         "name": a.name, "time_block": a.time_block, "start_time": a.start_time,
                         "reasons": a.reasons, "is_free_block": a.is_free_block,
+                        **({"facts": a.facts} if a.facts else {}),
                     }
                     for a in packed_day.activities
                 ],

@@ -13,6 +13,7 @@ preference).
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.dal.scoring import rating_fields
 from app.db.models import Dish, Restaurant
 from app.models.kb import EntityEnvelope
 
@@ -43,7 +44,7 @@ async def search(session: AsyncSession, city_id: str) -> list[EntityEnvelope]:
             source_url=r.source_url,
             fetched_at=r.fetched_at,
             confidence=r.confidence,
-            extra={"cuisine": r.cuisine or "", "price_band": r.price_band or ""},
+            extra={"cuisine": r.cuisine or "", "price_band": r.price_band or "", **rating_fields(r.provenance)},
         )
         for r in restaurants
     ]

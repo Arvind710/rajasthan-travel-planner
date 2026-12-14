@@ -9,6 +9,7 @@ taste-rank", so soft preferences (character, location) are surfaced via
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.dal.scoring import rating_fields
 from app.db.models import Stay
 from app.models.kb import EntityEnvelope
 
@@ -78,7 +79,7 @@ async def search(
                 fetched_at=s.fetched_at,
                 confidence=s.confidence,
                 kind=s.tier,
-                extra={"tier": s.tier or "", "price_band": s.price_band or "", "amenities": sorted(amenities)},
+                extra={"tier": s.tier or "", "price_band": s.price_band or "", "amenities": sorted(amenities), **rating_fields(s.provenance)},
             )
         )
     return out
