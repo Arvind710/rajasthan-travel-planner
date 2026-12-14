@@ -3,7 +3,7 @@ import logging
 import time
 from collections.abc import Awaitable, Callable
 from pathlib import Path
-from typing import TypeVar
+from typing import Any, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
@@ -301,20 +301,20 @@ class LLMGateway:
 _default_gateway: LLMGateway | None = None
 
 
-def _build_default_gateway() -> LLMGateway:
-    from app.db.session import async_session_maker
+def _default_adapter_factories(settings: Any) -> dict[ModelTier, Callable[[], Adapter]]:
+    """Live adapters per tier. Claude (default) serves every logical tier; the
+    original Groq/OpenAI/Gemini wiring stays available behind LLM_PROVIDER=groq."""
+    from app.llm.adapters.anthropic_adapter import AnthropicAdapter
     from app.llm.adapters.gemini_adapter import GeminiAdapter
     from app.llm.adapters.groq_adapter import GroqAdapter
     from app.llm.adapters.openai_adapter import OpenAIAdapter
-    from app.llm.config import LIMITS, PROVIDER_OF
-    from app.llm.counter_store import PostgresCounterStore
-    from app.llm.logging import log_call
-    from app.settings import settings
 
-    counter_store = PostgresCounterStore(async_session_maker)
-    budgeters = {
-        tier: TokenBudgeter(PROVIDER_OF[tier], LIMITS[tier], counter_store) for tier in ModelTier
-    }
+    if settings.LLM_PROVIDER == "anthropic":
+
+        def anthropic_factory() -> Adapter:
+            return AnthropicAdapter(settings.ANTHROPIC_API_KEY, effort=settings.CLAUDE_EFFORT)
+
+        return dict.fromkeys(ModelTier, anthropic_factory)
 
     def groq_factory() -> Adapter:
         if not settings.GROQ_API_KEY:
@@ -331,18 +331,33 @@ def _build_default_gateway() -> LLMGateway:
             raise RuntimeError("GEMINI_API_KEY is not set")
         return GeminiAdapter(settings.GEMINI_API_KEY)
 
-    adapter_factories: dict[ModelTier, Callable[[], Adapter]] = {
+    return {
         ModelTier.GROQ_70B: groq_factory,
         ModelTier.GROQ_8B: groq_factory,
         ModelTier.OPENAI_MINI: openai_factory,
         ModelTier.GEMINI_FLASH: gemini_factory,
     }
 
+
+def _build_default_gateway() -> LLMGateway:
+    from app.db.session import async_session_maker
+    from app.llm.config import LIMITS, PROVIDER_OF, configure_provider
+    from app.llm.counter_store import PostgresCounterStore
+    from app.llm.logging import log_call
+    from app.settings import settings
+
+    configure_provider(settings.LLM_PROVIDER, settings.CLAUDE_MODEL)
+    counter_store = PostgresCounterStore(async_session_maker)
+    budgeters = {
+        tier: TokenBudgeter(PROVIDER_OF[tier], LIMITS[tier], counter_store) for tier in ModelTier
+    }
+    adapter_factories = _default_adapter_factories(settings)
+
     # Only offer the Groq->Gemini fallback when a key is actually configured;
     # otherwise a Groq BudgetExhausted must keep its designed meaning (the
     # engine pauses the trip until the daily reset, EC-F-15).
     fallback_tiers: dict[ModelTier, ModelTier] = {}
-    if settings.GEMINI_API_KEY:
+    if settings.LLM_PROVIDER == "groq" and settings.GEMINI_API_KEY:
         fallback_tiers = {
             ModelTier.GROQ_70B: ModelTier.GEMINI_FLASH,
             ModelTier.GROQ_8B: ModelTier.GEMINI_FLASH,

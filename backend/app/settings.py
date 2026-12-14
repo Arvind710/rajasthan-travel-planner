@@ -10,6 +10,13 @@ class Settings(BaseSettings):
     # Optional: enables the Groq -> Gemini live-mode fallback (BudgetExhausted
     # / provider errors reroute to gemini-2.0-flash). Absent = no fallback.
     GEMINI_API_KEY: str | None = None
+    # Default provider since 2026-12: Claude. The gateway's tiers are logical
+    # (large / small / verify); under "anthropic" every tier is served by
+    # CLAUDE_MODEL. "groq" keeps the original free-tier wiring for reference.
+    LLM_PROVIDER: Literal["anthropic", "groq"] = "anthropic"
+    ANTHROPIC_API_KEY: str | None = None
+    CLAUDE_MODEL: str = "claude-haiku-5-5"
+    CLAUDE_EFFORT: Literal["low", "medium", "high"] = "low"
 
     LLM_MODE: Literal["live", "record", "replay"] = "live"
     LLM_FIXTURES_DIR: str = "tests/fixtures/llm"

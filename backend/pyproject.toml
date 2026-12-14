@@ -2,7 +2,6 @@
 name = "travel-planner-backend"
 version = "0.1.0"
 description = "AI-Powered Multi-Agent Travel Planner for Rajasthan (Backend)"
-readme = "../README.md"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.111.0",
@@ -43,6 +42,7 @@ dependencies = [
     "pyjwt>=2.8.0",
     "slowapi>=0.1.9",
     "sentry-sdk[fastapi]>=2.0.0",
+    "anthropic>=1.0",
 ]
 
 [project.optional-dependencies]

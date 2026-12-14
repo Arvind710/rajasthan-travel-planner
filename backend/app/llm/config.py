@@ -60,6 +60,31 @@ COST_PER_M_OUTPUT: dict[ModelTier, float] = {
 }
 
 
+# Claude pricing, USD per 1M tokens (prompts <= 100K tokens; ours are far below).
+CLAUDE_PRICES: dict[str, tuple[float, float]] = {
+    "claude-haiku-5-5": (0.10, 0.50),
+    "claude-sonnet-5-5": (2.00, 10.00),
+}
+# Paid API: no free-tier quotas to pace against. Soft caps stay only so the
+# budgeter's accounting keeps working; spend is bounded per trip instead.
+CLAUDE_LIMITS = ProviderLimits(rpm=400, tpm=2_000_000, rpd=50_000, tpd=200_000_000)
+
+
+def configure_provider(provider: str, claude_model: str) -> None:
+    """Point every logical tier at the configured provider. Called once by the
+    default-gateway builder. Tier *names* are unchanged on purpose: replay
+    fixtures are keyed by tier name, so they stay valid across providers."""
+    if provider != "anthropic":
+        return
+    price_in, price_out = CLAUDE_PRICES.get(claude_model, CLAUDE_PRICES["claude-haiku-5-5"])
+    for tier in ModelTier:
+        MODEL_NAMES[tier] = claude_model
+        PROVIDER_OF[tier] = "anthropic"
+        LIMITS[tier] = CLAUDE_LIMITS
+        COST_PER_M_INPUT[tier] = price_in
+        COST_PER_M_OUTPUT[tier] = price_out
+
+
 # EC-A-06: gateway-level input cap, independent of any one provider's context
 # window -- deliberately conservative so truncation kicks in well before a
 # real provider would ever reject the request.
